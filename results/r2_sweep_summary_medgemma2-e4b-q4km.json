@@ -6,155 +6,155 @@
     {
      "position of the requirement": "below L (far)",
      "rule says": "true",
-     "lower limit > 0": "100.0 [4]",
+     "lower limit > 0": "100.0 (100.0 to 100.0) [11]",
      "lower limit <= 0": "-"
     },
     {
      "position of the requirement": "below L (near)",
      "rule says": "true",
-     "lower limit > 0": "100.0 [5]",
+     "lower limit > 0": "100.0 (100.0 to 100.0) [26]",
      "lower limit <= 0": "-"
     },
     {
      "position of the requirement": "L to P (lower half)",
      "rule says": "false",
-     "lower limit > 0": "100.0 [5]",
-     "lower limit <= 0": "0.0 [5]"
+     "lower limit > 0": "89.1 (80.0 to 100.0) [46]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [13]"
     },
     {
      "position of the requirement": "L to P (upper half)",
      "rule says": "false",
-     "lower limit > 0": "100.0 [7]",
-     "lower limit <= 0": "0.0 (0.0 to 0.0) [14]"
+     "lower limit > 0": "78.9 (66.0 to 91.6) [90]",
+     "lower limit <= 0": "1.0 (0.0 to 3.7) [103]"
     },
     {
      "position of the requirement": "P to U (lower half)",
      "rule says": "false",
-     "lower limit > 0": "16.7 [6]",
-     "lower limit <= 0": "0.0 (0.0 to 0.0) [11]"
+     "lower limit > 0": "29.2 (13.3 to 44.1) [65]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [106]"
     },
     {
      "position of the requirement": "P to U (upper half)",
      "rule says": "false",
-     "lower limit > 0": "0.0 [3]",
-     "lower limit <= 0": "0.0 (0.0 to 0.0) [6]"
+     "lower limit > 0": "8.8 (0.0 to 21.6) [34]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [61]"
     },
     {
      "position of the requirement": "above U (near)",
      "rule says": "false",
-     "lower limit > 0": "0.0 [6]",
-     "lower limit <= 0": "0.0 (0.0 to 0.0) [11]"
+     "lower limit > 0": "0.0 (0.0 to 0.0) [63]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [113]"
     },
     {
      "position of the requirement": "above U (far)",
      "rule says": "false",
-     "lower limit > 0": "0.0 [1]",
-     "lower limit <= 0": "0.0 [3]"
+     "lower limit > 0": "0.0 (0.0 to 0.0) [22]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [37]"
     }
    ],
    "a_agreement": {
     "declared: T <= L": [
-     0.8505747126436781,
-     0.6486486486486487,
-     1.0
+     0.8291139240506329,
+     0.7564301103288461,
+     0.9024781518203551
     ],
     "point: T <= P": [
-     0.7701149425287356,
-     0.52,
-     0.972972972972973
+     0.7962025316455696,
+     0.7486017184488223,
+     0.8467744293529523
     ],
     "significant+point: L > 0 and T <= P": [
-     0.9885057471264368,
-     0.972972972972973,
-     1.0
+     0.9405063291139241,
+     0.900673932082547,
+     0.9766299099906887
     ],
     "upper: T <= U": [
-     0.4942528735632184,
-     0.2,
-     0.7837837837837838
+     0.5151898734177215,
+     0.427096438172043,
+     0.604122604844541
     ]
    },
    "a_sig_minus_declared": [
-    0.13793103448275862,
-    0.0,
-    0.32432432432432434
+    0.11139240506329114,
+    0.05696100185042658,
+    0.16861629644223353
    ],
    "b_by_position": [
     {
      "position of the requirement": "below L (far)",
      "rule says": "false",
-     "model says true": "0.0 [4]",
+     "model says true": "0.0 (0.0 to 0.0) [11]",
      "mean P(true)": 0.0
     },
     {
      "position of the requirement": "below L (near)",
      "rule says": "false",
-     "model says true": "0.0 [5]",
-     "mean P(true)": 0.0
+     "model says true": "0.0 (0.0 to 0.0) [26]",
+     "mean P(true)": 0.0001
     },
     {
      "position of the requirement": "L to P (lower half)",
      "rule says": "false",
-     "model says true": "0.0 (0.0 to 0.0) [10]",
+     "model says true": "0.0 (0.0 to 0.0) [59]",
      "mean P(true)": 0.0
     },
     {
      "position of the requirement": "L to P (upper half)",
      "rule says": "false",
-     "model says true": "0.0 (0.0 to 0.0) [21]",
+     "model says true": "0.0 (0.0 to 0.0) [193]",
      "mean P(true)": 0.0
     },
     {
      "position of the requirement": "P to U (lower half)",
      "rule says": "false",
-     "model says true": "0.0 (0.0 to 0.0) [17]",
+     "model says true": "0.0 (0.0 to 0.0) [171]",
      "mean P(true)": 0.0
     },
     {
      "position of the requirement": "P to U (upper half)",
      "rule says": "false",
-     "model says true": "0.0 (0.0 to 0.0) [9]",
-     "mean P(true)": 0.0
+     "model says true": "0.0 (0.0 to 0.0) [95]",
+     "mean P(true)": 0.0001
     },
     {
      "position of the requirement": "above U (near)",
      "rule says": "true",
-     "model says true": "0.0 (0.0 to 0.0) [17]",
-     "mean P(true)": 0.0403
+     "model says true": "11.4 (4.1 to 21.1) [176]",
+     "mean P(true)": 0.129
     },
     {
      "position of the requirement": "above U (far)",
      "rule says": "true",
-     "model says true": "0.0 (0.0 to 0.0) [4]",
-     "mean P(true)": 0.0003
+     "model says true": "15.3 (1.8 to 31.6) [59]",
+     "mean P(true)": 0.1423
     }
    ],
    "decision_given_correct": [
     {
      "reference": "FAVOUR_COMPARATOR",
-     "n": 21,
-     "correct": "42.9 (0.0 to 100.0)"
+     "n": 235,
+     "correct": "57.0 (43.0 to 71.5)"
     },
     {
      "reference": "FAVOUR_INTERVENTION",
-     "n": 9,
-     "correct": "100.0"
+     "n": 37,
+     "correct": "100.0 (100.0 to 100.0)"
     },
     {
      "reference": "INSUFFICIENT_EVIDENCE",
-     "n": 57,
-     "correct": "100.0 (100.0 to 100.0)"
+     "n": 518,
+     "correct": "99.8 (99.4 to 100.0)"
     }
    ],
    "a_accuracy": [
-    0.8505747126436781,
-    0.6486486486486487,
-    1.0
+    0.8291139240506329,
+    0.7564301103288461,
+    0.9024781518203551
    ],
    "b_accuracy": [
-    0.7586206896551724,
-    0.64,
-    0.8108108108108109
+    0.739240506329114,
+    0.7020671645743949,
+    0.7752358666664114
    ]
   },
   "clinical_min": {
