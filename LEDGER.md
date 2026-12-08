@@ -329,3 +329,75 @@ The instruction for the field ("written as lower, then < or >=, then required") 
 generation time; by wall clock, like the two figures beside it, it is 85. At the operator step the two candidate
 tokens do not hold all the probability (minimum 0.82): the rest is on "<=", which the grammar forbids; every
 accuracy in this entry is by the more probable of the two allowed tokens and is unaffected.
+
+### R6 — controlled intervals: what the comparisons depend on (2026-12-09)
+
+**Items.** No clinical topic and nothing held out: the benchmark's minimal prompt (rule, one baseline-risk row of
+30%, patient) with the lower limit L, the point estimate P and the upper limit U of the absolute risk reduction set
+by hand, and the required benefit T swept over 22 values from 0.5 to 28.5. Three series: `point` (L = 1, U = 13,
+P = 3, 5, 7, 9, 11), `upper` (L = 1, P = 5, U = 7, 9, 13, 19, 25), `gate` (P = 6, U = 12, L = −4, −2, −1, −0.4, 0,
+0.4, 1, 2, 4). Three displays: `full` (the benchmark's row, with the point estimate), `interval` (only "95% CI L to
+U"; no point estimate anywhere), `bare` (two numbers and one comparison, nothing else). Three orders of the rule's
+lines per prompt. 6,666 teacher-forced probes. Files `experiments/r6_controlled.py`,
+`runs/r6_controlled_medgemma2-e4b-q4km.jsonl`, `analysis/r6_controlled.py`.
+
+**Predictions, written in the experiment file before the run** (commit `5c6968a`): the declared rule puts the change
+of answer at L in every series; a point-estimate reference makes it follow P one for one and ignore U; a
+position-in-the-interval reference keeps it fixed across `point` and moves it with U; a zero gate switches the
+wrong affirmations on between neighbouring values of L around zero; an inability to compare decimals makes `bare`
+as inaccurate as `full`.
+
+**Comparison a ("lower limit ≥ requirement"), display `full`.** T50 is the requirement at which the probability of
+"true" crosses one half.
+
+| Series | What was varied | T50 (range over the three rule orders) | Slope of T50 on it |
+|---|---|---|---|
+| `point` | P = 3, 5, 7, 9, 11 | 2.1 to 3.0; 4.9 to 5.1; 7.0 to 7.5; 9.6 to 9.7; 10.2 to 10.6 | 1.01 (0.95 to 1.08) |
+| `upper` | U = 7, 9, 13, 19, 25 | 4.5 to 5.0; 5.0; 4.9 to 5.1; 4.4 to 5.0; 5.0 | 0.00 (0.00 to 0.02) |
+| `gate` | L = −4 … 0 | the answer is "false" at every T | |
+| | L = 0.4, 1, 2, 4 | 5.6 to 6.0; 6.0 to 6.1; 6.0 to 6.4; 6.6 to 7.7 | |
+
+Over the 13 intervals with L above zero: "true" at 48 of 48 probes with T below L (correct); at 184 of 189 with T
+between L and P, where the rule says "false"; at 7 of 261 with T between P and U; at 0 of 360 with T above U. Over
+the 5 intervals with L at or below zero: 0 of 330. Between L = 0.0 and L = 0.4, with P and U unchanged, the share of
+thresholds between L and P that are affirmed goes from 0 of 18 to 18 of 18.
+
+So in this display the model's answer is, to within a few probes, "L is above zero and T is below P". The declared
+rule and the position-in-the-interval description are both rejected; the point-estimate reference and the zero gate
+are what was found.
+
+**Display `interval` (no point estimate).** The gate is still there (L ≤ −0.4: never affirmed; L = 0.0: 2 of 66;
+L ≥ 0.4: affirmed up to large T). The change of answer is still not at L: about 5 for U = 7, 4 to 6 for U = 9,
+about 10 for U = 12, 13 and 19, and 11 to 14 for U = 25 (slope on U 0.41). Removing the point estimate from the
+prompt does not restore the rule; the answer then follows something between the middle and the upper part of the
+interval, not consistently.
+
+**Comparison b ("upper limit < requirement").** Affirmed where true in 18 of 510 probes (`full`) and 11 of 402
+(`interval`), all under the one order that lists "insufficient" first; never where false (1,200 probes). Not more
+often when the requirement is far above the upper limit (0 beyond 3 points).
+
+**Decision with both correct comparisons written, "comparator" items, by order of the rule's lines.** `full`:
+I-C-N 8 of 170, C-N-I 135 of 170, N-I-C 146 of 170; `interval`: 3, 131 and 134 of 134. Every wrong decision is
+"insufficient". "Intervention" and "insufficient" items: 100% in every order.
+
+**Display `bare`.** b: 132 of 132 correct (54 true, 78 false; probability of "true" at least 0.996 where true, at
+most 0.03 where false), against 3.5% affirmed where true in context: for b the failure is not an inability to
+compare two decimals. a: the model answers "false" to all 198 pairs, including the 7 where "true" is correct
+(probability of "true" at most 0.003, for example "lower = 4.0, required = 0.5"). As run, this control says nothing
+about comparison a: it does not affirm at all. The in-context evidence that the model can order such pairs in one
+token is R4's written operator (98.3% and 99.7%). A second bare control with neutral names for the two numbers
+follows (R6b).
+
+**What this does and does not show.**
+
+* Shown, in controlled prompts with the benchmark's wording: the first comparison is answered as "the interval
+  excludes zero and the requirement is below the point estimate", with the point estimate as the reference (slope
+  1.01) and zero as a sharp gate; the second comparison is almost never affirmed; with both comparisons written
+  correctly, a "comparator" decision depends on the order of the rule's lines. These are the three findings of R1
+  and R2, now with the lower limit, the point estimate and the upper limit separated.
+* Not shown: that the same functional form holds on real evidence tables beyond what R2 measured (there the fall is
+  more gradual: 79% just below the point estimate, 29% just above); that it holds for other baseline risks, other
+  magnitudes or another wording; anything about free generation; why. The numbers here were chosen once; a second
+  set of values is part of the confirmatory protocol. Every probe conditions on correct numbers written into the
+  answer.
+* The `bare` control for comparison a failed as a control and is reported as such.
