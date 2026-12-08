@@ -19,7 +19,7 @@ the text behind every positive matrix cell, and to run at least eight searches o
 | D Clinical evidence to patient decisions                  | Stopped by the account's usage limit after writing detailed notes; its main records were transcribed into `literature/records_manual.json`                     |
 | E Mechanistic interpretability of context against prior   | Stopped likewise; notes exist; two records transcribed                                                                                                         |
 | F Classical foundations                                   | Stopped after verifying 44 bibliographic records by DOI; the question about the dataset's direction convention was answered separately from the source article |
-| G Significance-based reading of evidence                  | Run inline on 2026-12-09 after the development results (five queries)                                                                                          |
+| G Significance-based reading of evidence                  | Run inline on 2026-12-09 after the development results (five queries); McShane et al. then read in full and its ten citing works listed (OpenAlex)             |
 
 `literature/records_ABC.json` holds the 103 structured records (99 distinct works), `literature/notes/` the
 working notes with quotations and query logs, and `literature/prior_work_matrix.md` the comparison matrix, which
@@ -100,8 +100,22 @@ Modi et al. (medRxiv 10.64898/2026.01.26.26344845) train sparse autoencoders on 
 staging when information was insufficient.
 
 **Language models read statistical results dichotomously.**
-McShane, Gal and Duhachek (_Judgment and Decision Making_ 2025;20:e23) find ChatGPT, Gemini and Claude dichotomise
-at p = 0.05 and 0.10, and that corrective prompting does not mitigate it. Read from the abstract only.
+McShane, Gal and Duhachek (_Judgment and Decision Making_ 2025;20:e23; read in full) put three multiple-choice
+questions taken from earlier studies of researchers (describe a difference, predict which drug is better, advise
+which drug to prescribe) to twelve versions of ChatGPT, Gemini and Claude, 100 trials per cell, changing only the
+reported p-value (0.01 to 0.27, with 0.049 against 0.051 and 0.099 against 0.101). Answers change at 0.05 and at
+0.10. Adding the American Statistical Association's principles to the prompt does not help and arguably makes it
+worse; newer and larger versions are not reliably better; a reasoning model (o3-mini) still dichotomises on two of
+the three questions; the models' explanations appeal to significance even when no p-value is given. The study has
+no interval, no stated decision rule, no patient-specific requirement, no intermediate steps and no open model.
+Rovetta, Castaldo and Mansournia (_BMC Medical Research Methodology_ 2026, 10.1186/s12874-026-03005-w; abstract
+only) ask six chat models to judge 25 false statements about statistical tests: most are rejected, yet the
+explanations often bring in "ritualistic reliance on thresholds" and "null privileging".
+
+So it is established, for proprietary chat models and p-values, that language models lean on significance
+thresholds when they read results. Left open: whether that habit overrides an explicit and different rule the model
+has been told to apply and whose inputs it has itself written down; at which step of the derivation it enters; and
+what it does to decisions when the evidence changes.
 
 **Medical evidence that changes, is counterfactual or is retracted.**
 Mo et al. (MedCounterFact, arXiv 2601.11886): models follow implausible substituted evidence; medical fine-tuning
@@ -170,7 +184,7 @@ internal mechanism is established without the controls of section 4's interpreta
 - The adversarial re-read of the fifteen closest works, and the completeness critic, did not run.
 - Clusters D, E and F did not return structured records; their notes were read in part by the main session
   (cluster D in full for its main records, E for two records, F in full).
-- Read from the abstract only: McShane et al.; the Trojan Paper benchmark; He, Hu et al. (Grounded Continuation);
+- Read from the abstract only: Rovetta et al.; the Trojan Paper benchmark; He, Hu et al. (Grounded Continuation);
   otto-SR; twenty-six of cluster C's thirty-three records.
 - AGM-Bench and ReviseQA were not reached. arXiv 2611.13562 ("An evidence-traceable benchmark of clinical
   reasoning in large language models") was seen by title only.

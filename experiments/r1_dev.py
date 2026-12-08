@@ -39,7 +39,9 @@ def fresh_probes(items, versions, level, named) -> list[Probe]:
     rep = "named" if named else "anon"
     for t, sc in items:
         order = conditions.rule_order_for(sc)
-        for v in versions:
+        for v in versions if versions is not None else range(len(sc.versions)):
+            if v >= len(sc.versions):
+                continue
             for p in sc.patients:
                 ref = render.reference_response(sc, p, v)
                 msgs = conditions.fresh(t, sc, p, v, level=level, named=named, order=order)
@@ -69,6 +71,7 @@ def main() -> None:
     ap.add_argument("--anon", action="store_true")
     ap.add_argument("--name", default="r1_dev")
     ap.add_argument("--stages", default="AP")
+    ap.add_argument("--all-versions", action="store_true", help="stage P: probe every version of every scenario (chains have up to five)")
     args = ap.parse_args()
 
     topics = eligible_topics()
@@ -92,7 +95,7 @@ def main() -> None:
         res = run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named), out)
     if "P" in args.stages:
         print("stage P: teacher-forced probes", flush=True)
-        run_probes(server, fresh_probes(items, (0, 1), args.level, named), probes_out)
+        run_probes(server, fresh_probes(items, None if args.all_versions else (0, 1), args.level, named), probes_out)
     if "B" in args.stages or "R" in args.stages:
         res = res or run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named), out)
 

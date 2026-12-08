@@ -79,6 +79,31 @@
     0.05696100185042658,
     0.16861629644223353
    ],
+   "lower_pos_support": {
+    "intervals": 35,
+    "topics": 12,
+    "clusters": 11
+   },
+   "a_straddle": {
+    "n": 35,
+    "below": [
+     0.7142857142857143,
+     0.5714285714285714,
+     0.8484848484848485
+    ],
+    "above": [
+     0.37142857142857144,
+     0.17142857142857143,
+     0.5454545454545454
+    ],
+    "difference": [
+     0.34285714285714286,
+     0.10810810810810811,
+     0.5757575757575758
+    ],
+    "median_gap_points": 1.0,
+    "median_gap_share": 0.11650485436893214
+   },
    "b_by_position": [
     {
      "position of the requirement": "below L (far)",
@@ -235,6 +260,31 @@
     0.04580152671755725,
     0.25477707006369427
    ],
+   "lower_pos_support": {
+    "intervals": 8,
+    "topics": 3,
+    "clusters": 3
+   },
+   "a_straddle": {
+    "n": 8,
+    "below": [
+     0.75,
+     0.6666666666666666,
+     1.0
+    ],
+    "above": [
+     0.5,
+     0.3333333333333333,
+     1.0
+    ],
+    "difference": [
+     0.25,
+     0.0,
+     0.3333333333333333
+    ],
+    "median_gap_points": 1.0,
+    "median_gap_share": 0.1254917387883556
+   },
    "b_by_position": [
     {
      "position of the requirement": "below L (far)",

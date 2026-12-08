@@ -165,3 +165,43 @@ are queued.
   others in width and in topic. Both need intervals in which the lower limit, the point estimate and the upper
   limit are set independently (R6, controlled intervals).
 * The step from 78.9% to 29.2% is an average over intervals, not a threshold inside one model computation.
+
+### R3 — reasoning mode against the structured default (2026-12-09)
+
+**Items.** 40 fresh prompts on the first evidence version of development `withdraw_hi` and `add_new` scenarios (26
+topics, 24 clusters), eight from each of five strata defined on the reference, not on earlier model answers, drawn
+with a fixed seed, at most two per topic and stratum. Each item is answered twice: the structured default (as R0d)
+and with thinking switched on, free text ending in the same JSON object, greedy, at most 1,500 new tokens. An
+unfinished or unparseable answer counts as wrong. File `runs/r3_thinking_medgemma2-e4b-q4km.jsonl`; analysis
+`analysis/r3_modes.py`. 71 minutes of model time.
+
+**Question.** Does the model's own reasoning mode remove the failures of R1? No criterion was fixed in advance.
+
+**Decision correct, by stratum.**
+
+| Stratum (reference decision) | Structured default | Thinking |
+|---|---|---|
+| A requirement between lower limit and point estimate, lower limit > 0 (insufficient) | 1/8 | 8/8 |
+| B the same, lower limit ≤ 0 (insufficient) | 8/8 | 8/8 |
+| C requirement above the upper limit (comparator) | 1/8 | 5/8, the other 3 unfinished |
+| D requirement between point estimate and upper limit (insufficient) | 8/8 | 8/8 |
+| E requirement at or below the lower limit (intervention) | 8/8 | 8/8 |
+
+All strata, equally weighted: default 65.0% (50.0 to 79.5), thinking 92.5% (83.3 to 100); paired difference 27.5
+points (12.5 to 42.9). Mean new tokens per answer 52 against 851 (16 times); median time 10 s against 79 s. In the
+default every wrong decision follows from one wrong comparison (a in stratum A, b in stratum C), the numbers are
+read correctly in 40 of 40 and the decision is consistent with the model's own comparisons in 40 of 40.
+
+**The three unfinished answers.** All are "comparator" items. In each the reasoning reaches "upper below required:
+true, decision: comparator", then re-opens the question ("Wait, let me re-read the 'Comparator' rule again") until
+the token limit. No thinking answer that finished was wrong.
+
+**What this does and does not show.**
+
+* Shown, on 40 development items: the two failures of R1 appear in free generation of the structured default, in
+  the same two strata; with reasoning switched on the model applies the declared rule. So the rule is within the
+  model's ability, and the default's errors are not a failure to understand it.
+* Not shown: the size of the gain on the benchmark's own mix of items (the sample weights the five strata equally);
+  whether a larger token limit turns the unfinished answers into correct ones; anything on held-out topics. The
+  interval for 40 items is wide.
+* Cost matters for the comparison with any cheaper remedy: 16 times the tokens and 8 times the time.
