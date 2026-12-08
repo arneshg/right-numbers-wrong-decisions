@@ -74,3 +74,19 @@ def test_undefined_resamples_are_reported():
     rows = [{"cluster": f"C{i}", "role": "unaffected", "x": True} for i in range(12)] + [{"cluster": "C0", "role": "affected", "x": True}]
     with pytest.warns(UserWarning, match="resamples undefined"):
         stats.bsra_ci(pd.DataFrame(rows), "x")  # only one cluster has an affected item
+
+
+def test_paired_bsra_difference_and_standardised_rate():
+    df = _frame(seed=7, n_clusters=40)
+    d = stats.bsra_diff_ci(df, "y", "x")
+    manual = stats.bsra_ci(df, "y")[0] - stats.bsra_ci(df, "x")[0]
+    assert abs(d[0] - manual) < 1e-12 and d[1] > 0  # y >= x on every row
+    same = stats.bsra_diff_ci(df, "x", "x")
+    assert same == (0.0, 0.0, 0.0)
+    rng = np.random.default_rng(0)
+    df["order"] = rng.integers(0, 3, len(df))
+    s = stats.standardised_rate_ci(df, "x", "order")
+    assert abs(s[0] - df.groupby("order").x.mean().mean()) < 1e-12 and s[1] < s[0] < s[2]
+    wide = stats.rate_ci(df, "x", level=0.9875)
+    narrow = stats.rate_ci(df, "x")
+    assert wide[1] <= narrow[1] and wide[2] >= narrow[2]

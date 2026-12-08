@@ -19,7 +19,8 @@ from collections.abc import Callable, Mapping
 import numpy as np
 import pandas as pd
 
-__all__ = ["boot", "bsra_ci", "cluster_totals", "diff_ci", "fmt_ci", "rate_ci", "reference_lines", "update_type_line"]
+__all__ = ["boot", "bsra_ci", "bsra_diff_ci", "cluster_totals", "diff_ci", "fmt_ci", "rate_ci", "reference_lines",
+           "standardised_rate_ci", "update_type_line"]  # fmt: skip
 
 N_BOOT = 4000
 SEED = 20261209
@@ -77,6 +78,28 @@ def bsra_ci(df: pd.DataFrame, correct: str = "correct", role: str = "role", clus
     c = df[correct].astype(float).to_numpy()
     t = cluster_totals(df, {"ra": c * aff, "na": aff.astype(float), "ru": c * ~aff, "nu": (~aff).astype(float)}, cluster)
     return boot(t, lambda s: 0.5 * (s["ra"] / s["na"] + s["ru"] / s["nu"]), **kw)
+
+
+def bsra_diff_ci(df: pd.DataFrame, correct_a: str, correct_b: str, role: str = "role", cluster: str = "cluster", **kw) -> tuple[float, float, float]:
+    """Paired difference of BSRA between two answers to the SAME items (a minus b): half the difference in revision
+    rate plus half the difference in preservation rate. Both answers of a cluster are resampled together."""
+    aff = (df[role] == "affected").to_numpy()
+    a, b = df[correct_a].astype(float).to_numpy(), df[correct_b].astype(float).to_numpy()
+    t = cluster_totals(df, {"da": (a - b) * aff, "na": aff.astype(float), "du": (a - b) * ~aff, "nu": (~aff).astype(float)}, cluster)
+    return boot(t, lambda s: 0.5 * (s["da"] / s["na"] + s["du"] / s["nu"]), **kw)
+
+
+def standardised_rate_ci(df: pd.DataFrame, col: str, by: str, cluster: str = "cluster", **kw) -> tuple[float, float, float]:
+    """A proportion standardised to an equal mix of the levels of ``by`` (the mean of the per-level rates), with its
+    cluster-bootstrap interval. Used for the order of the rule's lines, which is randomised, not balanced."""
+    levels = sorted(df[by].dropna().unique())
+    cols = {}
+    for i, lv in enumerate(levels):
+        m = (df[by] == lv).to_numpy()
+        cols[f"n{i}"] = df[col].astype(float).to_numpy() * m
+        cols[f"d{i}"] = m.astype(float)
+    t = cluster_totals(df, cols, cluster)
+    return boot(t, lambda s: sum(s[f"n{i}"] / s[f"d{i}"] for i in range(len(levels))) / len(levels), **kw)
 
 
 def fmt_ci(t: tuple[float, float, float], pct: bool = True, dp: int = 1) -> str:

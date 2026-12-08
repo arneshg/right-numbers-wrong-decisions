@@ -13,7 +13,7 @@ Stages (each resumable; each writes runs/confirm_<split>_<stage>_<model tag>.jso
     recognition  what does the notice change? One call per scenario; the triage step of selective revision
     think        reasoning mode on a stratified subsample of the revised-version items
     sweep        threshold sweep on the full evidence of every topic, rule order varied within topic
-    controlled   the second set of controlled intervals (no clinical topic; identical for both splits)
+    controlled   the second set of controlled intervals (no clinical topic; run once, with the held-out stages)
 
 The sample: one scenario for every eligible topic of the split, of one of the ten kinds with a single update. Topics
 are taken in the order of a keyed hash and each receives the kind that has been given least often so far among those
@@ -204,6 +204,9 @@ def main() -> None:
         return
     if args.split == "heldout":
         require_frozen(pl["sha256"])
+    if "controlled" in run and args.split != "heldout":
+        raise SystemExit("the second set of controlled intervals has no development version: it is run once, with the "
+                         "held-out stages, after the protocol is frozen")  # fmt: skip
 
     sha = KNOWN_MODELS[Path(args.model).name][0]
     cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}.jsonl")
