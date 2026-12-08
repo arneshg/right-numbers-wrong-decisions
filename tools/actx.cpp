@@ -16,7 +16,12 @@
 //
 // Usage:
 //   actx --model M.gguf --prompts P.txt --out PREFIX --tokens " true| false"
-//        [--mode none|add|replace] [--layer L] [--alpha A] [--vec V.f32] [--vec-per-prompt] [--no-acts] [--n-ctx 4096] [--ngl 99]
+//        [--mode none|add|replace] [--layer L | --layers L1,L2,...] [--alpha A] [--vec V.f32] [--vec-per-prompt]
+//        [--no-acts] [--n-ctx 4096] [--ngl 99]
+//
+// --layers runs the whole prompt file once per listed layer with one model load (a layer sweep of an intervention).
+// The vector file then holds one block per listed layer, in that order; each block is one vector, or one vector per
+// prompt with --vec-per-prompt. The table gets a "layer" column and no activations are saved.
 //
 // Prompt file: records of the form "### <id> <n_bytes>\n<n_bytes of text>\n". The text is tokenised with special
 // tokens parsed and the beginning-of-sequence token added, as the llama.cpp server does for a raw completion.
@@ -121,6 +126,7 @@ int main(int argc, char ** argv) {
     int layer = -1, n_ctx = 4096, ngl = 99;
     float alpha = 1.0f;
     bool vec_per_prompt = false, save_acts = true;
+    std::vector<int> layer_list;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { fprintf(stderr, "missing value for %s\n", a.c_str()); exit(2); } return argv[++i]; };
@@ -130,6 +136,15 @@ int main(int argc, char ** argv) {
         else if (a == "--tokens") tokens_arg = next();
         else if (a == "--mode") mode = next();
         else if (a == "--layer") layer = atoi(next().c_str());
+        else if (a == "--layers") {
+            std::string v = next();
+            for (size_t p = 0; p <= v.size(); ) {
+                size_t q = v.find(',', p);
+                if (q == std::string::npos) q = v.size();
+                if (q > p) layer_list.push_back(atoi(v.substr(p, q - p).c_str()));
+                p = q + 1;
+            }
+        }
         else if (a == "--alpha") alpha = (float) atof(next().c_str());
         else if (a == "--vec") vec_path = next();
         else if (a == "--vec-per-prompt") vec_per_prompt = true;
@@ -141,7 +156,11 @@ int main(int argc, char ** argv) {
     if (model_path.empty() || prompts_path.empty() || out_prefix.empty()) { fprintf(stderr, "need --model, --prompts and --out\n"); return 2; }
     const int imode = mode == "add" ? 1 : mode == "replace" ? 2 : 0;
     if (mode != "none" && imode == 0) { fprintf(stderr, "unknown mode %s\n", mode.c_str()); return 2; }
-    if (imode != 0 && (layer < 0 || vec_path.empty())) { fprintf(stderr, "an intervention needs --layer and --vec\n"); return 2; }
+    const bool sweep = !layer_list.empty();
+    if (sweep && imode == 0) { fprintf(stderr, "--layers is for interventions (--mode add or replace)\n"); return 2; }
+    if (sweep) save_acts = false;
+    if (!sweep) layer_list.push_back(layer);
+    if (imode != 0 && (layer_list[0] < 0 || vec_path.empty())) { fprintf(stderr, "an intervention needs --layer or --layers, and --vec\n"); return 2; }
 
     // prompts
     std::vector<std::string> ids, prompts;
@@ -190,9 +209,9 @@ int main(int argc, char ** argv) {
         vecs.resize((size_t) sz / sizeof(float));
         if (fread(vecs.data(), sizeof(float), vecs.size(), f) != vecs.size()) { fprintf(stderr, "short read of vectors\n"); return 2; }
         fclose(f);
-        const size_t want = (size_t) hook.n_embd * (vec_per_prompt ? prompts.size() : 1);
+        const size_t want = (size_t) hook.n_embd * (vec_per_prompt ? prompts.size() : 1) * layer_list.size();
         if (vecs.size() != want) { fprintf(stderr, "vector file has %zu floats, expected %zu\n", vecs.size(), want); return 2; }
-        if (layer >= hook.n_layer) { fprintf(stderr, "layer out of range\n"); return 2; }
+        for (int l : layer_list) if (l < 0 || l >= hook.n_layer) { fprintf(stderr, "layer %d out of range\n", l); return 2; }
     }
 
     const int n_batch = 2048;
@@ -225,13 +244,17 @@ int main(int argc, char ** argv) {
     FILE * tsv = fopen((out_prefix + ".tsv").c_str(), "w");
     FILE * bin = save_acts ? fopen((out_prefix + ".f32").c_str(), "wb") : nullptr;
     if (!tsv || (save_acts && !bin)) { perror("output"); return 2; }
-    fprintf(tsv, "id\tn_tokens\tn_evaluated\ttop_id\ttop_piece\ttop_p");
+    fprintf(tsv, sweep ? "id\tlayer\tn_tokens\tn_evaluated\ttop_id\ttop_piece\ttop_p" : "id\tn_tokens\tn_evaluated\ttop_id\ttop_piece\ttop_p");
     for (auto & s : cand_text) fprintf(tsv, "\tp[%s]", s.c_str());
     fprintf(tsv, "\n");
 
     std::vector<llama_token> prev;
     std::vector<double> probs(n_vocab);
     llama_memory_t mem = llama_get_memory(ctx);
+    const size_t block = (size_t) hook.n_embd * (vec_per_prompt ? prompts.size() : 1);  // floats per listed layer
+    for (size_t li = 0; li < layer_list.size(); li++) {
+    hook.layer = layer_list[li];
+    if (sweep) fprintf(stderr, "layer %d\n", hook.layer);
     for (size_t k = 0; k < prompts.size(); k++) {
         std::vector<llama_token> toks = tokenize(vocab, prompts[k], true);
         const int n = (int) toks.size();
@@ -242,7 +265,7 @@ int main(int argc, char ** argv) {
         hook.active = false;
         if (!decode_range(ctx, toks, c, n - 1, false, n_batch)) return 1;
         std::fill(hook.seen.begin(), hook.seen.end(), 0);
-        hook.vec = imode == 0 ? nullptr : vecs.data() + (vec_per_prompt ? k * (size_t) hook.n_embd : 0);
+        hook.vec = imode == 0 ? nullptr : vecs.data() + li * block + (vec_per_prompt ? k * (size_t) hook.n_embd : 0);
         hook.active = true;
         if (!decode_range(ctx, toks, n - 1, n, true, n_batch)) return 1;
         hook.active = false;
@@ -255,7 +278,8 @@ int main(int argc, char ** argv) {
         for (int i = 1; i < n_vocab; i++) if (logits[i] > mx) { mx = logits[i]; arg = i; }
         double z = 0.0;
         for (int i = 0; i < n_vocab; i++) { probs[i] = std::exp((double) logits[i] - mx); z += probs[i]; }
-        fprintf(tsv, "%s\t%d\t%d\t%d\t%s\t%.8g", ids[k].c_str(), n, n - c, arg, piece(vocab, arg).c_str(), probs[arg] / z);
+        if (sweep) fprintf(tsv, "%s\t%d\t%d\t%d\t%d\t%s\t%.8g", ids[k].c_str(), hook.layer, n, n - c, arg, piece(vocab, arg).c_str(), probs[arg] / z);
+        else fprintf(tsv, "%s\t%d\t%d\t%d\t%s\t%.8g", ids[k].c_str(), n, n - c, arg, piece(vocab, arg).c_str(), probs[arg] / z);
         for (auto t : cand) fprintf(tsv, "\t%.8g", probs[t] / z);
         fprintf(tsv, "\n");
         fflush(tsv);
@@ -266,6 +290,7 @@ int main(int argc, char ** argv) {
             prev.resize(n - 1);
         }
         if ((k + 1) % 50 == 0 || k + 1 == prompts.size()) fprintf(stderr, "  %zu/%zu\n", k + 1, prompts.size());
+    }
     }
     fclose(tsv);
     if (bin) {
