@@ -1,0 +1,70 @@
+Variable name,Definition,Data format,Coding
+Topic ID,Number assigned to individual topics,Discrete,2-385
+Source meta-analysis ID,Number assigned to individual source meta-analyses,Discrete,3-823
+Source meta-analysis,Identifier given to individual source meta-analyses based on the first author's surname and the year of publication,,[First Author Surname] [Year]
+Topic description,"Brief topic description: Participants, Intervention, Outcome.",,[Text]
+Therapeutic area (ATC Code first level),"Both RCTs and NRS might vary in terms of their design and quality of implementation across different therapeutic areas. For example, antiinfectives might be more likely to be studied in large trials with broad inclusion criteria, including cluster-randomised trials, whereas antineoplastic agents are more likely to be studied in small and narrowly defined populations. Note that therapeutic area is likely to be correlated with several other characteristics, which should be taken into account before  including therapeutic area as a potential effect modifier.",Categorical,"1 - Alimentary tract & metabolism
+2 - Blood & blood forming organs
+3 - Cardiovascular system
+4 - Dermatologicals
+5 - Genito-urinary system & sex hormones
+6 – Systemic hormonal preparations
+7 - Antiinfectives systemic use
+8 - Antineoplastic & immuno modulating agents
+9 - Musculo-skeletal system
+10 - Nervous system
+11 - Antiparasitic products
+12 - Respiratory system
+13 - Sensory organs
+14 - Various"
+Topic narrowness categorical,"Matching quality of RCTs and NRS in a meta-analysis: discrepancies in treatment effects between RCTs and NRS may be modified by differences between the two study types in terms of how population, intervention, comparator, and outcome are defined. A score of 1-3 points was assigned for each of these four components to assess how narrowly defined it was, and then scores were summed up across the four components to give an index of topical narrowness. ",Categorical,"1 – Broadly defined topic (score of 4-6 out of 12)
+2 – Moderately narrowly defined topic (score of 7-9 out of 12)
+3 – Narrowly defined topic (score of 10-12 out of 12)"
+Cochrane review,Cochrane reviews are expected to be conducted according to the Cochrane guidelines,Dichotomous,"0 - Not a Cochrane review
+1 - Cochrane review"
+Top journal,Top journals are more likely to publish high-quality meta-analyses. Top journals were defined as those with the 10 top 5-year impact factors as of January 2020.,Dichotomous,"0 - Not published in a top journal
+1 - Published in a top journal"
+Time period,"The association between treatment effects in RCTs and NRS may be mediated through the period when individual studies were conducted. Over time, more advanced methods and better data become available for analysis in NRS.",Categorical,"1 – Median year pre-2000
+2 – Median year 2000-2009
+3 – Median year 2010 and later"
+Comparator type,"Risk of bias due to physicians selecting participants into study group with novel intervention (or participants self-selecting into this group) might be mitigated if the alternative is another active intervention, which is perceived better than placebo or no treatment.",Dichotomous,"0 - Active
+1- Placebo/no treatment"
+Outcome type,Treatment effects might be distorted if measured by a subjective outcome if the assessment of this is associated with participant characteristics that are unevenly balanced between intervention and control groups. Mortality represents the most objective outcome measure.,Categorical,"1 - Mortality
+2 - Objective
+3 - Subjective"
+Median risk of bias NRS,"NRS may be at high risk of bias due to other characteristics than lack of random allocation to study arms, which may contribute to biased treatment effects. Conversely, lack of randomisation may play a less important role in NRS that are otherwise at low risk of bias. ",Categorical,"1 – Low median risk of bias in NRS (median value = 1)
+2 – Moderate median risk of bias in NRS (median value = 1.5-2)
+3 – High median risk of bias in NRS (median value = 2.5-3"
+Median risk of bias RCT,Risk of bias in RCTs is a potential modifier of the relationship between treatment effects obtained from RCTs vs. NRS. RCTs at high risk of bias may produce distorted effect estimates against which the effect estimates of NRS are compared.  ,Categorical,"1 – Low median risk of bias in RCT (median value = 1)
+2 – Moderate median risk of bias in RCT (median value = 1.5-2)
+3 – High median risk of bias in RCT (median value = 2.5-3)"
+Study name,Identifier given to individual studies contributing to a source meta-analysis,,[First Author Surname] [Year]
+Year,Year of publication,Discrete,[Year]
+Study type,RCTs utilize randomisation in their design compared to NRSs,Dichotomous,"0 - RCT
+1 - NRS"
+NRS type,"Experimental NRS: investigator has  control over study conditions, including  allocation of participants. Observational NRS: no experimental intention; exploit natural variation. ",Dichotomous,"0 - Experimental NRS
+1 - Observational NRS
+[blank] - Unclear for NRS; for RCTs, N/A"
+NRS analytical method,"Where information on analytical methods used in NRS was available from the source reviews, this was extracted and coded into mutually exclusive categories. ",Categorical,"0 - No information / unclear / other
+1 - Naive analysis (no adjustment)
+2 - Adjusted analysis (some form of adjustment for patient characteristics)
+3 - Analysis using propensity score methods
+4 - Analysis using matching on individual patient characteristics
+[blank] - RCT, therefore N/A for NRS"
+NRS data source,"Where information on data sources used in NRS was available from the source reviews, this was extracted and coded into mutually exclusive categories. ",Categorical,"0 - Unclear / no information
+1 - Study-specific data collection
+2 - Clinical real-world data (disease registries, case records)
+3 - Administrative real-world data (administrative or claims data)
+[blank] - RCT, therefore N/A for NRS"
+Risk of bias,"Risk of bias at study level is a categorisation based on risk of bias score used in source reviews. A high quality score lead to a low risk categorisation, moderate quality to moderate risk, and low quality to high risk.",Categorical,"1 - Low risk
+2 - Moderate risk
+3 - High risk
+[blank] - N/A"
+LogOR standardised,Standardised log odds ratio calculated for the individual study,Continuous,Numeric value
+selogOR,Standardised error for the individual study,Continuous,Numeric value
+LogOR NRS,Summary log odds ratio for NRS included in the meta-analysis for that topic. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Continuous,Numeric value
+selogOR NRS,Standard error for the summary log odds ratio for NRS. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Continuous,Numeric value
+LogOR RCT,Summary log odds ratio for RCTs included in the meta-analysis for that topic. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Continuous,Numeric value
+selogOR RCT,Standard error for the summary log odds ratio for RCTs. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Continuous,Numeric value
+Number of NRS,Number of NRS contributing to the summary OR for NRS in the meta-analysis for that topic. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Discrete,Numeric value
+Number of RCT,Number of RCTs  contributing to the summary OR for RCTs included in the meta-analysis for that topic. Note that this relates to the analysis of the full sample (i.e. including all meta-analyses and all individual studies within each meta-analysis).,Discrete,Numeric value
