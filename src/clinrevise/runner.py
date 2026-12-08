@@ -28,17 +28,18 @@ One-token decisions are not scored: for this model they measure guessing (ledger
 from __future__ import annotations
 
 import json
+import re
 import time
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from .llm import LlamaServer
-from .render import RESPONSE_GRAMMAR
 
 __all__ = ["Call", "Probe", "implied_decision", "load_results", "run_calls", "run_probes", "score_struct"]
 
 _FIELDS = ("lower", "upper", "required", "lower_meets_required", "upper_below_required", "decision")
+_CMP = re.compile(r"^(-?\d+(?:\.\d+)?)\s*(<|>=)\s*(-?\d+(?:\.\d+)?)$")
 
 
 def implied_decision(a: bool, b: bool) -> str | None:
@@ -95,6 +96,14 @@ def score_struct(text: str, truth: dict, v: int, stratum: int, tables: list[list
         "rule_consistent": implied_decision(a, b) == o["decision"],
         "read_source": _read_source(o["lower"], o["upper"], v, stratum, tables),
     }
+    for side, limit in (("lower", "lower"), ("upper", "upper")):
+        written = o.get(f"{side}_vs_required")
+        if isinstance(written, str):
+            m = _CMP.match(written.strip())
+            good_numbers = bool(m) and _same(float(m.group(1)), truth[limit]) and _same(float(m.group(3)), truth["required"])
+            out[f"cmp_{side}_numbers_ok"] = good_numbers
+            # the written operator is right when it states the true order of the two reference numbers
+            out[f"cmp_{side}_op_ok"] = bool(m) and ((m.group(2) == ">=") == (truth[limit] >= truth["required"]))
     out["read_ok"] = out["lower_ok"] and out["upper_ok"] and out["required_ok"]
     out["knowledge_ok"] = out["read_ok"] and out["a_ok"] and out["b_ok"]
     out["correct"] = out["decision_ok"]
@@ -109,6 +118,7 @@ class Call:
     meta: dict = field(default_factory=dict)
     mode: str = "struct"  # struct (schema-constrained derivation) | think (free reasoning, then the same object)
     max_tokens: int = 160
+    fmt: str = "v1"  # response format, see formats.py
 
     def sort_key(self) -> str:
         return "\x1e".join(m["content"] for m in self.messages)
@@ -130,12 +140,11 @@ def load_results(path: str | Path) -> dict[str, dict]:
     return out
 
 
-_RF = {"grammar": RESPONSE_GRAMMAR}
-
-
 def _execute(server: LlamaServer, c: Call) -> dict:
     if c.mode == "struct":
-        r = server.chat(c.messages, enable_thinking=False, max_tokens=c.max_tokens, extra=_RF)
+        from .formats import FORMATS  # local import: formats depends on render only
+
+        r = server.chat(c.messages, enable_thinking=False, max_tokens=c.max_tokens, extra={"grammar": FORMATS[c.fmt].grammar})
     elif c.mode == "think":
         r = server.chat(c.messages, enable_thinking=True, max_tokens=c.max_tokens)
     else:
@@ -171,7 +180,7 @@ def run_calls(server: LlamaServer, calls: Iterable[Call], out_path: str | Path, 
             if n_ctx and (res.get("prompt_tokens") or 0) + (res.get("gen_tokens") or 0) >= n_ctx:
                 raise RuntimeError(f"context window reached in {c.call_id}; no truncated prompt is scored")
             meta = {k: v for k, v in c.meta.items() if k != "tables"}
-            row = {"call_id": c.call_id, "mode": c.mode, "model": server.identity.tag, "truth": c.truth, **meta, **res}
+            row = {"call_id": c.call_id, "mode": c.mode, "fmt": c.fmt, "model": server.identity.tag, "truth": c.truth, **meta, **res}
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             fh.flush()
             done[c.call_id] = row

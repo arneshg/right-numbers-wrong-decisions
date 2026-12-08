@@ -1,0 +1,4 @@
+../.venv/bin/python experiments/r4_explicit.py --stages PG
+../.venv/bin/python experiments/r2_sweep.py --frames neutral_min clinical_min --with-decision --n-topics 36
+../.venv/bin/python experiments/r1_dev.py --stages A --n-topics 18 --kinds withdraw_hi add_new
+../.venv/bin/python experiments/r1_dev.py --stages B --n-topics 18 --kinds withdraw_hi add_new

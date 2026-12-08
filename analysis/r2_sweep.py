@@ -1,0 +1,151 @@
+"""Analysis of the R2 threshold sweep (development topics): which rule describes the model's comparisons?
+
+For fixed evidence the patient's required benefit T is swept across the interval [L, U] of the absolute risk
+reduction, whose point estimate is P. The declared rule makes each predicate a step function of T:
+
+    a = [L >= T]   steps from true to false at T = L
+    b = [U <  T]   steps from false to true at T = U
+
+Candidate descriptions of what the model does instead, each a rule that could be mistaken for the declared one:
+
+    declared            a = [T <= L]
+    point               a = [T <= P]                    acts on the point estimate, ignores the interval
+    significant+point   a = [L > 0 and T <= P]          "significant benefit whose expected size meets the requirement"
+    upper               a = [T <= U]                    "the interval reaches the requirement"
+
+The position of T is summarised by a piecewise-linear coordinate u with u = 0 at L, u = 1 at P and u = 2 at U.
+
+Prints tables with cluster-bootstrap intervals and writes results/r2_sweep_summary_<tag>.json.
+"""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+
+from clinrevise.stats import diff_ci, fmt_ci, rate_ci  # noqa: E402
+
+TAG = sys.argv[1] if len(sys.argv) > 1 else "medgemma2-e4b-q4km"
+U_BINS = [-np.inf, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, np.inf]
+U_LABELS = ["below L (far)", "below L (near)", "L to P (lower half)", "L to P (upper half)", "P to U (lower half)",
+            "P to U (upper half)", "above U (near)", "above U (far)"]  # fmt: skip
+
+
+def u_coord(t, low, point, high):
+    """0 at the lower limit, 1 at the point estimate, 2 at the upper limit; linear in between and beyond."""
+    t, low, point, high = (np.asarray(x, dtype=float) for x in (t, low, point, high))
+    lo_span = np.maximum(point - low, 1e-9)
+    hi_span = np.maximum(high - point, 1e-9)
+    return np.where(t <= point, (t - low) / lo_span, np.where(t <= high, 1 + (t - point) / hi_span, 2 + (t - high) / (high - low)))
+
+
+def load(tag: str) -> pd.DataFrame:
+    rows = [json.loads(x) for x in open(ROOT / "runs" / f"r2_sweep_{tag}.jsonl") if x.strip().endswith("}")]
+    d = pd.DataFrame(rows)
+    d["u"] = u_coord(d.required, d.lower, d.point, d.upper)
+    d["u_bin"] = pd.cut(d.u, U_BINS, labels=U_LABELS, right=True)
+    d["lower_pos"] = d.lower > 0
+    d["item"] = "T" + d.topic_id.astype(str) + "|s" + d.stratum.astype(str) + "|" + d.required.astype(str)
+    return d
+
+
+def main() -> None:
+    d = load(TAG)
+    out: dict = {"model": TAG, "frames": {}}
+    print(f"probes {len(d)}; topics {d.topic_id.nunique()}; clusters {d.cluster.nunique()}; frames {sorted(d.frame.unique())}; "
+          f"smallest candidate mass {d.p_candidates.min():.4f}")  # fmt: skip
+    wide = {}
+    for frame, g in d.groupby("frame"):
+        res: dict = {}
+        a = g[g.field == "a"].copy()
+        b = g[g.field == "b"].copy()
+        for x in (a, b):
+            x["p_true"] = x["p"].apply(lambda q: q["true"])
+            x["says"] = x["p_true"] > 0.5
+        print(f"\n================ {frame}: {a.topic_id.nunique()} topics, {a.cluster.nunique()} clusters, {len(a)} thresholds")
+
+        print("\nPredicate a: share of thresholds at which the model says TRUE, by position (percent, 95% interval) [n]")
+        rows = []
+        for lab in U_LABELS:
+            row = {"position of the requirement": lab, "rule says": "true" if lab.startswith("below L") else "false"}
+            for name, sub in (("lower limit > 0", a[(a.u_bin == lab) & a.lower_pos]), ("lower limit <= 0", a[(a.u_bin == lab) & ~a.lower_pos])):
+                row[name] = f"{fmt_ci(rate_ci(sub, 'says'))} [{len(sub)}]" if len(sub) else "-"
+            rows.append(row)
+        print(pd.DataFrame(rows).to_string(index=False))
+        res["a_by_position"] = rows
+
+        print("\nPredicate a: agreement of the model's answer with each candidate rule (percent, 95% interval)")
+        cand = {
+            "declared: T <= L": a.required <= a.lower,
+            "point: T <= P": a.required <= a.point,
+            "significant+point: L > 0 and T <= P": (a.lower > 0) & (a.required <= a.point),
+            "upper: T <= U": a.required <= a.upper,
+        }
+        agree = {}
+        for name, rule in cand.items():
+            a["_agree"] = a.says == rule
+            agree[name] = rate_ci(a, "_agree")
+            print(f"   {name:38s} {fmt_ci(agree[name])}")
+        a["_decl"] = a.says == cand["declared: T <= L"]
+        a["_sig"] = a.says == cand["significant+point: L > 0 and T <= P"]
+        dd = diff_ci(a, "_sig", "_decl")
+        print(f"   difference, significant+point minus declared: {fmt_ci(dd)} points")
+        res["a_agreement"] = {k: v for k, v in agree.items()}
+        res["a_sig_minus_declared"] = dd
+
+        print("\nPredicate b: share of thresholds at which the model says TRUE, by position [n]")
+        rows = []
+        for lab in U_LABELS:
+            sub = b[b.u_bin == lab]
+            if len(sub):
+                rows.append({"position of the requirement": lab, "rule says": "true" if lab.startswith("above U") else "false",
+                             "model says true": f"{fmt_ci(rate_ci(sub, 'says'))} [{len(sub)}]", "mean P(true)": round(float(sub.p_true.mean()), 4)})  # fmt: skip
+        print(pd.DataFrame(rows).to_string(index=False))
+        res["b_by_position"] = rows
+
+        dec = g[g.field == "decision"].copy()
+        if len(dec):
+            dec["hat"] = dec["p"].apply(lambda q: max(q, key=q.get))
+            dec["ok"] = dec.hat == dec.truth_decision
+            print("\nDecision with both correct comparisons written: accuracy by reference decision")
+            rows = [{"reference": k, "n": len(s), "correct": fmt_ci(rate_ci(s, "ok"))} for k, s in dec.groupby("truth_decision")]
+            print(pd.DataFrame(rows).to_string(index=False))
+            res["decision_given_correct"] = rows
+            wide[frame, "decision"] = dec.set_index("item")["ok"]
+        a["ok"] = a.says == (a.required <= a.lower)
+        b["ok"] = b.says == (b.required > b.upper)
+        wide[frame, "a"] = a.set_index("item")["ok"]
+        wide[frame, "b"] = b.set_index("item")["ok"]
+        res["a_accuracy"] = rate_ci(a, "ok")
+        res["b_accuracy"] = rate_ci(b, "ok")
+        out["frames"][frame] = res
+
+    frames = sorted({k[0] for k in wide})
+    if len(frames) > 1:
+        print("\n================ paired comparison of frames on identical numbers (step accuracy, percent)")
+        clusters = d.drop_duplicates("item").set_index("item")["cluster"]
+        for fld in ("a", "b", "decision"):
+            cols = {f: wide[f, fld] for f in frames if (f, fld) in wide}
+            if len(cols) < 2:
+                continue
+            m = pd.DataFrame(cols).dropna().astype(float)
+            m["cluster"] = clusters.reindex(m.index)
+            line = {f: fmt_ci(rate_ci(m, f)) for f in cols}
+            print(f" {fld}: n={len(m)} | " + " | ".join(f"{k}: {v}" for k, v in line.items()))
+            if "neutral_min" in cols and "clinical_min" in cols:
+                print(f"     neutral_min minus clinical_min: {fmt_ci(diff_ci(m, 'neutral_min', 'clinical_min'))}")
+            if "clinical_min" in cols and "clinical_full" in cols:
+                print(f"     clinical_min minus clinical_full: {fmt_ci(diff_ci(m, 'clinical_min', 'clinical_full'))}")
+    (ROOT / "results").mkdir(exist_ok=True)
+    (ROOT / "results" / f"r2_sweep_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,36 @@
+=== [2026-12-09 01:05:47] START until ! pgrep -f "r3_thinking.py --per-stratum 1" >/dev/null; do sleep 5; done
+=== [2026-12-09 01:06:02] END rc=0 until ! pgrep -f "r3_thinking.py --per-stratum 1" >/dev/null; do sleep 5; done
+=== [2026-12-09 01:06:02] START ../.venv/bin/python experiments/r2_sweep.py --frames clinical_full --with-decision --n-topics 36
+development topics 36; probes 2370; frames ['clinical_full']
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+  100/2109 probes (0.55 s each, 0.9 min elapsed)
+  200/2109 probes (0.54 s each, 1.8 min elapsed)
+  300/2109 probes (0.53 s each, 2.6 min elapsed)
+  400/2109 probes (0.53 s each, 3.6 min elapsed)
+  500/2109 probes (0.54 s each, 4.5 min elapsed)
+  600/2109 probes (0.54 s each, 5.4 min elapsed)
+  700/2109 probes (0.54 s each, 6.3 min elapsed)
+  800/2109 probes (0.55 s each, 7.3 min elapsed)
+  900/2109 probes (0.54 s each, 8.1 min elapsed)
+  1000/2109 probes (0.55 s each, 9.1 min elapsed)
+  1100/2109 probes (0.55 s each, 10.0 min elapsed)
+  1200/2109 probes (0.54 s each, 10.9 min elapsed)
+  1300/2109 probes (0.55 s each, 11.9 min elapsed)
+  1400/2109 probes (0.56 s each, 13.0 min elapsed)
+  1500/2109 probes (0.62 s each, 15.6 min elapsed)
+  1600/2109 probes (0.62 s each, 16.5 min elapsed)
+  1700/2109 probes (0.61 s each, 17.4 min elapsed)
+  1800/2109 probes (0.61 s each, 18.2 min elapsed)
+  1900/2109 probes (0.60 s each, 18.9 min elapsed)
+  2000/2109 probes (0.59 s each, 19.7 min elapsed)
+  2100/2109 probes (0.65 s each, 22.7 min elapsed)
+  2109/2109 probes (0.65 s each, 22.8 min elapsed)
+done
+=== [2026-12-09 01:29:01] END rc=0 ../.venv/bin/python experiments/r2_sweep.py --frames clinical_full --with-decision --n-topics 36
+=== [2026-12-09 01:29:01] START ../.venv/bin/python experiments/r3_thinking.py --per-stratum 8
+stratum A: 8 drawn
+stratum B: 8 drawn
+stratum C: 8 drawn
+stratum D: 8 drawn
+stratum E: 8 drawn
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}

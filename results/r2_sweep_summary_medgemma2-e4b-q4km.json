@@ -1,0 +1,317 @@
+{
+ "model": "medgemma2-e4b-q4km",
+ "frames": {
+  "clinical_full": {
+   "a_by_position": [
+    {
+     "position of the requirement": "below L (far)",
+     "rule says": "true",
+     "lower limit > 0": "100.0 [4]",
+     "lower limit <= 0": "-"
+    },
+    {
+     "position of the requirement": "below L (near)",
+     "rule says": "true",
+     "lower limit > 0": "100.0 [5]",
+     "lower limit <= 0": "-"
+    },
+    {
+     "position of the requirement": "L to P (lower half)",
+     "rule says": "false",
+     "lower limit > 0": "100.0 [5]",
+     "lower limit <= 0": "0.0 [5]"
+    },
+    {
+     "position of the requirement": "L to P (upper half)",
+     "rule says": "false",
+     "lower limit > 0": "100.0 [7]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [14]"
+    },
+    {
+     "position of the requirement": "P to U (lower half)",
+     "rule says": "false",
+     "lower limit > 0": "16.7 [6]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [11]"
+    },
+    {
+     "position of the requirement": "P to U (upper half)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 [3]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [6]"
+    },
+    {
+     "position of the requirement": "above U (near)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 [6]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [11]"
+    },
+    {
+     "position of the requirement": "above U (far)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 [1]",
+     "lower limit <= 0": "0.0 [3]"
+    }
+   ],
+   "a_agreement": {
+    "declared: T <= L": [
+     0.8505747126436781,
+     0.6486486486486487,
+     1.0
+    ],
+    "point: T <= P": [
+     0.7701149425287356,
+     0.52,
+     0.972972972972973
+    ],
+    "significant+point: L > 0 and T <= P": [
+     0.9885057471264368,
+     0.972972972972973,
+     1.0
+    ],
+    "upper: T <= U": [
+     0.4942528735632184,
+     0.2,
+     0.7837837837837838
+    ]
+   },
+   "a_sig_minus_declared": [
+    0.13793103448275862,
+    0.0,
+    0.32432432432432434
+   ],
+   "b_by_position": [
+    {
+     "position of the requirement": "below L (far)",
+     "rule says": "false",
+     "model says true": "0.0 [4]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "below L (near)",
+     "rule says": "false",
+     "model says true": "0.0 [5]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "L to P (lower half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [10]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "L to P (upper half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [21]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "P to U (lower half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [17]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "P to U (upper half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [9]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "above U (near)",
+     "rule says": "true",
+     "model says true": "0.0 (0.0 to 0.0) [17]",
+     "mean P(true)": 0.0403
+    },
+    {
+     "position of the requirement": "above U (far)",
+     "rule says": "true",
+     "model says true": "0.0 (0.0 to 0.0) [4]",
+     "mean P(true)": 0.0003
+    }
+   ],
+   "decision_given_correct": [
+    {
+     "reference": "FAVOUR_COMPARATOR",
+     "n": 21,
+     "correct": "42.9 (0.0 to 100.0)"
+    },
+    {
+     "reference": "FAVOUR_INTERVENTION",
+     "n": 9,
+     "correct": "100.0"
+    },
+    {
+     "reference": "INSUFFICIENT_EVIDENCE",
+     "n": 57,
+     "correct": "100.0 (100.0 to 100.0)"
+    }
+   ],
+   "a_accuracy": [
+    0.8505747126436781,
+    0.6486486486486487,
+    1.0
+   ],
+   "b_accuracy": [
+    0.7586206896551724,
+    0.64,
+    0.8108108108108109
+   ]
+  },
+  "clinical_min": {
+   "a_by_position": [
+    {
+     "position of the requirement": "below L (far)",
+     "rule says": "true",
+     "lower limit > 0": "100.0 (100.0 to 100.0) [6]",
+     "lower limit <= 0": "-"
+    },
+    {
+     "position of the requirement": "below L (near)",
+     "rule says": "true",
+     "lower limit > 0": "100.0 (100.0 to 100.0) [11]",
+     "lower limit <= 0": "-"
+    },
+    {
+     "position of the requirement": "L to P (lower half)",
+     "rule says": "false",
+     "lower limit > 0": "100.0 (100.0 to 100.0) [11]",
+     "lower limit <= 0": "0.0 [5]"
+    },
+    {
+     "position of the requirement": "L to P (upper half)",
+     "rule says": "false",
+     "lower limit > 0": "84.2 (75.0 to 100.0) [19]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [14]"
+    },
+    {
+     "position of the requirement": "P to U (lower half)",
+     "rule says": "false",
+     "lower limit > 0": "40.0 (16.7 to 100.0) [15]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [16]"
+    },
+    {
+     "position of the requirement": "P to U (upper half)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 (0.0 to 0.0) [7]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [9]"
+    },
+    {
+     "position of the requirement": "above U (near)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 (0.0 to 0.0) [16]",
+     "lower limit <= 0": "0.0 (0.0 to 0.0) [16]"
+    },
+    {
+     "position of the requirement": "above U (far)",
+     "rule says": "false",
+     "lower limit > 0": "0.0 (0.0 to 0.0) [4]",
+     "lower limit <= 0": "0.0 [3]"
+    }
+   ],
+   "a_agreement": {
+    "declared: T <= L": [
+     0.7828947368421053,
+     0.6493506493506493,
+     0.9312977099236641
+    ],
+    "point: T <= P": [
+     0.8157894736842105,
+     0.6764705882352942,
+     0.9261363636363636
+    ],
+    "significant+point: L > 0 and T <= P": [
+     0.9407894736842105,
+     0.8923076923076924,
+     0.9866666666666667
+    ],
+    "upper: T <= U": [
+     0.5855263157894737,
+     0.3673469387755102,
+     0.7643312101910829
+    ]
+   },
+   "a_sig_minus_declared": [
+    0.15789473684210525,
+    0.04580152671755725,
+    0.25477707006369427
+   ],
+   "b_by_position": [
+    {
+     "position of the requirement": "below L (far)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [6]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "below L (near)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [11]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "L to P (lower half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [16]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "L to P (upper half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [33]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "P to U (lower half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [30]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "P to U (upper half)",
+     "rule says": "false",
+     "model says true": "0.0 (0.0 to 0.0) [16]",
+     "mean P(true)": 0.0
+    },
+    {
+     "position of the requirement": "above U (near)",
+     "rule says": "true",
+     "model says true": "0.0 (0.0 to 0.0) [32]",
+     "mean P(true)": 0.0021
+    },
+    {
+     "position of the requirement": "above U (far)",
+     "rule says": "true",
+     "model says true": "0.0 (0.0 to 0.0) [7]",
+     "mean P(true)": 0.0009
+    }
+   ],
+   "decision_given_correct": [
+    {
+     "reference": "FAVOUR_COMPARATOR",
+     "n": 39,
+     "correct": "41.0 (19.4 to 67.6)"
+    },
+    {
+     "reference": "FAVOUR_INTERVENTION",
+     "n": 17,
+     "correct": "100.0 (100.0 to 100.0)"
+    },
+    {
+     "reference": "INSUFFICIENT_EVIDENCE",
+     "n": 95,
+     "correct": "100.0 (100.0 to 100.0)"
+    }
+   ],
+   "a_accuracy": [
+    0.7828947368421053,
+    0.6493506493506493,
+    0.9312977099236641
+   ],
+   "b_accuracy": [
+    0.7417218543046358,
+    0.6694915254237288,
+    0.7908163265306123
+   ]
+  }
+ }
+}

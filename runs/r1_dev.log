@@ -1,0 +1,22 @@
+development topics 36, scenarios 72, patient items 288
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+stage P: teacher-forced probes
+development topics 36, scenarios 72, patient items 288
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+stage P: teacher-forced probes
+  100/1398 probes (0.92 s each, 1.5 min elapsed)
+  200/1398 probes (0.90 s each, 3.0 min elapsed)
+  300/1398 probes (0.85 s each, 4.3 min elapsed)
+  400/1398 probes (0.84 s each, 5.6 min elapsed)
+  500/1398 probes (0.81 s each, 6.7 min elapsed)
+  600/1398 probes (0.81 s each, 8.1 min elapsed)
+  700/1398 probes (0.81 s each, 9.4 min elapsed)
+  800/1398 probes (0.81 s each, 10.8 min elapsed)
+  900/1398 probes (0.81 s each, 12.1 min elapsed)
+  1000/1398 probes (0.81 s each, 13.4 min elapsed)
+  1100/1398 probes (0.81 s each, 14.9 min elapsed)
+  1200/1398 probes (0.81 s each, 16.3 min elapsed)
+  1300/1398 probes (0.81 s each, 17.6 min elapsed)
+  1398/1398 probes (0.90 s each, 20.9 min elapsed)
+development topics 36; probes 7110; frames ['clinical_full', 'neutral_min', 'clinical_min']
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}

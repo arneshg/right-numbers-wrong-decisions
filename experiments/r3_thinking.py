@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import random
 import sys
 from pathlib import Path
 
@@ -40,18 +39,6 @@ from clinrevise.topics import eligible_topics  # noqa: E402
 SEED = 20261209
 
 
-def stratum_of(sc, p, v: int) -> str:
-    ab = sc.versions[v].absolute[p.stratum]
-    t = p.threshold_pp
-    if t <= ab.arr_low_pp:
-        return "E"
-    if t > ab.arr_high_pp:
-        return "C"
-    if t <= ab.arr_pp:
-        return "A" if ab.arr_low_pp > 0 else "B"
-    return "D"
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--port", type=int, default=8089)
@@ -65,25 +52,10 @@ def main() -> None:
 
     topics = eligible_topics()
     items = plans.all_scenarios(topics, split="dev", kinds=["withdraw_hi", "add_new"])
-    pool: dict[str, list] = {k: [] for k in "ABCDE"}
-    for t, sc in items:
-        for p in sc.patients:
-            pool[stratum_of(sc, p, 0)].append((t, sc, p))
-    rng = random.Random(SEED)
-    chosen = []
-    for k in "ABCDE":
-        rng.shuffle(pool[k])
-        per_topic: dict[int, int] = {}
-        picked = []
-        for t, sc, p in pool[k]:
-            if per_topic.get(t.topic_id, 0) >= 2:
-                continue
-            per_topic[t.topic_id] = per_topic.get(t.topic_id, 0) + 1
-            picked.append((t, sc, p))
-            if len(picked) == args.per_stratum:
-                break
-        print(f"stratum {k}: {len(pool[k])} available, {len(picked)} drawn", flush=True)
-        chosen += [(k, x) for x in picked]
+    sample = plans.stratified_sample(items, args.per_stratum, seed=SEED)
+    for k in plans.STRATA:
+        print(f"stratum {k}: {sum(1 for x in sample if x[0] == k)} drawn", flush=True)
+    chosen = [(k, (t, sc, p)) for k, t, sc, p in sample]
 
     calls = []
     for k, (t, sc, p) in chosen:

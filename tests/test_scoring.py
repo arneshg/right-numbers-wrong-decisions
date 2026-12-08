@@ -89,3 +89,36 @@ def test_results_file_resume(tmp_path):
     assert set(r) == {"a", "b"}
     c = Call(call_id="z", messages=[{"role": "user", "content": "hello"}], truth=TRUTH_V1)
     assert c.sort_key() == "hello"
+
+
+def test_formats_roundtrip_and_prefixes():
+    """Every format's complete text parses to the reference, and each prefix is a prefix of that text."""
+    from clinrevise.formats import CANDIDATES, FORMATS
+
+    for ref in (TRUTH_V1, {**TRUTH_V1, "lower": 4.1, "lower_meets_required": True, "decision": "intervention"},
+                {**TRUTH_V1, "lower": -4.8, "upper": 2.5, "upper_below_required": True, "decision": "comparator"}):  # fmt: skip
+        for fmt in FORMATS.values():
+            text = fmt.text(ref)
+            obj = json.loads(text)
+            assert all(obj[k] == ref[k] for k in ref), (fmt.name, text)
+            for point in fmt.points:
+                pre = fmt.prefix(ref, point)
+                assert text.startswith(pre) and point in CANDIDATES
+                nxt = text[len(pre) :]
+                assert any(nxt.startswith(tok) for tok in CANDIDATES[point].values()), (fmt.name, point, nxt[:12])
+    v2 = json.loads(FORMATS["v2"].text(TRUTH_V1))
+    assert v2["lower_vs_required"] == "1.7 < 3.7" and v2["upper_vs_required"] == "22.8 >= 3.7"
+    assert FORMATS["v1"].text(TRUTH_V1) == render.response_text(TRUTH_V1)
+
+
+def test_written_comparisons_are_scored():
+    from clinrevise.formats import FORMATS
+
+    good = score_struct(FORMATS["v2"].text(TRUTH_V1), TRUTH_V1, 1, 1, TABLES)
+    assert good["correct"] and good["cmp_lower_op_ok"] and good["cmp_upper_op_ok"] and good["cmp_lower_numbers_ok"]
+    bad = json.loads(FORMATS["v2"].text(TRUTH_V1))
+    bad["lower_vs_required"] = "1.7 >= 3.7"
+    s = score_struct(json.dumps(bad), TRUTH_V1, 1, 1, TABLES)
+    assert not s["cmp_lower_op_ok"] and s["cmp_lower_numbers_ok"] and s["cmp_upper_op_ok"]
+    bad["lower_vs_required"] = "4.3 < 3.7"
+    assert not score_struct(json.dumps(bad), TRUTH_V1, 1, 1, TABLES)["cmp_lower_numbers_ok"]

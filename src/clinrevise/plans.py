@@ -17,7 +17,7 @@ from .runner import Call
 from .scenarios import KINDS, Patient, Scenario, build_scenarios
 from .topics import Topic
 
-__all__ = ["all_scenarios", "calls_fresh", "calls_sequential", "item_meta"]
+__all__ = ["all_scenarios", "calls_fresh", "calls_sequential", "item_meta", "stratified_sample", "stratum_of"]
 
 
 def all_scenarios(topics: list[Topic], split: str | None = None, kinds: Iterable[str] | None = None) -> list[tuple[Topic, Scenario]]:
@@ -51,22 +51,27 @@ def item_meta(sc: Scenario, p: Patient, v: int, **extra) -> dict:
 
 
 def calls_fresh(items: list[tuple[Topic, Scenario]], versions: Iterable[int] = (0, 1), *, level: str = "L1",
-                named: bool = True, mode: str = "struct", max_tokens: int = 160) -> list[Call]:  # fmt: skip
+                named: bool = True, mode: str = "struct", max_tokens: int = 160, fmt: str = "v1") -> list[Call]:  # fmt: skip
+    """Fresh calls. ``fmt`` selects the response format (formats.py); ids of the default format are unchanged."""
+    from .formats import FORMATS, with_format
+
     out = []
     rep = "named" if named else "anon"
+    suffix = "" if fmt == "v1" else f"|{fmt}"
     for t, sc in items:
         order = conditions.rule_order_for(sc)
         for v in versions:
             if v >= len(sc.versions):
                 continue
             for p in sc.patients:
+                msgs = conditions.fresh(t, sc, p, v, level=level, named=named, order=order)
                 out.append(
                     Call(
-                        call_id=f"{sc.scenario_id}|{p.pid}|fresh|v{v}|{level}|{rep}|{mode}",
-                        messages=conditions.fresh(t, sc, p, v, level=level, named=named, order=order),
+                        call_id=f"{sc.scenario_id}|{p.pid}|fresh|v{v}|{level}|{rep}|{mode}{suffix}",
+                        messages=msgs if fmt == "v1" else with_format(msgs, FORMATS[fmt]),
                         truth=render.reference_response(sc, p, v),
                         meta=item_meta(sc, p, v, condition="fresh", level=level, representation=rep),
-                        mode=mode, max_tokens=max_tokens,
+                        mode=mode, max_tokens=max_tokens, fmt=fmt,
                     )  # fmt: skip
                 )
     return out
@@ -97,4 +102,56 @@ def calls_sequential(items: list[tuple[Topic, Scenario]], prior_of: Callable[[Sc
                     mode=mode, max_tokens=max_tokens,
                 )  # fmt: skip
             )
+    return out
+
+
+STRATA = {
+    "A": "requirement between the lower limit and the point estimate, lower limit above zero (insufficient)",
+    "B": "requirement between the lower limit and the point estimate, lower limit not above zero (insufficient)",
+    "C": "requirement above the upper limit (comparator)",
+    "D": "requirement between the point estimate and the upper limit (insufficient)",
+    "E": "requirement at or below the lower limit (intervention)",
+}
+
+
+def stratum_of(sc: Scenario, p: Patient, v: int) -> str:
+    """Where the patient's requirement lies relative to the interval at version ``v`` (keys of ``STRATA``)."""
+    ab = sc.versions[v].absolute[p.stratum]
+    t = p.threshold_pp
+    if t <= ab.arr_low_pp:
+        return "E"
+    if t > ab.arr_high_pp:
+        return "C"
+    if t <= ab.arr_pp:
+        return "A" if ab.arr_low_pp > 0 else "B"
+    return "D"
+
+
+def stratified_sample(items: list[tuple[Topic, Scenario]], per_stratum: int, *, v: int = 0, seed: int = 20261209,
+                      max_per_topic: int = 2) -> list[tuple[str, Topic, Scenario, Patient]]:  # fmt: skip
+    """A sample stratified on the REFERENCE position of the requirement (never on model output).
+
+    Items are shuffled with a fixed seed within each stratum and taken in that order, at most ``max_per_topic`` per
+    topic and stratum, so a larger sample always contains a smaller one drawn with the same seed.
+    """
+    import random
+
+    pool: dict[str, list] = {k: [] for k in STRATA}
+    for t, sc in items:
+        for p in sc.patients:
+            pool[stratum_of(sc, p, v)].append((t, sc, p))
+    rng = random.Random(seed)
+    out = []
+    for k in STRATA:
+        rng.shuffle(pool[k])
+        per_topic: dict[int, int] = {}
+        n = 0
+        for t, sc, p in pool[k]:
+            if per_topic.get(t.topic_id, 0) >= max_per_topic:
+                continue
+            per_topic[t.topic_id] = per_topic.get(t.topic_id, 0) + 1
+            out.append((k, t, sc, p))
+            n += 1
+            if n == per_stratum:
+                break
     return out
