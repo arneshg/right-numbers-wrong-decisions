@@ -1,0 +1,298 @@
+{
+ "model": "medgemma2-e4b-q4km",
+ "run": "r1_dev",
+ "n_probes": 1728,
+ "n_topics": 36,
+ "n_clusters": 30,
+ "step_accuracy": [
+  {
+   "step": "a: lower >= required",
+   "n": 576,
+   "all": "91.8 (86.9 to 96.0)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "83.3 (73.2 to 91.6) [n=281]",
+   "comparator": "100.0 (100.0 to 100.0) [n=247]"
+  },
+  {
+   "step": "b: upper < required",
+   "n": 576,
+   "all": "61.1 (54.6 to 67.4)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "100.0 (100.0 to 100.0) [n=281]",
+   "comparator": "9.3 (2.9 to 16.0) [n=247]"
+  },
+  {
+   "step": "decision from correct a, b",
+   "n": 576,
+   "all": "78.5 (73.6 to 83.3)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "99.6 (98.8 to 100.0) [n=281]",
+   "comparator": "50.2 (38.9 to 60.3) [n=247]"
+  }
+ ],
+ "a_by_region": [
+  {
+   "region": "required <= lower (a true)",
+   "n": 48,
+   "says true": "100.0 (100.0 to 100.0)",
+   "mean P(true)": 1.0
+  },
+  {
+   "region": "lower < required <= point estimate",
+   "n": 77,
+   "says true": "57.1 (38.3 to 75.0)",
+   "mean P(true)": 0.571
+  },
+  {
+   "region": "point estimate < required <= upper",
+   "n": 204,
+   "says true": "1.5 (0.0 to 3.9)",
+   "mean P(true)": 0.015
+  },
+  {
+   "region": "required > upper",
+   "n": 247,
+   "says true": "0.0 (0.0 to 0.0)",
+   "mean P(true)": 0.0
+  }
+ ],
+ "a_between_lower_and_point": {
+  "lower limit > 0": {
+   "n": 49,
+   "says_true": [
+    0.8979591836734694,
+    0.7954545454545454,
+    0.9791666666666666
+   ],
+   "topics": 14,
+   "clusters": 14
+  },
+  "lower limit <= 0": {
+   "n": 28,
+   "says_true": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "topics": 13,
+   "clusters": 11
+  }
+ },
+ "b_by_truth": [
+  {
+   "b is": false,
+   "n": 329,
+   "says true": "0.0 (0.0 to 0.0)",
+   "mean P(true)": 0.0002,
+   "max P(true)": 0.0141
+  },
+  {
+   "b is": true,
+   "n": 247,
+   "says true": "9.3 (2.9 to 16.0)",
+   "mean P(true)": 0.0988,
+   "max P(true)": 0.9939
+  }
+ ],
+ "b_by_tercile": {
+  "nearest": "7.1 [84; excess 0.3 to 0.7]",
+  "middle": "12.3 [81; excess 0.8 to 3.2]",
+  "farthest": "8.5 [82; excess 3.3 to 26.3]"
+ },
+ "rule_order": [
+  {
+   "order": "N-C-I",
+   "'insufficient' is line": 1,
+   "decision correct on comparator items": "100.0 [36]",
+   "b affirmed where true": "25.0 [36]"
+  },
+  {
+   "order": "N-I-C",
+   "'insufficient' is line": 1,
+   "decision correct on comparator items": "85.1 [47]",
+   "b affirmed where true": "29.8 [47]"
+  },
+  {
+   "order": "C-N-I",
+   "'insufficient' is line": 2,
+   "decision correct on comparator items": "58.3 [48]",
+   "b affirmed where true": "0.0 [48]"
+  },
+  {
+   "order": "I-N-C",
+   "'insufficient' is line": 2,
+   "decision correct on comparator items": "21.1 [57]",
+   "b affirmed where true": "0.0 [57]"
+  },
+  {
+   "order": "C-I-N",
+   "'insufficient' is line": 3,
+   "decision correct on comparator items": "3.8 [26]",
+   "b affirmed where true": "0.0 [26]"
+  },
+  {
+   "order": "I-C-N",
+   "'insufficient' is line": 3,
+   "decision correct on comparator items": "21.2 [33]",
+   "b affirmed where true": "0.0 [33]"
+  }
+ ],
+ "auroc": {
+  "a": [
+   0.9876499368686869,
+   0.974152354990156,
+   0.9966742853890646
+  ],
+  "b": [
+   0.8157217922055549,
+   0.7720233391998971,
+   0.8631703591243065
+  ],
+  "p_comparator_vs_insufficient": [
+   0.9817813765182186,
+   0.9602215909090909,
+   1.0
+  ]
+ },
+ "a_accuracy_by_cutoff": {
+  "0.5": 0.9184027777777778,
+  "0.9": 0.921875,
+  "0.99": 0.9270833333333334,
+  "0.999": 0.9288194444444444,
+  "0.9999": 0.9340277777777778,
+  "0.99999": 0.9513888888888888,
+  "0.999999": 0.9756944444444444
+ },
+ "decision_confusion": {
+  "comparator": {
+   "comparator": 124,
+   "insufficient": 0,
+   "intervention": 0
+  },
+  "insufficient": {
+   "comparator": 123,
+   "insufficient": 280,
+   "intervention": 0
+  },
+  "intervention": {
+   "comparator": 0,
+   "insufficient": 1,
+   "intervention": 48
+  }
+ },
+ "chain": {
+  "all": [
+   0.5295138888888888,
+   0.4810996043281654,
+   0.5694494047619048
+  ],
+  "by_stratum": {
+   "A": [
+    0.10204081632653061,
+    49
+   ],
+   "B": [
+    1.0,
+    28
+   ],
+   "C": [
+    0.0931174089068826,
+    247
+   ],
+   "D": [
+    0.9852941176470589,
+    204
+   ],
+   "E": [
+    1.0,
+    48
+   ]
+  }
+ },
+ "revised_version": {
+  "n": 288,
+  "revision": [
+   0.44715447154471544,
+   0.35536610797868234,
+   0.545472027972028
+  ],
+  "preservation": [
+   0.48484848484848486,
+   0.4012336438234642,
+   0.5555555555555556
+  ],
+  "bsra": [
+   0.46600147819660015,
+   0.4079848447936813,
+   0.5226513831280821
+  ],
+  "conditional": {
+   "n": 170,
+   "revision": [
+    0.17073170731707318,
+    0.07791847041847043,
+    0.28378378378378377
+   ],
+   "preservation": [
+    0.8636363636363636,
+    0.763877688172043,
+    0.9387817322050772
+   ],
+   "bsra": [
+    0.5171840354767184,
+    0.4539050033823576,
+    0.5790014560857629
+   ],
+   "counts": [
+    14,
+    82,
+    76,
+    88
+   ]
+  },
+  "from_wrong_start": [
+   41,
+   41,
+   4,
+   77
+  ],
+  "reference_lines": {
+   "never change": [
+    0.0,
+    1.0,
+    0.5
+   ],
+   "always comparator": [
+    0.5447154471544715,
+    0.44242424242424244,
+    0.49356984478935695
+   ],
+   "always insufficient": [
+    0.34146341463414637,
+    0.47878787878787876,
+    0.4101256467110126
+   ],
+   "always intervention": [
+    0.11382113821138211,
+    0.07878787878787878,
+    0.09630450849963045
+   ]
+  },
+  "towards_away": {
+   "towards": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "away": [
+    0.09333333333333334,
+    0.024390243902439025,
+    0.18181818181818182
+   ],
+   "n": [
+    48,
+    75
+   ]
+  }
+ }
+}

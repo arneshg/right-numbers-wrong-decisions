@@ -56,6 +56,13 @@ def load(tag: str) -> pd.DataFrame:
     return d
 
 
+_SHORT = {"FAVOUR_INTERVENTION": "I", "FAVOUR_COMPARATOR": "C", "INSUFFICIENT_EVIDENCE": "N"}
+
+
+def order_label(rule_order: list[str]) -> str:
+    return "-".join(_SHORT[z] for z in rule_order)
+
+
 def straddle_pairs(a: pd.DataFrame) -> pd.DataFrame:
     """For each interval with lower limit > 0: the nearest swept threshold at or below the point estimate and the
     nearest above it. One row per interval, with what the model says at each."""
@@ -114,6 +121,20 @@ def main() -> None:
         res["a_agreement"] = {k: v for k, v in agree.items()}
         res["a_sig_minus_declared"] = dd
 
+        # the candidate rules can only differ where the lower limit is above zero; quote agreement there as well
+        sub = a[a.lower_pos]
+        if len(sub):
+            f = (sub.required - sub.lower) / (sub.upper - sub.lower)
+            cuts = np.round(np.arange(0.30, 0.96, 0.01), 2)
+            frac_acc = [float((sub.says == (f <= c)).mean()) for c in cuts]
+            best = int(np.argmax(frac_acc))
+            restricted = {name: float((sub.says == rule[sub.index]).mean()) for name, rule in cand.items()}
+            print(f"   restricted to the {len(sub)} thresholds with lower limit > 0 ({sub.topic_id.nunique()} topics, {sub.cluster.nunique()} clusters): "
+                  + "; ".join(f"{k.split(':')[0]} {100 * v:.1f}" for k, v in restricted.items()))  # fmt: skip
+            print(f"   'true while T lies in the lower fraction c of the interval', best c on these thresholds: c = {cuts[best]:.2f} gives {100 * frac_acc[best]:.1f} "
+                  "(chosen on the same data, so an upper bound for any fixed-position description)")  # fmt: skip
+            res["a_agreement_lower_pos"] = {"n": len(sub), **restricted, "best_fraction": float(cuts[best]), "best_fraction_agreement": frac_acc[best]}
+
         pos = a[a.lower_pos]
         print(f"\nIntervals with lower limit > 0: {pos.groupby(['topic_id', 'stratum']).ngroups} intervals, "
               f"{pos.topic_id.nunique()} topics, {pos.cluster.nunique()} clusters")  # fmt: skip
@@ -152,6 +173,24 @@ def main() -> None:
             print(pd.DataFrame(rows).to_string(index=False))
             res["decision_given_correct"] = rows
             wide[frame, "decision"] = dec.set_index("item")["ok"]
+
+            # one rule order per topic in this run: show what the pooled b and decision figures are made of
+            for x in (b, dec):
+                x["order"] = x.rule_order.apply(order_label)
+            bt, dcmp = b[b.required > b.upper], dec[dec.truth_decision == "FAVOUR_COMPARATOR"]
+            rows = []
+            for o in sorted(dec.order.unique(), key=lambda z: (z.index("N"), z)):
+                x, y = bt[bt.order == o], dcmp[dcmp.order == o]
+                rows.append({"order": o, "topics": int(dec[dec.order == o].topic_id.nunique()),
+                             "b affirmed where true": f"{int(x.says.sum())} of {len(x)}" if len(x) else "-", "b_rate": float(x.says.mean()) if len(x) else np.nan,
+                             "decision correct on comparator items": f"{100 * y.ok.mean():.1f} [{len(y)}]" if len(y) else "-", "d_rate": float(y.ok.mean()) if len(y) else np.nan})  # fmt: skip
+            t = pd.DataFrame(rows)
+            print("\nBy order of the rule's lines (one order per topic, by a hash of the topic id):")
+            print(t.drop(columns=["b_rate", "d_rate"]).to_string(index=False))
+            print(f"   b affirmed where true: pooled {100 * bt.says.mean():.1f}, orders weighted equally {100 * t.b_rate.mean():.1f}; "
+                  f"decision correct on comparator items: pooled {100 * dcmp.ok.mean():.1f}, orders weighted equally {100 * t.d_rate.mean():.1f}")  # fmt: skip
+            res["by_rule_order"] = {"rows": rows, "b_pooled": float(bt.says.mean()), "b_equal_weight": float(t.b_rate.mean()),
+                                    "decision_pooled": float(dcmp.ok.mean()), "decision_equal_weight": float(t.d_rate.mean())}  # fmt: skip
         a["ok"] = a.says == (a.required <= a.lower)
         b["ok"] = b.says == (b.required > b.upper)
         wide[frame, "a"] = a.set_index("item")["ok"]

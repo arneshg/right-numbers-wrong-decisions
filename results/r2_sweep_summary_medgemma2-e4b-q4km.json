@@ -79,6 +79,15 @@
     0.05696100185042658,
     0.16861629644223353
    ],
+   "a_agreement_lower_pos": {
+    "n": 357,
+    "declared: T <= L": 0.6246498599439776,
+    "point: T <= P": 0.8711484593837535,
+    "significant+point: L > 0 and T <= P": 0.8711484593837535,
+    "upper: T <= U": 0.7170868347338936,
+    "best_fraction": 0.67,
+    "best_fraction_agreement": 0.865546218487395
+   },
    "lower_pos_support": {
     "intervals": 35,
     "topics": 12,
@@ -171,6 +180,62 @@
      "correct": "99.8 (99.4 to 100.0)"
     }
    ],
+   "by_rule_order": {
+    "rows": [
+     {
+      "order": "N-C-I",
+      "topics": 8,
+      "b affirmed where true": "18 of 56",
+      "b_rate": 0.32142857142857145,
+      "decision correct on comparator items": "92.9 [56]",
+      "d_rate": 0.9285714285714286
+     },
+     {
+      "order": "N-I-C",
+      "topics": 9,
+      "b affirmed where true": "11 of 59",
+      "b_rate": 0.1864406779661017,
+      "decision correct on comparator items": "74.6 [59]",
+      "d_rate": 0.7457627118644068
+     },
+     {
+      "order": "C-N-I",
+      "topics": 3,
+      "b affirmed where true": "0 of 21",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "42.9 [21]",
+      "d_rate": 0.42857142857142855
+     },
+     {
+      "order": "I-N-C",
+      "topics": 6,
+      "b affirmed where true": "0 of 32",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "18.8 [32]",
+      "d_rate": 0.1875
+     },
+     {
+      "order": "C-I-N",
+      "topics": 4,
+      "b affirmed where true": "0 of 29",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "20.7 [29]",
+      "d_rate": 0.20689655172413793
+     },
+     {
+      "order": "I-C-N",
+      "topics": 6,
+      "b affirmed where true": "0 of 38",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "44.7 [38]",
+      "d_rate": 0.4473684210526316
+     }
+    ],
+    "b_pooled": 0.12340425531914893,
+    "b_equal_weight": 0.0846448748991122,
+    "decision_pooled": 0.5702127659574469,
+    "decision_equal_weight": 0.4907784236306722
+   },
    "a_accuracy": [
     0.8291139240506329,
     0.7564301103288461,
@@ -260,6 +325,15 @@
     0.04580152671755725,
     0.25477707006369427
    ],
+   "a_agreement_lower_pos": {
+    "n": 89,
+    "declared: T <= L": 0.6292134831460674,
+    "point: T <= P": 0.898876404494382,
+    "significant+point: L > 0 and T <= P": 0.898876404494382,
+    "upper: T <= U": 0.7865168539325843,
+    "best_fraction": 0.63,
+    "best_fraction_agreement": 0.9101123595505618
+   },
    "lower_pos_support": {
     "intervals": 8,
     "topics": 3,
@@ -352,6 +426,30 @@
      "correct": "100.0 (100.0 to 100.0)"
     }
    ],
+   "by_rule_order": {
+    "rows": [
+     {
+      "order": "C-N-I",
+      "topics": 3,
+      "b affirmed where true": "0 of 21",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "52.4 [21]",
+      "d_rate": 0.5238095238095238
+     },
+     {
+      "order": "C-I-N",
+      "topics": 3,
+      "b affirmed where true": "0 of 18",
+      "b_rate": 0.0,
+      "decision correct on comparator items": "27.8 [18]",
+      "d_rate": 0.2777777777777778
+     }
+    ],
+    "b_pooled": 0.0,
+    "b_equal_weight": 0.0,
+    "decision_pooled": 0.41025641025641024,
+    "decision_equal_weight": 0.4007936507936508
+   },
    "a_accuracy": [
     0.7828947368421053,
     0.6493506493506493,

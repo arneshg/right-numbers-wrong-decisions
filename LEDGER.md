@@ -98,6 +98,35 @@ intervention (N→I, C→N; 48 items) 100%; away from it (I→N, N→C; 75 items
 * The item is counted "correct" from probes conditioned on reference prefixes. Free generation conditions later
   steps on the model's own earlier ones; R1 stage A measures that directly.
 
+**Corrections to R1, 2026-12-09, after an independent review of this entry** (three reviewers and three verifiers
+recomputed it from the run file; the original text above is left as written).
+
+1. *A reference line was wrong.* "Always insufficient 54.3" is the value over every two-version scenario of the
+   whole benchmark, not over the 288 items analysed here. On these items: never change 50.0; always "comparator"
+   49.4; always "insufficient" 41.0; always "intervention" 9.6. So 46.6 (40.8 to 52.3) is below "never change" and
+   below the best constant answer, with both inside its interval, and above "always insufficient". The words "below
+   both model-free reference lines" are withdrawn. Reference lines are now computed by the analysis on the rows it
+   scores.
+2. *The conditional result that `docs/FRAMEWORK.md` section 5 requires was missing.* With a correct chain at the
+   earlier version (170 items): revision 17.1 (7.8 to 28.4), 14 of 82; preservation 86.4 (76.4 to 93.9), 76 of 88;
+   BSRA 51.7 (45.4 to 57.9). Of the 55 correct answers on affected items, 41 follow a wrong chain at the earlier
+   version (32 C→N, 9 N→I) and are right from a wrong start, not revisions; 4 of the 80 on unaffected items are
+   corrections of an earlier error. "Towards the intervention 100%" is 48 of 48, of which 7 had a correct chain
+   before; "away 9.3%" is 7 of 75, all 75 with a correct chain before.
+3. *The cut-off sentence misleads.* "One cut-off raises a from 91.8% to 97.6%" holds only for a cut-off of 0.999999,
+   the rounding limit of the stored probabilities. At 0.9, 0.99 and 0.999 accuracy is 92.2%, 92.7% and 92.9%. The
+   wrong affirmations are held with near certainty (12 of the 47 are stored as 1.000000), so recalibration does not
+   repair this comparison. The corresponding figure for b (74.5%) has no committed code and is withdrawn.
+4. *Denominators that were not stated.* The 89.8% of 49 items has an interval of 79.5 to 97.9 and comes from 14
+   topics in 14 clusters. Decisions on "comparator" items by rule order: N-C-I 100.0 [36], N-I-C 85.1 [47], C-N-I
+   58.3 [48], I-N-C 21.1 [57], C-I-N 3.8 [26], I-C-N 21.2 [33] (I, C, N: the lines for intervention, comparator,
+   insufficient, in the order listed). b is affirmed in 25.0% [36] and 29.8% [47] with "insufficient" first.
+5. *Two statements under "Shown" went beyond this run.* R1 has no reading probe: "reading is not the problem" rested
+   on R0d's 48 of 48, which was not stored, and is supported later by R3 (numbers read correctly in 40 of 40 free
+   generations). "Replaced by something that tracks the point estimate" is not shown by R1; R2 says why.
+6. *Code.* Several figures of this entry had been computed outside the file it cites. `analysis/r1_probes.py` now
+   prints every number quoted here, and the reviewers' independent recomputation agrees with all of them.
+
 ### R2 — threshold sweep, clinical frame (2026-12-09)
 
 **Items.** The full real evidence base of each of the 36 development topics (30 clusters), held fixed. At each of
@@ -166,6 +195,26 @@ are queued.
   limit are set independently (R6, controlled intervals).
 * The step from 78.9% to 29.2% is an average over intervals, not a threshold inside one model computation.
 
+**Additions to R2, 2026-12-09, after the same review.**
+
+1. *One order of the rule's lines per topic.* In this run the order is fixed by a hash of the topic id, so 17 of the
+   36 topics have "insufficient" as the first line. The pooled figures for b and for the decision depend on that
+   draw. b affirmed where true, by order: N-C-I 18 of 56, N-I-C 11 of 59, none of 120 under the other four; pooled
+   12.3%, orders weighted equally 8.5%. Decision correct on "comparator" items: N-C-I 92.9 [56], N-I-C 74.6 [59],
+   C-N-I 42.9 [21], I-N-C 18.8 [32], C-I-N 20.7 [29], I-C-N 44.7 [38]; pooled 57.0%, orders weighted equally
+   49.1%. Both balanced values lie inside the intervals given above. For comparison a, R1 (order varies by scenario)
+   shows no order effect on the comparable items, but inside R2 order and topic cannot be separated.
+2. *Agreement where the candidate rules can differ.* The rules can only disagree where the lower limit is above
+   zero. On those 357 thresholds (12 topics, 11 clusters): the declared rule 62.5%, "T at or below the point
+   estimate" 87.1%. A description that ignores the point estimate, "true while T lies in the lower 67% of the
+   interval" (the best such cut, chosen on these data), reaches 86.6%. These data do not prefer the point estimate
+   to a fixed position in the interval, which is the reason for R6.
+3. *Intervals resting on 11 clusters* (the "lower limit > 0" column and the comparison either side of the point
+   estimate) are percentile bootstrap intervals and are too narrow with so few clusters: about 89% rather than 95%
+   coverage in a simulation by one reviewer.
+4. *Figure.* Its footnote gave the topic and cluster counts of all thresholds under a curve that rests on 12
+   topics. It now states the support of each series.
+
 ### R3 — reasoning mode against the structured default (2026-12-09)
 
 **Items.** 40 fresh prompts on the first evidence version of development `withdraw_hi` and `add_new` scenarios (26
@@ -205,6 +254,11 @@ the token limit. No thinking answer that finished was wrong.
   whether a larger token limit turns the unfinished answers into correct ones; anything on held-out topics. The
   interval for 40 items is wide.
 * Cost matters for the comparison with any cheaper remedy: 16 times the tokens and 8 times the time.
+
+**Corrections to R3, 2026-12-09, after the same review.** "Median time 10 s against 79 s" mixed two measures: by
+wall clock the medians are 10.1 s and 84.7 s (8.4 times); by generation time alone 4.7 s and 79.2 s (17 times). The
+gain of reasoning mode is carried by 16 items in strata A and C, from 13 topics; "the model applies the declared
+rule" should be read with that count.
 
 ### R4 — development revision 1 of the intervention: the comparison written out (2026-12-09)
 
@@ -270,3 +324,8 @@ The instruction for the field ("written as lower, then < or >=, then required") 
   held-out topics; that the residual in stratum A can be removed without reasoning.
 * Consequence: revision 2 will make the field unambiguous (the rule's own condition with the numbers filled in,
   operator fixed, then the boolean) and will be judged in free generation, not by operator accuracy.
+
+**Corrections to R4, 2026-12-09, after the same review.** In the stage G table the 79 seconds for reasoning mode is
+generation time; by wall clock, like the two figures beside it, it is 85. At the operator step the two candidate
+tokens do not hold all the probability (minimum 0.82): the rest is on "<=", which the grammar forbids; every
+accuracy in this entry is by the more probable of the two allowed tokens and is unaffected.

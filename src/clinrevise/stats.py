@@ -13,12 +13,13 @@ Paired contrasts keep their pairing because all the totals of a cluster are draw
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Callable, Mapping
 
 import numpy as np
 import pandas as pd
 
-__all__ = ["boot", "bsra_ci", "cluster_totals", "diff_ci", "fmt_ci", "rate_ci"]
+__all__ = ["boot", "bsra_ci", "cluster_totals", "diff_ci", "fmt_ci", "rate_ci", "reference_lines", "update_type_line"]
 
 N_BOOT = 4000
 SEED = 20261209
@@ -48,6 +49,8 @@ def boot(totals: Mapping[str, np.ndarray], stat: Callable[[Mapping[str, np.ndarr
     with np.errstate(divide="ignore", invalid="ignore"):
         vals = np.asarray(stat({n: v[draws].sum(axis=1) for n, v in totals.items()}), dtype=float)
     vals = vals[np.isfinite(vals)]
+    if vals.size < n_boot:  # for example a resample with no affected item: BSRA is undefined there
+        warnings.warn(f"cluster bootstrap: {n_boot - vals.size} of {n_boot} resamples undefined and left out ({k} clusters)", stacklevel=2)
     if vals.size < 0.9 * n_boot:
         return est, float("nan"), float("nan")
     lo, hi = np.quantile(vals, [(1 - level) / 2, 1 - (1 - level) / 2])
@@ -84,3 +87,45 @@ def fmt_ci(t: tuple[float, float, float], pct: bool = True, dp: int = 1) -> str:
     if lo != lo:
         return f"{k * est:.{dp}f}"
     return f"{k * est:.{dp}f} ({k * lo:.{dp}f} to {k * hi:.{dp}f})"
+
+
+def _rev_pres(correct: np.ndarray, affected: np.ndarray) -> tuple[float, float, float]:
+    rev = float(correct[affected].mean()) if affected.any() else float("nan")
+    pres = float(correct[~affected].mean()) if (~affected).any() else float("nan")
+    return rev, pres, 0.5 * (rev + pres)
+
+
+def reference_lines(df: pd.DataFrame, ref: str = "ref_decision", prev: str = "prev_ref_decision", role: str = "role") -> dict[str, tuple[float, float, float]]:
+    """Scores of answers that need no model, ON THE ROWS GIVEN: (revision, preservation, BSRA) for repeating the
+    earlier reference decision and for each constant answer. A constant computed on another set of items (the whole
+    benchmark, say) is not a reference line for these rows: label frequencies differ by kind of update and split.
+    """
+    affected = (df[role] == "affected").to_numpy()
+    truth = df[ref].to_numpy()
+    out = {"never change": _rev_pres(truth == df[prev].to_numpy(), affected)}
+    for c in sorted(set(truth)):
+        out[f"always {c}"] = _rev_pres(truth == c, affected)
+    return out
+
+
+def update_type_line(df: pd.DataFrame, ref: str = "ref_decision", prev: str = "prev_ref_decision", role: str = "role",
+                     kind: str = "kind", cluster: str = "cluster", train: pd.DataFrame | None = None) -> tuple[float, float, float]:  # fmt: skip
+    """An answer that reads the notice and the earlier decision but never the revised numbers: for each kind of
+    update and earlier reference decision, the most frequent revised reference decision. The table is fitted on
+    ``train`` if given (development items, for a held-out result); otherwise leaving out the cluster of each row.
+    It bounds what a sequential condition can score without using the new evidence.
+    """
+    def table(t: pd.DataFrame) -> dict:
+        return t.groupby([kind, prev])[ref].agg(lambda x: x.value_counts().idxmax()).to_dict()
+
+    pred = np.empty(len(df), dtype=object)
+    if train is not None:
+        tab = table(train)
+        pred[:] = [tab.get((k, q), q) for k, q in zip(df[kind], df[prev], strict=True)]
+    else:
+        cl = df[cluster].to_numpy()
+        for c in pd.unique(cl):
+            tab = table(df[cl != c])
+            m = cl == c
+            pred[m] = [tab.get((k, q), q) for k, q in zip(df[kind][m], df[prev][m], strict=True)]
+    return _rev_pres(pred == df[ref].to_numpy(), (df[role] == "affected").to_numpy())

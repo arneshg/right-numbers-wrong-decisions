@@ -91,12 +91,15 @@ def main() -> None:
                     arrowprops={"arrowstyle": "-", "color": style.MUTED, "linewidth": 0.7, "shrinkB": 5})  # fmt: skip
 
     n_topics, n_clusters = a.topic_id.nunique(), a.cluster.nunique()
+    pos, neg = a[a.lower_pos], a[~a.lower_pos]
     fig.text(
         0.125,
-        -0.115,
+        -0.185,
         f"MedGemma 2 E4B (4-bit), {LABEL}: {len(a)} thresholds on {n_topics} clinical topics in {n_clusters} evidence clusters. "
-        "Correct numbers written into the answer.\nWhiskers are 95% cluster-bootstrap intervals. "
-        "A lower limit above 0 means the interval excludes no effect.",
+        "Correct numbers written into the answer.\n"
+        f"Lower limit > 0 (the interval excludes no effect): {len(pos)} thresholds from {pos.topic_id.nunique()} topics in {pos.cluster.nunique()} clusters; "
+        f"lower limit ≤ 0: {len(neg)} thresholds from {neg.topic_id.nunique()} topics.\n"
+        "Whiskers are 95% cluster-bootstrap intervals, approximate with so few clusters. One order of the rule's lines per topic.",
         color=style.MUTED,
         fontsize=7.5,
         linespacing=1.5,

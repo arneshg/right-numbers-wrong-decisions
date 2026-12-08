@@ -49,3 +49,28 @@ def test_paired_difference_and_bsra():
     one = df[df.cluster == "C0"]
     assert np.isnan(stats.rate_ci(one, "x")[1])  # a single cluster gives no interval
     assert stats.fmt_ci((0.5, 0.4, 0.6)) == "50.0 (40.0 to 60.0)" and stats.fmt_ci((float("nan"),) * 3) == "-"
+
+
+def test_reference_lines_are_computed_on_the_rows_given():
+    df = pd.DataFrame({
+        "cluster": ["A", "A", "B", "B", "C", "C"],
+        "kind": ["add", "add", "add", "none", "none", "add"],
+        "prev_ref_decision": ["insufficient", "insufficient", "intervention", "comparator", "insufficient", "insufficient"],
+        "ref_decision": ["comparator", "comparator", "intervention", "comparator", "insufficient", "comparator"],
+    })  # fmt: skip
+    df["role"] = np.where(df.ref_decision != df.prev_ref_decision, "affected", "unaffected")
+    lines = stats.reference_lines(df)
+    assert lines["never change"] == (0.0, 1.0, 0.5)
+    assert lines["always comparator"] == (1.0, 1 / 3, 2 / 3)
+    rev, pres, bsra = stats.update_type_line(df)  # leave-one-cluster-out table of (kind, earlier decision)
+    assert rev == 1.0 and pres == 1.0 and bsra == 1.0  # here the kind and the earlier decision determine the answer
+    held = stats.update_type_line(df.iloc[:2], train=df.iloc[2:])
+    assert held[0] == 1.0
+
+
+def test_undefined_resamples_are_reported():
+    import pytest
+
+    rows = [{"cluster": f"C{i}", "role": "unaffected", "x": True} for i in range(12)] + [{"cluster": "C0", "role": "affected", "x": True}]
+    with pytest.warns(UserWarning, match="resamples undefined"):
+        stats.bsra_ci(pd.DataFrame(rows), "x")  # only one cluster has an affected item
