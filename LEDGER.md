@@ -205,3 +205,68 @@ the token limit. No thinking answer that finished was wrong.
   whether a larger token limit turns the unfinished answers into correct ones; anything on held-out topics. The
   interval for 40 items is wide.
 * Cost matters for the comparison with any cheaper remedy: 16 times the tokens and 8 times the time.
+
+### R4 — development revision 1 of the intervention: the comparison written out (2026-12-09)
+
+**Change.** Response format v2 (`src/clinrevise/formats.py`): before each boolean the model writes the two numbers
+with an operator between them, `"lower_vs_required": "2.0 < 3.6"` and `"upper_vs_required": "34.7 >= 3.6"`. Nothing
+else in the prompt changes. About 36 more tokens per answer.
+
+**Items.** Stage P: the 576 items of R1, probed at five points (2,880 probes). Stage G: free generation on the 40
+stratified items of R3, for a paired comparison of three ways of answering. Files
+`runs/r4_explicit_probes_medgemma2-e4b-q4km.jsonl`, `runs/r4_explicit_gen_medgemma2-e4b-q4km.jsonl`; analyses
+`analysis/r4_probes.py`, `analysis/r3_modes.py`.
+
+**Criterion, fixed in the experiment file before the run.** Both written operators at least 95% accurate; both
+booleans at least 95% accurate given correct written comparisons, each with the lower end of its interval above the
+v1 estimate.
+
+**Stage P, percent (95% cluster-bootstrap interval), each step with everything before it written correctly.**
+
+| Step | v2 | v1 on the same items (R1) |
+|---|---|---|
+| written operator, lower limit against requirement | 98.3 (96.9 to 99.4) | |
+| a: lower ≥ required | 100 | 91.8 (86.9 to 96.0) |
+| written operator, upper limit against requirement | 99.7 (99.2 to 100) | |
+| b: upper < required | 100 | 61.1 (54.6 to 67.4) |
+| decision | 99.1 (98.4 to 99.8) | 78.5 (73.6 to 83.3) |
+| every step correct | 97.4 (95.9 to 98.8) | 53.0 (48.1 to 56.9) |
+| BSRA at the revised version, from the probe chain (288 items) | 96.8 (94.3 to 98.7) | 46.6 (40.8 to 52.3) |
+
+The criterion is met. "Comparator" items: every step 100% (247 items), where v1 had b at 9.3% and the decision at
+50.2%. What is left is in one stratum, the requirement between the lower limit and the point estimate with the
+lower limit above zero (49 items): the written operator is right in 85.7% and the decision, with both correct
+comparisons written, in 89.8% (5 errors, all "intervention", all with "insufficient" as the first line of the
+rule). Of the ten operator errors on the lower limit, seven are in this stratum and three have a negative lower
+limit ("−23.9 ≥ 1.8"). All ten write "≥" and both errors on the upper limit write "<": in every case the operator
+of the rule's own condition.
+
+**Stage G, decision correct in free generation, the same 40 items.**
+
+| Way of answering | Correct | New tokens (mean) | Seconds (median) |
+|---|---|---|---|
+| structured default (v1) | 65.0% (50.0 to 79.5) | 52 | 10 |
+| reasoning mode | 92.5% (83.3 to 100); 3 unfinished | 851 | 79 |
+| comparison written out (v2) | 97.5% (91.9 to 100) | 88 | 9 |
+
+v2 minus v1, paired: 32.5 points (18.9 to 46.3). v2's one error is a stratum-A item answered "intervention" after
+two booleans it had itself written as false.
+
+**An observation that changes how the operator step should be read.** In three of the 40 free generations the model
+wrote a false comparison (`"5.2 >= 7.8"`, `"-0.2 >= 2.9"`, `"8.0 >= 9.5"`) and then the correct boolean (`false`)
+each time. It seems to write the rule's condition with the numbers filled in and then evaluate it, rather than
+assert which relation holds. All twelve operator errors of stage P have that form too. Under that reading these
+are not errors of comparison, the probe's "operator accuracy" understates the format, and the probe chain (which
+counts them as failures) is a lower bound on free generation.
+The instruction for the field ("written as lower, then < or >=, then required") allows both readings.
+
+**What this does and does not show.**
+
+* Shown, on development items: putting the two numbers side by side immediately before each boolean removes most of
+  the v1 failure, including the near-total failure on "comparator" items, at 1.7 times the tokens of v1 and a tenth
+  of the tokens of reasoning mode.
+* Not shown: why it works (copying a written relation, or evaluating a written condition; the three generations
+  above favour the second); performance in free generation beyond 40 items (queued: 288 items in v2); anything on
+  held-out topics; that the residual in stratum A can be removed without reasoning.
+* Consequence: revision 2 will make the field unambiguous (the rule's own condition with the numbers filled in,
+  operator fixed, then the boolean) and will be judged in free generation, not by operator accuracy.

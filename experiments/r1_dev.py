@@ -71,6 +71,7 @@ def main() -> None:
     ap.add_argument("--anon", action="store_true")
     ap.add_argument("--name", default="r1_dev")
     ap.add_argument("--stages", default="AP")
+    ap.add_argument("--fmt", default="v1", help="stage A only: response format (formats.py); use a separate --name for another format")
     ap.add_argument("--all-versions", action="store_true", help="stage P: probe every version of every scenario (chains have up to five)")
     args = ap.parse_args()
 
@@ -91,12 +92,15 @@ def main() -> None:
 
     res: dict = {}
     if "A" in args.stages:
-        print("stage A: fresh derivations", flush=True)
-        res = run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named), out)
+        print(f"stage A: fresh derivations, format {args.fmt}", flush=True)
+        res = run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named, fmt=args.fmt,
+                                                  max_tokens=160 if args.fmt == "v1" else 220), out)  # fmt: skip
     if "P" in args.stages:
         print("stage P: teacher-forced probes", flush=True)
         run_probes(server, fresh_probes(items, None if args.all_versions else (0, 1), args.level, named), probes_out)
     if "B" in args.stages or "R" in args.stages:
+        if args.fmt != "v1":
+            raise SystemExit("the sequential stages are defined for format v1 only")
         res = res or run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named), out)
 
         def own(sc, p):
