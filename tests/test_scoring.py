@@ -100,6 +100,7 @@ def test_formats_roundtrip_and_prefixes():
         for fmt in FORMATS.values():
             text = fmt.text(ref)
             obj = json.loads(text)
+            obj.setdefault("lower_meets_required", obj.get("lower_at_or_above_required"))  # v1b names it literally
             assert all(obj[k] == ref[k] for k in ref), (fmt.name, text)
             for point in fmt.points:
                 pre = fmt.prefix(ref, point)

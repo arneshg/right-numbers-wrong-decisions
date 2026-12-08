@@ -75,6 +75,8 @@ def score_struct(text: str, truth: dict, v: int, stratum: int, tables: list[list
     """Score one structured response against the reference ``truth`` (see module docstring)."""
     try:
         o = json.loads(text)
+        if isinstance(o, dict) and "lower_at_or_above_required" in o:  # format v1b names the first predicate literally
+            o.setdefault("lower_meets_required", o["lower_at_or_above_required"])
         if not isinstance(o, dict) or any(k not in o for k in _FIELDS):
             raise ValueError("missing field")
     except (json.JSONDecodeError, ValueError):

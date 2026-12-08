@@ -1,6 +1,7 @@
 """Response formats: the same derivation, with or without the comparisons written out.
 
     v1   lower, upper, required, lower_meets_required, upper_below_required, decision          (the R1 format)
+    v1b  as v1, with the first predicate named literally (lower_at_or_above_required, "true if lower >= required")
     v2   as v1, with each comparison first written as a string between the two numbers:
          "lower_vs_required": "2.0 < 3.6" before lower_meets_required, and
          "upper_vs_required": "34.7 >= 3.6" before upper_below_required
@@ -74,6 +75,20 @@ class _V1(ResponseFormat):
         ]
 
 
+class _V1b(ResponseFormat):
+    """v1 with a literal name for the first predicate, to test whether "meets" invites a gist reading."""
+
+    def pieces(self, r):
+        return [
+            ("", '{"lower": ', _n(r["lower"])),
+            ("", ', "upper": ', _n(r["upper"])),
+            ("", ', "required": ', _n(r["required"])),
+            ("lower_meets_required", ', "lower_at_or_above_required":', " " + _b(r["lower_meets_required"])),
+            ("upper_below_required", ', "upper_below_required":', " " + _b(r["upper_below_required"])),
+            ("decision", ', "decision": "', r["decision"]),
+        ]
+
+
 class _V2(ResponseFormat):
     def pieces(self, r):
         lo, hi, t = _n(r["lower"]), _n(r["upper"]), _n(r["required"])
@@ -111,8 +126,13 @@ _V2_GRAMMAR = (
     '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + '\nop ::= " < " | " >= "\n' + _TAIL
 )
 
+_V1B_BLOCK = render.FORMAT_BLOCK.replace("lower_meets_required: true if lower is at or above required", "lower_at_or_above_required: true if lower >= required")
+assert _V1B_BLOCK != render.FORMAT_BLOCK
+_V1B_GRAMMAR = render.RESPONSE_GRAMMAR.replace("lower_meets_required", "lower_at_or_above_required")
+
 FORMATS: dict[str, ResponseFormat] = {
     "v1": _V1("v1", render.FORMAT_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v1b": _V1b("v1b", _V1B_BLOCK, _V1B_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v2": _V2("v2", _V2_BLOCK, _V2_GRAMMAR, ("op_lower", "lower_meets_required", "op_upper", "upper_below_required", "decision")),
 }
 

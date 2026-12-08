@@ -1,0 +1,23 @@
+position,x,pct,lo,hi,n,panel,series
+below L (far),-0.75,100.0,100.0,100.0,11,a,lower limit > 0
+below L (near),-0.25,100.0,100.0,100.0,26,a,lower limit > 0
+L to P (lower half),0.25,89.13,80.0,100.0,46,a,lower limit > 0
+L to P (upper half),0.75,78.89,65.98,91.57,90,a,lower limit > 0
+P to U (lower half),1.25,29.23,13.33,44.12,65,a,lower limit > 0
+P to U (upper half),1.75,8.82,0.0,21.62,34,a,lower limit > 0
+above U (near),2.25,0.0,0.0,0.0,63,a,lower limit > 0
+above U (far),2.75,0.0,0.0,0.0,22,a,lower limit > 0
+L to P (lower half),0.25,0.0,0.0,0.0,13,a,lower limit <= 0
+L to P (upper half),0.75,0.97,0.0,3.66,103,a,lower limit <= 0
+P to U (lower half),1.25,0.0,0.0,0.0,106,a,lower limit <= 0
+P to U (upper half),1.75,0.0,0.0,0.0,61,a,lower limit <= 0
+above U (near),2.25,0.0,0.0,0.0,113,a,lower limit <= 0
+above U (far),2.75,0.0,0.0,0.0,37,a,lower limit <= 0
+below L (far),-0.75,0.0,0.0,0.0,11,b,all
+below L (near),-0.25,0.0,0.0,0.0,26,b,all
+L to P (lower half),0.25,0.0,0.0,0.0,59,b,all
+L to P (upper half),0.75,0.0,0.0,0.0,193,b,all
+P to U (lower half),1.25,0.0,0.0,0.0,171,b,all
+P to U (upper half),1.75,0.0,0.0,0.0,95,b,all
+above U (near),2.25,11.36,4.06,21.11,176,b,all
+above U (far),2.75,15.25,1.82,31.58,59,b,all

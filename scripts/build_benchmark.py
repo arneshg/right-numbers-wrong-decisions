@@ -24,7 +24,15 @@ from clinrevise import meta, plans  # noqa: E402
 from clinrevise.policy import Decision  # noqa: E402
 from clinrevise.scenarios import MARGIN_FAR, MARGIN_MIN, MARGIN_NEAR_MAX, STRATA_SETS, T_MAX, T_MIN  # noqa: E402
 from clinrevise.sources import SOURCE_MD5, source_md5  # noqa: E402
-from clinrevise.topics import K_MAX, K_MIN, MAX_ABS_LOG_OR, MAX_SE, SPLIT_SEED, eligibility_table, eligible_topics  # noqa: E402
+from clinrevise.topics import (  # noqa: E402
+    K_MAX,
+    K_MIN,
+    MAX_ABS_LOG_OR,
+    MAX_SE,
+    SPLIT_SEED,
+    eligibility_table,
+    eligible_topics,
+)
 
 OUT = ROOT / "benchmark"
 VERSION = "0.1"
