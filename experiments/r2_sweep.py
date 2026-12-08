@@ -58,14 +58,19 @@ def t_grid(low: float, point: float, high: float, p0_pct: float) -> list[float]:
     return sorted(out)
 
 
-def build(topics, frames: list[str], with_decision: bool) -> list[Probe]:
+def build(topics, frames: list[str], with_decision: bool, order_mode: str = "topic") -> list[Probe]:
+    """``order_mode``: "topic" gives every threshold of a topic the same order of the rule's lines (the first run);
+    "stratum" gives the three baseline-risk rows of a topic three different orders, so that order is not tied to
+    topic (advised by the review of 2026-12-09; ids carry the order so the two designs cannot be confused)."""
     probes = []
     for topic in topics:
         strata, v = base_version(topic)
         if v is None:
             continue
-        order = RuleOrder.for_index(int(hashlib.sha256(f"sweep|{topic.topic_id}".encode()).hexdigest()[:8], 16))
+        first = int(hashlib.sha256(f"sweep|{topic.topic_id}".encode()).hexdigest()[:8], 16)
         for si, ab in enumerate(v.absolute):
+            order_index = (first + (si if order_mode == "stratum" else 0)) % 6
+            order = RuleOrder.for_index(order_index)
             low, point, high = ab.arr_low_pp, ab.arr_pp, ab.arr_high_pp
             for t in t_grid(low, point, high, ab.p0_pct):
                 a, b = low >= t, high < t
@@ -75,12 +80,12 @@ def build(topics, frames: list[str], with_decision: bool) -> list[Probe]:
                     "p0_pct": ab.p0_pct, "lower": low, "point": point, "upper": high, "required": t,
                     "f": round((t - low) / (high - low), 4), "truth_a": a, "truth_b": b, "truth_decision": dec.value,
                     "k": len(v.entries), "or": v.synthesis.or_, "or_low": v.synthesis.or_low, "or_high": v.synthesis.or_high,
-                    "rule_order": [d.value for d in order.order],
+                    "rule_order": [d.value for d in order.order], "order_mode": order_mode,
                 }  # fmt: skip
                 for name in frames:
                     fr = FRAMES[name]
                     msgs = fr.messages(topic, v, si, t, order)
-                    base = f"sweep|T{topic.topic_id}|s{si}|T{t:.1f}|{name}"
+                    base = f"sweep|T{topic.topic_id}|s{si}|T{t:.1f}|{name}" + (f"|ord{order_index}" if order_mode == "stratum" else "")
                     probes.append(Probe(f"{base}|a", msgs, probe_prefix(low, high, t), BOOL, {**meta, "frame": name, "field": "a"}))
                     probes.append(Probe(f"{base}|b", msgs, probe_prefix(low, high, t, a), BOOL, {**meta, "frame": name, "field": "b"}))
                     if with_decision:
@@ -100,10 +105,12 @@ def main() -> None:
     ap.add_argument("--frames", nargs="+", default=["clinical_full"])
     ap.add_argument("--with-decision", action="store_true")
     ap.add_argument("--name", default="r2_sweep")
+    ap.add_argument("--order-mode", default="topic", choices=["topic", "stratum"])
+    ap.add_argument("--split", default="dev", choices=["dev"], help="development topics only; the held-out run has its own script")
     args = ap.parse_args()
 
     dev = [t for t in eligible_topics() if t.split == "dev"][: args.n_topics]
-    probes = build(dev, args.frames, args.with_decision)
+    probes = build(dev, args.frames, args.with_decision, args.order_mode)
     print(f"development topics {len(dev)}; probes {len(probes)}; frames {args.frames}", flush=True)
     cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}.jsonl")
     server = LlamaServer.connect(f"http://127.0.0.1:{args.port}", args.model, args.tag, cache, sha256=args.model_sha256)

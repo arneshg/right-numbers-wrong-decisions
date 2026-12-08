@@ -75,6 +75,23 @@ hash; the first 30 are the development set and the other 101 the held-out set.
 A test checks that no cluster, source review or study name occurs on both sides. The cluster is the unit of
 statistical inference.
 
+**What the linking rule does in practice (added 2026-12-09 after an independent review; the split is unchanged).**
+Study names in the source are strings such as "Wang 2012", and unrelated reviews contain different studies with
+the same string. The rule therefore joins more than it should:
+
+| Set         | Clusters | Sizes (topics per cluster)                    | Source reviews | Effective number of clusters with topics weighted equally |
+| ----------- | -------- | --------------------------------------------- | -------------- | --------------------------------------------------------- |
+| Development | 30       | 27 of one, one each of 2, 3 and 4             | 36             | 23                                                        |
+| Held-out    | 101      | 92 of one, 6 of two, one each of 5, 6 and 44  | 157            | 12                                                        |
+
+The held-out cluster of 44 topics draws on 43 different source reviews and is held together by common name strings
+("Wang 2012" occurs in six of its topics). In the other direction the rule misses a trial written with a different
+year or prefix in two reviews ("CREDO 2004" and "CREDO 2002" lie in two held-out clusters). The split itself is
+safe, because it is coarser than it needed to be: nothing is shared across it under either reading. For inference
+the consequence is that a cluster bootstrap over the 101 held-out clusters depends heavily on one of them. The
+protocol therefore gives every confirmatory interval twice, with evidence clusters and with source reviews as the
+unit, and draws a conclusion only where the two agree.
+
 ## Evidence changes: what is real and what is controlled
 
 Every scenario carries one of four provenance labels, and results are reported with them.
@@ -88,6 +105,26 @@ Every scenario carries one of four provenance labels, and results are reported w
 
 `withdraw_hi` removes the study whose removal moves the patient-level interval most, `withdraw_lo` the one that
 moves it least. `reversal` withdraws a study and then reinstates it.
+
+**Three qualifications (added 2026-12-09 after an independent review; no label or number changes).**
+
+- *`uncertainty` is not a width-only change of the pooled result.* One study's standard error is halved before the
+  update and correct after it; the study's own estimate does not move, and the notice says so. Under random effects
+  the weights and the between-study variance change, so the pooled estimate moves as well: in 35 of the 36
+  development scenarios the displayed pooled odds ratio changes, by 1.0 point of absolute risk reduction or more in
+  20, and in 18 the pooled interval becomes narrower after a correction that makes one study less precise. Results
+  on this kind are results about a correction of one study's precision, not about a change of interval width with
+  the estimate held fixed. That contrast exists only in the controlled intervals of ledger R6.
+- *The year column contradicts the study names in three eligible topics* (development topics 43 and 126, held-out
+  topic 124, found by comparing the year printed in each study name with the column; the contradiction is in the
+  source workbook itself). Studies are ordered by that column, so in these topics the study added
+  "last" is not the newest by the year in its name, and the named dossier shows both years. Their `add_new` and
+  `chain` scenarios are flagged in the analyses and should not be described as chronological. Separately, where the
+  last two studies share a year, which one is "newest" is decided by the order of rows in the source.
+- *The order of the rule's three lines is randomised, not counterbalanced.* It is fixed by a hash of the scenario
+  id. The six orders are nearly equally frequent overall (63 to 68 of the 390 development scenarios each) but not
+  within every kind, and under the default response format the order changes "comparator" decisions strongly
+  (ledger R1). Comparisons between kinds are therefore given standardised to an equal mix of orders as well.
 
 The narrative in an update notice ("the journal has retracted ... after an investigation") is a fixed template.
 It asserts nothing about the real study, and the benchmark must not be read as saying any named study was
@@ -120,6 +157,16 @@ under these rules. Such patients are logically valid test cases, not realistic p
 
 "Insufficient evidence" is the most common reference decision, so a model that hedges on every patient scores
 above one that never changes. Every model result is reported beside these lines.
+
+**Correction, 2026-12-09.** The table is computed over the 1,735 two-version scenarios of both splits and is a
+description of the benchmark, not a yardstick for a result on part of it. Label frequencies differ by kind of
+update: "always insufficient" scores 0.70 on `withdraw_lo` and 0.29 on `add_new`, and on the two kinds used in
+ledger R1 it scores 0.410, not 0.543. Every analysis now computes these lines on the items it scores
+(`stats.reference_lines`). For sequential conditions it adds an answer that reads the notice and the earlier
+decision but never the revised numbers (`stats.update_type_line`: the most frequent revised decision for each kind
+of update and earlier decision, fitted on other clusters). On development items that answer reaches a BSRA of
+about 0.64 to 0.68, most of it from keeping the decision after a control notice, which is the right behaviour
+there; it is the line a sequential result has to beat before it shows any use of the new evidence.
 
 ## Frozen files
 

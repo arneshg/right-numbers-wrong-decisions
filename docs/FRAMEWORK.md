@@ -184,3 +184,34 @@ revise when its earlier decision is in context; whether the dependency structure
 when the update arrives as natural language; and whether removing invalidated decisions from the context
 (the consequence of treating decisions as derived values) changes the outcome relative to instructing the model
 to reconsider.
+
+
+## Addenda
+
+Added after the document was fixed. They clarify how the definitions above are applied and change none of them.
+
+**2026-12-09, after an independent review of the reference, the measurement and the analyses.**
+
+1. *Section 2, chains.* The affected set is defined per update. In a scenario with several updates an item is the
+   pair (patient, update), and it is affected if the reference decision changes at that update. The label stored
+   with a patient of a chain says only that the decision changes at some update; analyses use the per-update role
+   (`role_step`).
+2. *Section 4, uncertainty propagation.* "The interval changes and the estimate does not" holds for the corrected
+   study, not for the pooled result (`docs/DATA.md`). A width-only change of the interval a decision is read from
+   exists only in controlled intervals.
+3. *Section 5, reference points.* "Constant answers are computed on the frozen benchmark and reported beside every
+   result" is applied as: computed on the items of that result. A benchmark-wide constant is not a reference line
+   for a subset of kinds. Sequential results also carry the line of an answer that uses the kind of update and the
+   earlier decision but not the revised numbers.
+4. *Section 6, class 2.* "The model's decision at t was already wrong" refers to the earlier decision present in
+   the context. It applies where that decision is the model's own; where the earlier turn is a planted reference
+   response, or contains no decision, no item is of class 2 and the model's separate fresh answer at t is reported
+   as a description only.
+5. *Levels.* The guarantee that the prompt determines the reference (section 5, "ambiguous case") was established
+   for level L1, in which the absolute effects are displayed. At L2 a correct computation from the displayed pooled
+   odds ratio can differ from the displayed limits by up to 0.4 points, and at L3 a study row can be displayed as
+   "0.00". No decision result is reported at L2 or L3 unless the scoring is first extended to those routes.
+6. *Intervals.* With fewer than about twenty clusters a percentile cluster-bootstrap interval is too narrow (about
+   89% coverage at eleven clusters in simulation); such intervals are marked approximate and given with their
+   cluster count. A rate of 0% or 100% has no bootstrap interval and is given with its counts.
+

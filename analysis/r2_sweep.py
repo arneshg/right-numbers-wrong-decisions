@@ -33,6 +33,7 @@ import pandas as pd  # noqa: E402
 from clinrevise.stats import diff_ci, fmt_ci, rate_ci  # noqa: E402
 
 TAG = sys.argv[1] if len(sys.argv) > 1 else "medgemma2-e4b-q4km"
+NAME = sys.argv[2] if len(sys.argv) > 2 else "r2_sweep"
 U_BINS = [-np.inf, -0.5, 0.0, 0.5, 1.0, 1.5, 2.0, 2.5, np.inf]
 U_LABELS = ["below L (far)", "below L (near)", "L to P (lower half)", "L to P (upper half)", "P to U (lower half)",
             "P to U (upper half)", "above U (near)", "above U (far)"]  # fmt: skip
@@ -46,8 +47,8 @@ def u_coord(t, low, point, high):
     return np.where(t <= point, (t - low) / lo_span, np.where(t <= high, 1 + (t - point) / hi_span, 2 + (t - high) / (high - low)))
 
 
-def load(tag: str) -> pd.DataFrame:
-    rows = [json.loads(x) for x in open(ROOT / "runs" / f"r2_sweep_{tag}.jsonl") if x.strip().endswith("}")]
+def load(tag: str, name: str = "r2_sweep") -> pd.DataFrame:
+    rows = [json.loads(x) for x in open(ROOT / "runs" / f"{name}_{tag}.jsonl") if x.strip().endswith("}")]
     d = pd.DataFrame(rows)
     d["u"] = u_coord(d.required, d.lower, d.point, d.upper)
     d["u_bin"] = pd.cut(d.u, U_BINS, labels=U_LABELS, right=True)
@@ -78,8 +79,8 @@ def straddle_pairs(a: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> None:
-    d = load(TAG)
-    out: dict = {"model": TAG, "frames": {}}
+    d = load(TAG, NAME)
+    out: dict = {"model": TAG, "run": NAME, "frames": {}}
     print(f"probes {len(d)}; topics {d.topic_id.nunique()}; clusters {d.cluster.nunique()}; frames {sorted(d.frame.unique())}; "
           f"smallest candidate mass {d.p_candidates.min():.4f}")  # fmt: skip
     wide = {}
@@ -185,7 +186,7 @@ def main() -> None:
                              "b affirmed where true": f"{int(x.says.sum())} of {len(x)}" if len(x) else "-", "b_rate": float(x.says.mean()) if len(x) else np.nan,
                              "decision correct on comparator items": f"{100 * y.ok.mean():.1f} [{len(y)}]" if len(y) else "-", "d_rate": float(y.ok.mean()) if len(y) else np.nan})  # fmt: skip
             t = pd.DataFrame(rows)
-            print("\nBy order of the rule's lines (one order per topic, by a hash of the topic id):")
+            print("\nBy order of the rule's lines:")
             print(t.drop(columns=["b_rate", "d_rate"]).to_string(index=False))
             print(f"   b affirmed where true: pooled {100 * bt.says.mean():.1f}, orders weighted equally {100 * t.b_rate.mean():.1f}; "
                   f"decision correct on comparator items: pooled {100 * dcmp.ok.mean():.1f}, orders weighted equally {100 * t.d_rate.mean():.1f}")  # fmt: skip
@@ -216,7 +217,7 @@ def main() -> None:
             if "clinical_min" in cols and "clinical_full" in cols:
                 print(f"     clinical_min minus clinical_full: {fmt_ci(diff_ci(m, 'clinical_min', 'clinical_full'))}")
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / f"r2_sweep_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+    (ROOT / "results" / f"{NAME}_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
 
 
 if __name__ == "__main__":

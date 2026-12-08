@@ -1,7 +1,12 @@
 """Response formats: the same derivation, with or without the comparisons written out.
 
     v1   lower, upper, required, lower_meets_required, upper_below_required, decision          (the R1 format)
-    v1b  as v1, with the first predicate named literally (lower_at_or_above_required, "true if lower >= required")
+    v1b  as v1, with only the NAME of the first predicate changed (lower_at_or_above_required); its definition keeps
+         v1's words ("true if lower is at or above required")
+    v1c  as v1, with only the DEFINITION of the first predicate changed ("true if lower >= required"); the name stays
+         lower_meets_required
+         (v1b and v1c are wording controls, not candidates for the intervention. Before any run of either, v1b
+         changed name and definition together; they were separated on the advice of the review of 2026-12-09.)
     v2   as v1, with each comparison first written as a string between the two numbers:
          "lower_vs_required": "2.0 < 3.6" before lower_meets_required, and
          "upper_vs_required": "34.7 >= 3.6" before upper_below_required
@@ -98,7 +103,7 @@ class _V1(ResponseFormat):
 
 
 class _V1b(ResponseFormat):
-    """v1 with a literal name for the first predicate, to test whether "meets" invites a gist reading."""
+    """v1 with a literal name for the first predicate (the definition is unchanged): does the word "meets" matter?"""
 
     def pieces(self, r):
         return [
@@ -186,13 +191,16 @@ _V3_GRAMMAR = (
     '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + "\n" + _TAIL
 )
 
-_V1B_BLOCK = render.FORMAT_BLOCK.replace("lower_meets_required: true if lower is at or above required", "lower_at_or_above_required: true if lower >= required")
-assert _V1B_BLOCK != render.FORMAT_BLOCK
+_A_LINE = "lower_meets_required: true if lower is at or above required"
+assert _A_LINE in render.FORMAT_BLOCK
+_V1B_BLOCK = render.FORMAT_BLOCK.replace(_A_LINE, "lower_at_or_above_required: true if lower is at or above required")
+_V1C_BLOCK = render.FORMAT_BLOCK.replace(_A_LINE, "lower_meets_required: true if lower >= required")
 _V1B_GRAMMAR = render.RESPONSE_GRAMMAR.replace("lower_meets_required", "lower_at_or_above_required")
 
 FORMATS: dict[str, ResponseFormat] = {
     "v1": _V1("v1", render.FORMAT_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v1b": _V1b("v1b", _V1B_BLOCK, _V1B_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v1c": _V1("v1c", _V1C_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v2": _V2("v2", _V2_BLOCK, _V2_GRAMMAR, ("op_lower", "lower_meets_required", "op_upper", "upper_below_required", "decision")),
     "v3": _V3("v3", _V3_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v3m": _V3("v3m", _V3M_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
