@@ -401,3 +401,35 @@ follows (R6b).
   set of values is part of the confirmatory protocol. Every probe conditions on correct numbers written into the
   answer.
 * The `bare` control for comparison a failed as a control and is reported as such.
+
+### R6b — can the model order two decimals in one token, out of context? (2026-12-09)
+
+**Why.** R6's bare control for the first comparison answered "false" to every pair. This run asks whether that was
+the control's wording or a limit of a one-token comparison. No clinical content. Each prompt holds two numbers and
+one field to fill in; the pairs are R6's (lower limit, requirement) pairs and the same pairs exchanged, so true and
+false are equally frequent. 1,848 probes. File `runs/r6b_bare_medgemma2-e4b-q4km.jsonl`; the reading below was
+written in `experiments/r6b_bare.py` before the run (commit `c59ed3b`).
+
+| Names of the two numbers | Field and definition | True pairs correct | False pairs correct |
+|---|---|---|---|
+| x, y | `x_at_or_above_y`: true if x is at or above y | 198 of 198 | 198 of 198 |
+| x, y | `x_ge_y`: true if x >= y | 198 of 198 | 198 of 198 |
+| x, y | `x_below_y`: true if x is below y | 132 of 132 | 131 of 132 |
+| lower, required | `lower_meets_required`: true if lower >= required | 151 of 198 | 198 of 198 |
+| lower, required | `lower_meets_required`: true if lower is at or above required (R6's control) | 1 of 198 | 198 of 198 |
+
+**Reading, as fixed beforehand.** With neutral names the model is right on every true pair and every false pair, so
+ordering two decimals in one token is within its ability, negative numbers and near ties included. R6's always
+"false" came from that control's wording: the same numbers under the names "lower" and "required" are called
+"false" even for "lower = 28.5, required = 4.0", less so when the definition is written with ">=".
+
+**What this does and does not show.**
+
+* Shown: the failures of comparison a and b in the benchmark are not an inability to compare the two numbers. Out
+  of context and with neutral names the comparison is perfect; in context, in the default format, it follows
+  significance and the point estimate (R6); written out in context it is right again (R4, v3 probes).
+* Also shown, and worth keeping in mind for any structured-output design: the names given to fields and numbers can
+  decide a one-token answer on their own. Here they push to "false"; in the benchmark's context the same field name
+  goes with the errors towards "true".
+* Not shown: why the names have this effect. The wording controls v1b and v1c (queued) vary the name and the
+  definition of the field inside the benchmark prompt.
