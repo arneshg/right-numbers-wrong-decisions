@@ -123,3 +123,19 @@ def test_written_comparisons_are_scored():
     assert not s["cmp_lower_op_ok"] and s["cmp_lower_numbers_ok"] and s["cmp_upper_op_ok"]
     bad["lower_vs_required"] = "4.3 < 3.7"
     assert not score_struct(json.dumps(bad), TRUTH_V1, 1, 1, TABLES)["cmp_lower_numbers_ok"]
+
+
+def test_condition_format_is_scored():
+    """Format v3: the rule's condition with the numbers filled in, operator fixed, then its boolean."""
+    from clinrevise.formats import FORMATS
+
+    for name in ("v3", "v3m"):
+        text = FORMATS[name].text(TRUTH_V1)
+        obj = json.loads(text)
+        assert obj["lower_condition"] == "1.7 >= 3.7" and obj["upper_condition"] == "22.8 < 3.7"
+        good = score_struct(text, TRUTH_V1, 1, 1, TABLES)
+        assert good["correct"] and good["cond_lower_ok"] and good["cond_upper_ok"] and good["knowledge_ok"]
+    obj["upper_condition"] = "34.7 < 3.7"  # the number of another row copied into the condition
+    assert not score_struct(json.dumps(obj), TRUTH_V1, 1, 1, TABLES)["cond_upper_ok"]
+    assert FORMATS["v3"].grammar == FORMATS["v3m"].grammar and FORMATS["v3"].block != FORMATS["v3m"].block
+    assert FORMATS["v3"].block.count("\n") == FORMATS["v3m"].block.count("\n") == 8

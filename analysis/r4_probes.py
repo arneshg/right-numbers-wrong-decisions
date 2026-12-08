@@ -148,6 +148,28 @@ def main() -> None:
             print(f"   overall: {'criterion met' if all(verdicts) else 'criterion NOT met'}")
             out["criterion_met"] = bool(all(verdicts))
 
+        if fmt in ("v3", "v3m") and complete == n_items == len(w1):
+            print("\nCRITERION FIXED BEFORE THE RUN (formats.py)")
+            verdicts = []
+            for s in ("lower_meets_required", "upper_below_required"):
+                est, lo, _ = out["paired"][s]["new"]
+                v1_est = out["paired"][s]["v1"][0]
+                verdicts.append(est >= 0.95 and lo > v1_est)
+                print(f"   {STEP_NAMES[s]}: {100 * est:.1f}% (needs 95%), lower end {100 * lo:.1f}% against v1 {100 * v1_est:.1f}% -> {'met' if verdicts[-1] else 'NOT met'}")
+            sa = d[(d.field == "lower_meets_required") & (d.stratum_label == "A")]
+            verdicts.append(sa.ok.mean() >= 0.90)
+            print(f"   a in stratum A: {100 * sa.ok.mean():.1f}% of {len(sa)} (needs 90%) -> {'met' if verdicts[-1] else 'NOT met'}")
+            for ref in ("intervention", "insufficient", "comparator"):
+                x = d[(d.field == "decision") & (d.ref_decision == ref)]
+                verdicts.append(x.ok.mean() >= 0.95)
+                print(f"   decision, reference {ref}: {100 * x.ok.mean():.1f}% of {len(x)} (needs 95%) -> {'met' if verdicts[-1] else 'NOT met'}")
+            da = d[(d.field == "decision") & (d.stratum_label == "A")]
+            out["decision_stratum_a"] = float(da.ok.mean())
+            print(f"   decision step in stratum A: {100 * da.ok.mean():.1f}% of {len(da)} (v3m must not be below v3 here)")
+            print(f"   overall: {'criterion met' if all(verdicts) else 'criterion NOT met'}")
+            out["criterion_met"] = bool(all(verdicts))
+        out["every_step_correct"] = rate_ci(both, "chain")
+
     (ROOT / "results").mkdir(exist_ok=True)
     (ROOT / "results" / f"{NAME}_probes_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
 

@@ -106,6 +106,11 @@ def score_struct(text: str, truth: dict, v: int, stratum: int, tables: list[list
             out[f"cmp_{side}_numbers_ok"] = good_numbers
             # the written operator is right when it states the true order of the two reference numbers
             out[f"cmp_{side}_op_ok"] = bool(m) and ((m.group(2) == ">=") == (truth[limit] >= truth["required"]))
+    for side, op in (("lower", ">="), ("upper", "<")):  # format v3: the rule's condition with the numbers filled in
+        written = o.get(f"{side}_condition")
+        if isinstance(written, str):
+            m = _CMP.match(written.strip())
+            out[f"cond_{side}_ok"] = bool(m) and m.group(2) == op and _same(float(m.group(1)), truth[side]) and _same(float(m.group(3)), truth["required"])
     out["read_ok"] = out["lower_ok"] and out["upper_ok"] and out["required_ok"]
     out["knowledge_ok"] = out["read_ok"] and out["a_ok"] and out["b_ok"]
     out["correct"] = out["decision_ok"]

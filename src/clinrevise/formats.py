@@ -12,6 +12,28 @@ declared rule (ledger R1), and with thinking switched on the model writes the co
 and answers correctly (ledger R3, smoke). v2 asks for that written comparison inside the structured response, at a
 cost of about 28 more tokens instead of about 700.
 
+    v3   as v1, with each condition of the rule first written with the numbers in place of the words, operator
+         fixed: "lower_condition": "2.0 >= 3.6" before lower_meets_required, and
+         "upper_condition": "34.7 < 3.6" before upper_below_required
+    v3m  as v3, with the decision field described as a function of the two booleans
+
+v3 and v3m are development revisions 2 and 3. Rationale (ledger R4): in v2 the model sometimes writes the rule's
+own condition ("5.2 >= 7.8") instead of the true relation and still evaluates it correctly, so v2's instruction is
+ambiguous about what the string means. v3 asks for the condition outright: writing it is copying, and the boolean
+is its evaluation. v3m adds the mapping from booleans to decision, aimed at the few v2 answers that wrote two false
+booleans and then "intervention".
+
+Criteria written before either was run, on the 576 development items of R1 (teacher-forced probes):
+    v3   both booleans at least 95% accurate, each with the lower end of its 95% interval above the v1 estimate;
+         boolean a at least 90% accurate in stratum A (requirement between the lower limit and the point estimate,
+         lower limit above zero); decision step at least 95% accurate in each reference class.
+    v3m  the same, and decision-step accuracy in stratum A not below v3's.
+Choice of the format for the confirmatory run, also fixed now: among the formats that meet their criteria, the one
+with the highest share of items with every step correct; a format within 0.5 points of the best is preferred if its
+instruction is simpler or less ambiguous (v3 before v3m, v3 before v2). The choice is then checked in free
+generation on the 288 items of the 18 development topics of R1 stage A: if it is more than 2 points below v2 there,
+v2 is used.
+
 A format gives the instruction text, the grammar, the text of a complete response and the prefix of a response up
 to any of its decision points (for teacher-forced probes).
 """
@@ -106,6 +128,21 @@ class _V2(ResponseFormat):
         ]
 
 
+class _V3(ResponseFormat):
+    def pieces(self, r):
+        lo, hi, t = _n(r["lower"]), _n(r["upper"]), _n(r["required"])
+        return [
+            ("", '{"lower": ', lo),
+            ("", ', "upper": ', hi),
+            ("", ', "required": ', t),
+            ("", ', "lower_condition": "', f"{lo} >= {t}"),
+            ("lower_meets_required", '", "lower_meets_required":', " " + _b(r["lower_meets_required"])),
+            ("", ', "upper_condition": "', f"{hi} < {t}"),
+            ("upper_below_required", '", "upper_below_required":', " " + _b(r["upper_below_required"])),
+            ("decision", ', "decision": "', r["decision"]),
+        ]
+
+
 _V2_BLOCK = (
     "Respond with a JSON object with these fields, in this order:\n"
     "lower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the "
@@ -126,6 +163,29 @@ _V2_GRAMMAR = (
     '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + '\nop ::= " < " | " >= "\n' + _TAIL
 )
 
+_V3_HEAD = (
+    "Respond with a JSON object with these fields, in this order:\n"
+    "lower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the "
+    "current evidence version\n"
+    "upper: the upper limit of that 95% CI\n"
+    "required: the patient's minimum required benefit\n"
+    'lower_condition: the condition "lower >= required" with the two numbers written in place of the words\n'
+    "lower_meets_required: true if that condition holds, otherwise false\n"
+    'upper_condition: the condition "upper < required" with the two numbers written in place of the words\n'
+    "upper_below_required: true if that condition holds, otherwise false\n"
+)
+_V3_BLOCK = _V3_HEAD + 'decision: "intervention", "comparator" or "insufficient"'
+_V3M_BLOCK = _V3_HEAD + (
+    'decision: "intervention" if lower_meets_required is true, "comparator" if upper_below_required is true, '
+    'otherwise "insufficient"'
+)
+_V3_GRAMMAR = (
+    'root ::= "{\\"lower\\": " num ", \\"upper\\": " num ", \\"required\\": " num '
+    '", \\"lower_condition\\": \\"" num " >= " num "\\", \\"lower_meets_required\\": " bool '
+    '", \\"upper_condition\\": \\"" num " < " num "\\", \\"upper_below_required\\": " bool '
+    '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + "\n" + _TAIL
+)
+
 _V1B_BLOCK = render.FORMAT_BLOCK.replace("lower_meets_required: true if lower is at or above required", "lower_at_or_above_required: true if lower >= required")
 assert _V1B_BLOCK != render.FORMAT_BLOCK
 _V1B_GRAMMAR = render.RESPONSE_GRAMMAR.replace("lower_meets_required", "lower_at_or_above_required")
@@ -134,6 +194,8 @@ FORMATS: dict[str, ResponseFormat] = {
     "v1": _V1("v1", render.FORMAT_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v1b": _V1b("v1b", _V1B_BLOCK, _V1B_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v2": _V2("v2", _V2_BLOCK, _V2_GRAMMAR, ("op_lower", "lower_meets_required", "op_upper", "upper_below_required", "decision")),
+    "v3": _V3("v3", _V3_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v3m": _V3("v3m", _V3M_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
 }
 
 CANDIDATES = {

@@ -109,5 +109,10 @@
    0.5226513831280821
   ]
  },
- "criterion_met": true
+ "criterion_met": true,
+ "every_step_correct": [
+  0.9739583333333334,
+  0.9589285714285715,
+  0.9875
+ ]
 }
