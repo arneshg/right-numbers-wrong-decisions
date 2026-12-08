@@ -56,6 +56,20 @@ def load(tag: str) -> pd.DataFrame:
     return d
 
 
+def straddle_pairs(a: pd.DataFrame) -> pd.DataFrame:
+    """For each interval with lower limit > 0: the nearest swept threshold at or below the point estimate and the
+    nearest above it. One row per interval, with what the model says at each."""
+    rows = []
+    for (tid, s), g in a[a.lower_pos].groupby(["topic_id", "stratum"]):
+        below, above = g[g.required <= g.point].sort_values("required"), g[g.required > g.point].sort_values("required")
+        if len(below) and len(above):
+            lo, hi = below.iloc[-1], above.iloc[0]
+            if lo.required > lo.lower and hi.required < hi.upper:  # both strictly inside the interval: the rule says false at both
+                rows.append({"topic_id": tid, "stratum": s, "cluster": lo.cluster, "gap": hi.required - lo.required,
+                             "gap_share": (hi.required - lo.required) / (lo.upper - lo.lower), "below": bool(lo.says), "above": bool(hi.says)})  # fmt: skip
+    return pd.DataFrame(rows)
+
+
 def main() -> None:
     d = load(TAG)
     out: dict = {"model": TAG, "frames": {}}
@@ -99,6 +113,25 @@ def main() -> None:
         print(f"   difference, significant+point minus declared: {fmt_ci(dd)} points")
         res["a_agreement"] = {k: v for k, v in agree.items()}
         res["a_sig_minus_declared"] = dd
+
+        pos = a[a.lower_pos]
+        print(f"\nIntervals with lower limit > 0: {pos.groupby(['topic_id', 'stratum']).ngroups} intervals, "
+              f"{pos.topic_id.nunique()} topics, {pos.cluster.nunique()} clusters")  # fmt: skip
+        res["lower_pos_support"] = {"intervals": int(pos.groupby(["topic_id", "stratum"]).ngroups), "topics": int(pos.topic_id.nunique()),
+                                    "clusters": int(pos.cluster.nunique())}  # fmt: skip
+        pair = straddle_pairs(a)
+        if len(pair) >= 5:
+            print("Predicate a at the two swept thresholds nearest the point estimate (the rule says false at both)")
+            print(f"   {len(pair)} intervals; median distance between the two thresholds {pair.gap.median():.1f} points "
+                  f"({100 * pair.gap_share.median():.0f}% of the interval width)")  # fmt: skip
+            print(f"   says true just below the point estimate: {fmt_ci(rate_ci(pair, 'below'))}")
+            print(f"   says true just above the point estimate: {fmt_ci(rate_ci(pair, 'above'))}")
+            sd = diff_ci(pair, "below", "above")
+            print(f"   difference: {fmt_ci(sd)} points; true then false {int((pair.below & ~pair.above).sum())}, "
+                  f"false then true {int((~pair.below & pair.above).sum())}, true at both {int((pair.below & pair.above).sum())}, "
+                  f"false at both {int((~pair.below & ~pair.above).sum())}")  # fmt: skip
+            res["a_straddle"] = {"n": len(pair), "below": rate_ci(pair, "below"), "above": rate_ci(pair, "above"), "difference": sd,
+                                 "median_gap_points": float(pair.gap.median()), "median_gap_share": float(pair.gap_share.median())}  # fmt: skip
 
         print("\nPredicate b: share of thresholds at which the model says TRUE, by position [n]")
         rows = []

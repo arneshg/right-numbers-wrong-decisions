@@ -185,3 +185,22 @@ def test_frozen_benchmark_files_are_what_the_code_builds():
     for name, content in mod.build().items():
         path = ROOT / "benchmark" / name
         assert path.exists() and path.read_bytes() == content, name
+
+
+def test_independent_r_recomputation_covers_the_frozen_benchmark():
+    """verification/scenarios_vs_r.json is written by r/crosscheck_scenarios.R (metafor and base R only). It must
+    be the check of exactly the frozen files, cover every scenario, and report no disagreement."""
+    import hashlib
+    import json
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    report = json.loads((root / "verification" / "scenarios_vs_r.json").read_text())
+    files = [root / "benchmark" / name for name in report["files"]]
+    assert [f.name for f in files] == ["scenarios_dev.jsonl", "scenarios_heldout.jsonl"]
+    assert report["md5"] == [hashlib.md5(f.read_bytes()).hexdigest() for f in files], "benchmark changed: rerun the R check"
+    assert all(v == 0 for v in report["mismatches"].values()), report["mismatches"]
+    n_scen = sum(1 for f in files for _ in open(f))
+    assert report["counts"]["scenarios"] == n_scen == 2082
+    assert report["counts"]["patient_decisions"] == 18864
+    assert max(report["max_abs_difference"].values()) < 1e-6

@@ -1,0 +1,38 @@
+{
+  "metafor": "5.2.1",
+  "r": "R version 4.5.3 (2026-03-11)",
+  "files": ["scenarios_dev.jsonl", "scenarios_heldout.jsonl"],
+  "md5": ["df209dd28323bb26b56289425363556c", "8ef85a7d7365775a31c69a063b126516"],
+  "counts": {
+    "scenarios": 2082,
+    "versions": 4716,
+    "synthesis_checked": 4716,
+    "absolute_rows": 14148,
+    "absolute_values": 84888,
+    "patient_decisions": 18864,
+    "updates": 2634,
+    "two_maxima": 1
+  },
+  "mismatches": {
+    "synthesis": 0,
+    "displayed_or": 0,
+    "absolute": 0,
+    "displayed_or_route": 0,
+    "decision": 0,
+    "decision_second_route": 0,
+    "role": 0,
+    "transition": 0,
+    "margin": 0,
+    "margin_rule": 0,
+    "update": 0,
+    "fit_error": 0
+  },
+  "max_abs_difference": {
+    "log_or": 7.52667328463019e-09,
+    "log_low": 1.53423320714552e-08,
+    "log_high": 2.5186505103747e-09,
+    "tau2": 1.51966900174827e-08
+  },
+  "two_maxima": "T282-dedup version 1: default start tau2 = 0.0000, best start tau2 = 0.0746",
+  "examples": {}
+}

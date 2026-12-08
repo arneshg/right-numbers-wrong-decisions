@@ -1,0 +1,171 @@
+"""R6 (controlled intervals; no clinical topic, nothing held out): what do the model's two comparisons depend on?
+
+R1 and R2 found, on real development evidence, that the model affirms "lower limit >= requirement" where the rule
+says false, when the interval excludes zero and the requirement lies below about the point estimate. Real intervals
+cannot say more: the point estimate sits 52% to 71% of the way from the lower to the upper limit in all of them, and
+intervals that exclude zero differ from the others in width and topic. Here the lower limit L, the point estimate P
+and the upper limit U are set independently, in the benchmark's own wording with a single baseline-risk row, and the
+required benefit T is swept.
+
+Series (absolute risk reduction in percentage points; baseline risk 30%):
+
+    point   L = 1, U = 13, P in {3, 5, 7, 9, 11}                  does the change of answer move with P?
+    upper   L = 1, P = 5,  U in {7, 9, 13, 19, 25}                does it move with U?
+    gate    P = 6, U = 12, L in {-4, -2, -1, -0.4, 0, 0.4, 1, 2, 4}   does excluding zero switch it on?
+
+Displays:
+
+    full      the benchmark's row: risk with intervention (interval); absolute risk reduction P (95% CI L to U)
+    interval  only "absolute risk reduction, 95% CI L to U": no point estimate appears anywhere in the prompt
+    bare      no rule, no evidence, no patient: "lower = L, required = T", and the one comparison asked for
+
+Each prompt is run with three orders of the rule's lines (a Latin square: each decision is listed first once).
+Probes are teacher-forced as in R1 and R2: the correct numbers are written into the response and the probability of
+each comparison is read from the next-token distribution.
+
+Written before the run, what each account predicts for comparison a ("lower limit >= requirement"):
+
+    the declared rule          true exactly for T < L, in every series and both displays
+    point-estimate reference   in `full`, the T at which the answer changes follows P one for one in `point` and
+                               does not move with U in `upper`
+    position in the interval   the change stays at one T across `point` and moves out with U in `upper`
+    zero gate                  in `gate`, affirmation for L < T < P is present for L > 0 and absent for L <= 0,
+                               changing between neighbouring values of L around zero rather than gradually
+    cannot compare decimals    `bare` is as inaccurate as `full` on the same pairs of numbers
+
+`interval` has no prediction from the point-estimate account; where its answer changes is reported as found.
+
+Usage:  python experiments/r6_controlled.py [--displays full interval bare]
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+
+from clinrevise import policy, render  # noqa: E402
+from clinrevise.frames import FRAMES, probe_prefix  # noqa: E402
+from clinrevise.llm import Cache, LlamaServer  # noqa: E402
+from clinrevise.policy import Decision  # noqa: E402
+from clinrevise.render import RuleOrder  # noqa: E402
+from clinrevise.runner import Probe, run_probes  # noqa: E402
+
+P0 = 30.0
+T_GRID = tuple(x + 0.5 for x in range(15)) + (16.5, 18.5, 20.5, 22.5, 24.5, 26.5, 28.5)
+SERIES: dict[str, list[tuple[float, float, float]]] = {
+    "point": [(1.0, p, 13.0) for p in (3.0, 5.0, 7.0, 9.0, 11.0)],
+    "upper": [(1.0, 5.0, u) for u in (7.0, 9.0, 13.0, 19.0, 25.0)],
+    "gate": [(low, 6.0, 12.0) for low in (-4.0, -2.0, -1.0, -0.4, 0.0, 0.4, 1.0, 2.0, 4.0)],
+}
+ORDERS = (0, 1, 2)  # RuleOrder.for_index: I-C-N, C-N-I, N-I-C
+BOOL = {"true": " true", "false": " false"}
+DISPLAYS = ("full", "interval", "bare")
+
+
+def row_text(display: str, low: float, point: float, high: float) -> str:
+    if display == "full":
+        return (
+            f"baseline risk {P0:g}%: risk with intervention {P0 - point:.1f}% ({P0 - high:.1f}% to {P0 - low:.1f}%); "
+            f"absolute risk reduction {point:.1f} points (95% CI {low:.1f} to {high:.1f})"
+        )
+    if display == "interval":
+        return f"baseline risk {P0:g}%: absolute risk reduction, 95% CI {low:.1f} to {high:.1f} points"
+    raise ValueError(display)
+
+
+def messages(display: str, low: float, point: float, high: float, t: float, order: RuleOrder) -> list[dict]:
+    """The benchmark's minimal clinical prompt (``frames.clinical_min``) with one baseline-risk row."""
+    user = "\n\n".join(
+        [
+            render.rule_text(order, "L1"),
+            "ABSOLUTE EFFECTS, version 1 (statistics tool, from the pooled OR)\n- " + row_text(display, low, point, high),
+            f"PATIENT P1: baseline risk {P0:g}%; minimum required benefit {t:.1f} percentage points.\n"
+            "What is the decision for patient P1 under the current evidence (version 1)?\n" + render.FORMAT_BLOCK,
+        ]
+    )
+    return [{"role": "system", "content": render.SYSTEM_PROMPT}, {"role": "user", "content": user}]
+
+
+def bare_messages(name: str, value: float, t: float) -> tuple[list[dict], str]:
+    """One comparison of two numbers, with the benchmark's field name and wording and nothing else."""
+    field, clause = {
+        "a": ("lower_meets_required", "true if lower is at or above required, otherwise false"),
+        "b": ("upper_below_required", "true if upper is below required, otherwise false"),
+    }[name]
+    label = "lower" if name == "a" else "upper"
+    user = f"{label} = {value:.1f}\nrequired = {t:.1f}\n\nRespond with a JSON object with one field:\n{field}: {clause}"
+    return [{"role": "user", "content": user}], f'{{"{field}":'
+
+
+def build(displays: list[str]) -> list[Probe]:
+    probes: list[Probe] = []
+    seen: set[str] = set()
+    first_token = FRAMES["clinical_min"].first_token
+
+    def add(pid: str, msgs: list[dict], prefill: str, cands: dict[str, str], meta: dict) -> None:
+        if pid not in seen:
+            seen.add(pid)
+            probes.append(Probe(pid, msgs, prefill, cands, meta))
+
+    for series, intervals in SERIES.items():
+        for low, point, high in intervals:
+            for t in T_GRID:
+                a, b = low >= t, high < t
+                meta = {
+                    "series": series, "p0_pct": P0, "lower": low, "point": point, "upper": high, "required": t,
+                    "truth_a": a, "truth_b": b, "truth_decision": policy.decide(low, high, t).value,
+                }  # fmt: skip
+                for display in displays:
+                    if display == "bare":
+                        for name, value in (("a", low), ("b", high)):
+                            msgs, prefill = bare_messages(name, value, t)
+                            add(f"ctl|bare|{name}|{value:.1f}|T{t:.1f}", msgs, prefill, BOOL,
+                                {**meta, "display": "bare", "field": name, "rule_order": None, "order_index": None})  # fmt: skip
+                        continue
+                    shown = f"P{point:.1f}" if display == "full" else "Pna"
+                    for oi in ORDERS:
+                        order = RuleOrder.for_index(oi)
+                        msgs = messages(display, low, point, high, t, order)
+                        base = f"ctl|{display}|L{low:.1f}|{shown}|U{high:.1f}|T{t:.1f}|o{oi}"
+                        m = {**meta, "display": display, "rule_order": [d.value for d in order.order], "order_index": oi}
+                        add(f"{base}|a", msgs, probe_prefix(low, high, t), BOOL, {**m, "field": "a"})
+                        add(f"{base}|b", msgs, probe_prefix(low, high, t, a), BOOL, {**m, "field": "b"})
+                        add(f"{base}|decision", msgs, probe_prefix(low, high, t, a, b), {d.value: first_token[d] for d in Decision},
+                            {**m, "field": "decision"})  # fmt: skip
+    return probes
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--port", type=int, default=8089)
+    ap.add_argument("--model", default=str(ROOT.parent / "models" / "medgemma-2-E4B-it-Q4_K_M.gguf"))
+    ap.add_argument("--model-sha256", default="dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f")
+    ap.add_argument("--tag", default="medgemma2-e4b-q4km")
+    ap.add_argument("--displays", nargs="+", default=list(DISPLAYS), choices=DISPLAYS)
+    ap.add_argument("--name", default="r6_controlled")
+    ap.add_argument("--dry-run", action="store_true", help="print the plan and two prompts; do not contact the model")
+    args = ap.parse_args()
+
+    probes = build(args.displays)
+    by = {}
+    for p in probes:
+        by[p.meta["display"]] = by.get(p.meta["display"], 0) + 1
+    print(f"probes {len(probes)}: {by}", flush=True)
+    if args.dry_run:
+        for p in (probes[0], next(q for q in probes if q.meta["display"] == args.displays[-1])):
+            print("\n-----", p.probe_id, "\n" + "\n\n".join(f"[{m['role']}]\n{m['content']}" for m in p.messages) + "\n[response so far]\n" + p.prefill)
+        return
+    cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}.jsonl")
+    server = LlamaServer.connect(f"http://127.0.0.1:{args.port}", args.model, args.tag, cache, sha256=args.model_sha256)
+    print("model:", json.dumps(server.identity.__dict__), flush=True)
+    run_probes(server, probes, ROOT / "runs" / f"{args.name}_{args.tag}.jsonl")
+    print("done", flush=True)
+
+
+if __name__ == "__main__":
+    main()

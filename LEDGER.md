@@ -15,6 +15,7 @@ Conventions: "direct" = one greedy token, option probabilities read from the fir
 | 2026-12-08 | Statistical reference against R metafor 5.2-1 on 895 datasets and 7 specifications | Agreement to 2e-7 after one defect was fixed: the first REML routine returned a local maximum of the restricted likelihood on one simulated dataset (two maxima, at 0 and at 0.044). The routine now returns the global maximiser; a test over 1,400 datasets guards it |
 | 2026-12-08 | Benchmark well-posedness (18,864 label checks)                                     | Every reference label is recovered by parsing the prompt text and re-applying the rule, by two reading routes                                                                                                                                                           |
 | 2026-12-08 | Label balance                                                                      | "Favour comparator" was over-represented in the first patient selection; the selection was rebalanced before any model saw an item                                                                                                                                      |
+| 2026-12-09 | Every scenario-level reference number recomputed in R (`r/crosscheck_scenarios.R`, metafor and base R; report `verification/scenarios_vs_r.json`): 4,716 syntheses, 84,888 displayed absolute values, 18,864 patient decisions by both reading routes, roles, margins, 2,634 updates, development and held-out files. No model output is read | All agree (pooled estimates to 2e-8) once the REML estimate is taken as the global maximiser on both sides. On one dataset of 4,716 (the first version of T282 `dedup`, 9 studies) the restricted likelihood has two maxima, at 0 (−8.4895) and at 0.0746 (−8.4812); metafor's default start stops at the lower one, R's `optimize` and metafor from other starts give the reference value. With the lower one, 18 displayed values of that version would differ and no patient decision would |
 
 ## Model runs
 
@@ -96,3 +97,71 @@ intervention (N→I, C→N; 48 items) 100%; away from it (I→N, N→C; 75 items
   start and are not revisions.
 * The item is counted "correct" from probes conditioned on reference prefixes. Free generation conditions later
   steps on the model's own earlier ones; R1 stage A measures that directly.
+
+### R2 — threshold sweep, clinical frame (2026-12-09)
+
+**Items.** The full real evidence base of each of the 36 development topics (30 clusters), held fixed. At each of
+the three baseline-risk rows the patient's required benefit T is placed at up to 13 positions from below the lower
+limit L of the 95% interval of the absolute risk reduction to above its upper limit U (grid in
+`experiments/r2_sweep.py`; thresholds within 0.3 points of a limit are left out, as in the benchmark): 790
+thresholds, three probes each, 2,370 probes, frame `clinical_full`. File `runs/r2_sweep_medgemma2-e4b-q4km.jsonl`;
+analysis `analysis/r2_sweep.py`; figure `figures/out/fig_sweep_medgemma2-e4b-q4km.png`.
+
+**Question.** R1 used the benchmark's own thresholds, so where the requirement fell inside the interval was
+whatever the patient selection produced. With the evidence fixed and only T moved, where does the model's answer
+to each comparison change?
+
+**Method.** As R1: fresh prompt, level L1, correct numbers written into the response, next-token probabilities. The
+declared rule makes a = [L ≥ T] a step at T = L and b = [U < T] a step at T = U. The experiment file said beforehand
+that a drop of P(a = true) at L would count as applying the rule and that the place of the actual drop would be read
+as what the model compares the requirement with. No numerical criterion was set. The candidate descriptions below
+came from R1, which used the same topics with other thresholds.
+
+**Predicate a: share of thresholds at which the model says "true", percent (95% cluster-bootstrap interval) [n].**
+P is the point estimate.
+
+| Position of T | Rule says | Lower limit > 0 | Lower limit ≤ 0 |
+|---|---|---|---|
+| below L | true | 100 [37] | (none: T ≥ 0.5) |
+| L to P, lower half | false | 89.1 (80.0 to 100) [46] | 0 [13] |
+| L to P, upper half | false | 78.9 (66.0 to 91.6) [90] | 1.0 (0 to 3.7) [103] |
+| P to U, lower half | false | 29.2 (13.3 to 44.1) [65] | 0 [106] |
+| P to U, upper half | false | 8.8 (0 to 21.6) [34] | 0 [61] |
+| above U | false | 0 [85] | 0 [150] |
+
+Only 12 of the 36 topics (11 clusters, 35 of the 108 baseline-risk rows) have an interval whose lower limit is above
+zero. Everything in that column rests on them.
+
+Agreement of the model's answer with candidate rules: the declared rule 82.9 (75.6 to 90.2); "T at or below the
+point estimate" 79.6 (74.9 to 84.7); "lower limit above zero and T at or below the point estimate" 94.1 (90.1 to
+97.7), 11.1 points (5.7 to 16.9) above the declared rule.
+
+At the two swept thresholds nearest the point estimate (median 1.0 point apart, 12% of the interval width; the rule
+says "false" at both) the model says "true" at 71.4% (57.1 to 84.8) just below it and 37.1% (17.1 to 54.5) just
+above, a difference of 34.3 points (10.8 to 57.6). Of the 35 intervals, 13 go from true to false across the point
+estimate, 1 the other way, 12 are true at both, 9 false at both.
+
+**Predicate b.** Never affirmed where it is false (555 thresholds). Affirmed at 11.4% (4.1 to 21.1) of the 176
+thresholds just above U and 15.3% (1.8 to 31.6) of the 59 far above it.
+
+**Decision with both correct comparisons written.** "Comparator" 57.0 (43.0 to 71.5) of 235; "intervention" 100 of
+37; "insufficient" 99.8 of 518.
+
+**Second frame, partial.** `clinical_min` (rule, absolute-effect lines and patient only, no study table) on 6
+topics, 152 thresholds, run before the queue was reordered: a correct at 78.3% against 78.9% in the full frame on
+the same thresholds (difference −0.7, −3.1 to 1.3); b 74.2% in both. The rest of this frame and the neutral frame
+are queued.
+
+**What this does and does not show.**
+
+* Shown, on development topics, by probes: the answer to a does not step at the lower limit. For intervals that
+  exclude zero it stays mostly "true" up to about the point estimate and falls away beyond it. For intervals that
+  include zero it is "false" throughout, which is also the correct answer there, so that column cannot reveal this
+  kind of error. b is rarely affirmed however far the requirement lies above the upper limit.
+* Not shown: that the point estimate itself is the reference. In these real intervals it lies 52% to 71% of the way
+  from L to U (median 58%), so "below the point estimate" and "in the lower three-fifths of the interval" are
+  nearly the same condition, and the comparison either side of it has 35 intervals. Nor is it shown that excluding
+  zero acts as a gate rather than something that travels with it: the intervals that exclude zero differ from the
+  others in width and in topic. Both need intervals in which the lower limit, the point estimate and the upper
+  limit are set independently (R6, controlled intervals).
+* The step from 78.9% to 29.2% is an average over intervals, not a threshold inside one model computation.
