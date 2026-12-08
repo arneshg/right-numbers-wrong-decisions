@@ -110,7 +110,7 @@ def main() -> None:
         r1["target"] = r1.apply(lambda r: r["truth"]["decision"] if r["field"] == "decision" else ("true" if r["truth"][r["field"]] else "false"), axis=1)
         r1["ok"] = r1["hat"] == r1["target"]
         w1, w2 = wide(r1), wide(d)
-        both = w2.join(w1[["lower_meets_required", "upper_below_required", "decision"]], rsuffix="_v1", how="inner")
+        both = w2.merge(w1[["lower_meets_required", "upper_below_required", "decision"]], left_index=True, right_index=True, suffixes=("", "_v1"))
         print(f"\nPAIRED WITH v1 ON THE SAME {len(both)} ITEMS (percent; difference with 95% interval)")
         out["paired"] = {}
         for s in ("lower_meets_required", "upper_below_required", "decision"):

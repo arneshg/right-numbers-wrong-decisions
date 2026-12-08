@@ -28,7 +28,7 @@ import style  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("r6_analysis", ROOT / "analysis" / "r6_controlled.py")
 _an = importlib.util.module_from_spec(_spec)
-_argv, sys.argv = sys.argv, sys.argv[:1]  # the analysis module reads the model tag from argv at import
+_argv, sys.argv = sys.argv, sys.argv[:1]  # the analysis module reads its own arguments from argv at import
 _spec.loader.exec_module(_an)
 sys.argv = _argv
 

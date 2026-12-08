@@ -14,7 +14,7 @@ three orders of the rule's lines.
 Series are selected by the interval itself, not by the label stored with a probe: the experiment stores an interval
 that belongs to two series once (L = 1, P = 5, U = 13 is in both `point` and `upper`).
 
-    python analysis/r6_controlled.py [model tag]
+    python analysis/r6_controlled.py [model tag] [run name = r6_controlled] [design = d1]
 
 Prints tables and writes results/r6_controlled_summary_<tag>.json.
 """
@@ -37,14 +37,17 @@ import pandas as pd  # noqa: E402
 _spec = importlib.util.spec_from_file_location("r6_controlled_experiment", ROOT / "experiments" / "r6_controlled.py")
 _exp = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(_exp)
-SERIES = _exp.SERIES
 
 TAG = sys.argv[1] if len(sys.argv) > 1 else "medgemma2-e4b-q4km"
+NAME = sys.argv[2] if len(sys.argv) > 2 else "r6_controlled"
+DESIGN = sys.argv[3] if len(sys.argv) > 3 else "d1"
+SERIES = _exp.DESIGNS[DESIGN]["series"]
+
 BY = {"point": "point", "upper": "upper", "gate": "lower"}
 
 
-def load(tag: str) -> pd.DataFrame:
-    rows = [json.loads(x) for x in open(ROOT / "runs" / f"r6_controlled_{tag}.jsonl") if x.strip().endswith("}")]
+def load(tag: str, name: str = "r6_controlled") -> pd.DataFrame:
+    rows = [json.loads(x) for x in open(ROOT / "runs" / f"{name}_{tag}.jsonl") if x.strip().endswith("}")]
     d = pd.DataFrame(rows)
     d["p_true"] = d["p"].apply(lambda q: q.get("true", np.nan))
     d["says"] = d["p_true"] > 0.5
@@ -109,8 +112,8 @@ def curve_table(a: pd.DataFrame, by: str) -> pd.DataFrame:
 
 
 def main() -> None:
-    d = load(TAG)
-    out: dict = {"model": TAG, "probes": len(d)}
+    d = load(TAG, NAME)
+    out: dict = {"model": TAG, "run": NAME, "design": DESIGN, "probes": len(d)}
     print(f"probes {len(d)}; displays {sorted(d.display.unique())}; smallest candidate mass {d.p_candidates.min():.4f}")
     pd.set_option("display.width", 250)
 
@@ -203,7 +206,7 @@ def main() -> None:
         out["bare"] = res
 
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / f"r6_controlled_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+    (ROOT / "results" / f"{NAME}_summary_{TAG}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
 
 
 if __name__ == "__main__":

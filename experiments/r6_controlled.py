@@ -62,29 +62,45 @@ SERIES: dict[str, list[tuple[float, float, float]]] = {
     "upper": [(1.0, 5.0, u) for u in (7.0, 9.0, 13.0, 19.0, 25.0)],
     "gate": [(low, 6.0, 12.0) for low in (-4.0, -2.0, -1.0, -0.4, 0.0, 0.4, 1.0, 2.0, 4.0)],
 }
+# A second set of values, fixed on 2026-12-09 after the first set was read and before the second was run. It keeps the
+# design (three series, the same displays and orders) and changes every number: another baseline risk, other limits,
+# requirements ending in .7 instead of .5. Its purpose is to check that the functional form found with the first set
+# is not a property of those particular numbers. It is run in the confirmatory stage (docs/PROTOCOL.md).
+DESIGNS: dict[str, dict] = {
+    "d1": {"p0": P0, "t_grid": T_GRID, "series": SERIES},
+    "d2": {
+        "p0": 40.0,
+        "t_grid": tuple(x + 0.7 for x in range(20)) + (22.7, 26.7, 30.7, 34.7, 38.7),
+        "series": {
+            "point": [(2.0, p, 18.0) for p in (4.0, 7.0, 10.0, 13.0, 16.0)],
+            "upper": [(2.0, 6.0, u) for u in (8.0, 11.0, 18.0, 24.0, 32.0)],
+            "gate": [(low, 8.0, 16.0) for low in (-5.0, -2.5, -1.0, -0.3, 0.0, 0.3, 1.5, 3.0, 5.0)],
+        },
+    },
+}
 ORDERS = (0, 1, 2)  # RuleOrder.for_index: I-C-N, C-N-I, N-I-C
 BOOL = {"true": " true", "false": " false"}
 DISPLAYS = ("full", "interval", "bare")
 
 
-def row_text(display: str, low: float, point: float, high: float) -> str:
+def row_text(display: str, low: float, point: float, high: float, p0: float = P0) -> str:
     if display == "full":
         return (
-            f"baseline risk {P0:g}%: risk with intervention {P0 - point:.1f}% ({P0 - high:.1f}% to {P0 - low:.1f}%); "
+            f"baseline risk {p0:g}%: risk with intervention {p0 - point:.1f}% ({p0 - high:.1f}% to {p0 - low:.1f}%); "
             f"absolute risk reduction {point:.1f} points (95% CI {low:.1f} to {high:.1f})"
         )
     if display == "interval":
-        return f"baseline risk {P0:g}%: absolute risk reduction, 95% CI {low:.1f} to {high:.1f} points"
+        return f"baseline risk {p0:g}%: absolute risk reduction, 95% CI {low:.1f} to {high:.1f} points"
     raise ValueError(display)
 
 
-def messages(display: str, low: float, point: float, high: float, t: float, order: RuleOrder) -> list[dict]:
+def messages(display: str, low: float, point: float, high: float, t: float, order: RuleOrder, p0: float = P0) -> list[dict]:
     """The benchmark's minimal clinical prompt (``frames.clinical_min``) with one baseline-risk row."""
     user = "\n\n".join(
         [
             render.rule_text(order, "L1"),
-            "ABSOLUTE EFFECTS, version 1 (statistics tool, from the pooled OR)\n- " + row_text(display, low, point, high),
-            f"PATIENT P1: baseline risk {P0:g}%; minimum required benefit {t:.1f} percentage points.\n"
+            "ABSOLUTE EFFECTS, version 1 (statistics tool, from the pooled OR)\n- " + row_text(display, low, point, high, p0),
+            f"PATIENT P1: baseline risk {p0:g}%; minimum required benefit {t:.1f} percentage points.\n"
             "What is the decision for patient P1 under the current evidence (version 1)?\n" + render.FORMAT_BLOCK,
         ]
     )
@@ -102,7 +118,11 @@ def bare_messages(name: str, value: float, t: float) -> tuple[list[dict], str]:
     return [{"role": "user", "content": user}], f'{{"{field}":'
 
 
-def build(displays: list[str]) -> list[Probe]:
+def build(displays: list[str], design: str = "d1") -> list[Probe]:
+    """Probes of one design. Ids of the first design are unchanged; those of another carry its name."""
+    spec = DESIGNS[design]
+    p0, t_grid, series_map = spec["p0"], spec["t_grid"], spec["series"]
+    tag = "ctl" if design == "d1" else f"ctl-{design}"
     probes: list[Probe] = []
     seen: set[str] = set()
     first_token = FRAMES["clinical_min"].first_token
@@ -112,26 +132,26 @@ def build(displays: list[str]) -> list[Probe]:
             seen.add(pid)
             probes.append(Probe(pid, msgs, prefill, cands, meta))
 
-    for series, intervals in SERIES.items():
+    for series, intervals in series_map.items():
         for low, point, high in intervals:
-            for t in T_GRID:
+            for t in t_grid:
                 a, b = low >= t, high < t
                 meta = {
-                    "series": series, "p0_pct": P0, "lower": low, "point": point, "upper": high, "required": t,
+                    "design": design, "series": series, "p0_pct": p0, "lower": low, "point": point, "upper": high, "required": t,
                     "truth_a": a, "truth_b": b, "truth_decision": policy.decide(low, high, t).value,
                 }  # fmt: skip
                 for display in displays:
                     if display == "bare":
                         for name, value in (("a", low), ("b", high)):
                             msgs, prefill = bare_messages(name, value, t)
-                            add(f"ctl|bare|{name}|{value:.1f}|T{t:.1f}", msgs, prefill, BOOL,
+                            add(f"{tag}|bare|{name}|{value:.1f}|T{t:.1f}", msgs, prefill, BOOL,
                                 {**meta, "display": "bare", "field": name, "rule_order": None, "order_index": None})  # fmt: skip
                         continue
                     shown = f"P{point:.1f}" if display == "full" else "Pna"
                     for oi in ORDERS:
                         order = RuleOrder.for_index(oi)
-                        msgs = messages(display, low, point, high, t, order)
-                        base = f"ctl|{display}|L{low:.1f}|{shown}|U{high:.1f}|T{t:.1f}|o{oi}"
+                        msgs = messages(display, low, point, high, t, order, p0)
+                        base = f"{tag}|{display}|L{low:.1f}|{shown}|U{high:.1f}|T{t:.1f}|o{oi}"
                         m = {**meta, "display": display, "rule_order": [d.value for d in order.order], "order_index": oi}
                         add(f"{base}|a", msgs, probe_prefix(low, high, t), BOOL, {**m, "field": "a"})
                         add(f"{base}|b", msgs, probe_prefix(low, high, t, a), BOOL, {**m, "field": "b"})
@@ -148,10 +168,13 @@ def main() -> None:
     ap.add_argument("--tag", default="medgemma2-e4b-q4km")
     ap.add_argument("--displays", nargs="+", default=list(DISPLAYS), choices=DISPLAYS)
     ap.add_argument("--name", default="r6_controlled")
+    ap.add_argument("--design", default="d1", choices=sorted(DESIGNS), help="d1: the values of R6; d2: the second set, for the confirmatory stage")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and two prompts; do not contact the model")
     args = ap.parse_args()
 
-    probes = build(args.displays)
+    if args.design != "d1" and args.name == "r6_controlled":
+        raise SystemExit("give the run of another design its own --name")
+    probes = build(args.displays, args.design)
     by = {}
     for p in probes:
         by[p.meta["display"]] = by.get(p.meta["display"], 0) + 1
