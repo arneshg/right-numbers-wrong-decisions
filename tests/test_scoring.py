@@ -139,3 +139,109 @@ def test_condition_format_is_scored():
     assert not score_struct(json.dumps(obj), TRUTH_V1, 1, 1, TABLES)["cond_upper_ok"]
     assert FORMATS["v3"].grammar == FORMATS["v3m"].grammar and FORMATS["v3"].block != FORMATS["v3m"].block
     assert FORMATS["v3"].block.count("\n") == FORMATS["v3m"].block.count("\n") == 8
+
+
+def test_no_coercion_of_malformed_answers():
+    """A predicate that is not a boolean, a number written as text or a decision outside the three states is an
+    invalid output, never a scored answer."""
+    for bad in ({"lower_meets_required": "false"}, {"upper_below_required": None}, {"lower_meets_required": 0},
+                {"lower": "1.7"}, {"required": True}, {"decision": "unsure"}, {"decision": "Insufficient"}):  # fmt: skip
+        r = score_struct(_resp(**bad), TRUTH_V1, 1, 1, TABLES)
+        assert not r["valid"] and not r["correct"], bad
+
+
+class _StubServer:
+    """Answers from a fixed table and computes request keys like the real client, with no network."""
+
+    def __init__(self, answer: str):
+        from clinrevise.llm import LlamaServer, ModelIdentity
+
+        self.identity = ModelIdentity("stub", "0" * 64, "stub.gguf", "build", 4096)
+        self._real = LlamaServer("http://127.0.0.1:1", self.identity)
+        self.answer, self.n = answer, 0
+
+    def chat_key(self, messages, **kw):
+        return self._real.chat_key(messages, **kw)
+
+    def chat(self, messages, **kw):
+        self.n += 1
+        return {"content": self.answer, "reasoning": "", "finish_reason": "stop", "usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                "timings": {}, "wall_s": 0.0, "cached": False, "key": self.chat_key(messages, **kw)}  # fmt: skip
+
+
+def test_resume_reuses_only_the_identical_request(tmp_path):
+    import pytest
+
+    from clinrevise.runner import run_calls
+
+    meta = {"v": 1, "stratum": 1, "tables": TABLES}
+    msgs = [{"role": "user", "content": "question"}]
+    out = tmp_path / "run.jsonl"
+    srv = _StubServer(_resp())
+    first = run_calls(srv, [Call("id1", msgs, TRUTH_V1, dict(meta))], out, progress=None)
+    assert srv.n == 1 and first["id1"]["correct"]
+    run_calls(srv, [Call("id1", msgs, TRUTH_V1, dict(meta))], out, progress=None)  # identical request: reused
+    assert srv.n == 1
+    with pytest.raises(RuntimeError, match="different request"):  # same id, larger token limit
+        run_calls(srv, [Call("id1", msgs, TRUTH_V1, dict(meta), max_tokens=999)], out, progress=None)
+    with pytest.raises(RuntimeError, match="different request"):  # same id, another prompt
+        run_calls(srv, [Call("id1", [{"role": "user", "content": "another question"}], TRUTH_V1, dict(meta))], out, progress=None)
+    assert srv.n == 1
+
+
+def test_append_after_a_torn_line_starts_a_new_line(tmp_path):
+    from clinrevise.llm import open_append
+
+    path = tmp_path / "c.jsonl"
+    c = Cache(path)
+    c.put("k1", {"x": 1})
+    with open(path, "a") as fh:
+        fh.write('{"key": "k2", "result": {"x"')  # interrupted
+    c2 = Cache(path)
+    c2.put("k3", {"x": 3})
+    c2.put("k4", {"x": 4})
+    c3 = Cache(path)
+    assert c3.get("k1") == {"x": 1} and c3.get("k3") == {"x": 3} and c3.get("k4") == {"x": 4} and c3.get("k2") is None
+    with open_append(path) as fh:
+        fh.write("{}\n")
+    assert path.read_text().endswith("}\n{}\n")
+
+
+def test_known_model_cannot_take_another_identity(monkeypatch):
+    import pytest
+
+    from clinrevise import llm
+
+    name = "gemma-4-E4B-it-UD-Q4_K_XL.gguf"
+
+    class _Resp:
+        def json(self):
+            return {"model_path": "/somewhere/" + name, "build_info": "b1", "default_generation_settings": {"n_ctx": 4096}}
+
+    monkeypatch.setattr(llm.requests, "get", lambda *a, **k: _Resp())
+    medgemma_sha, medgemma_tag = llm.KNOWN_MODELS["medgemma-2-E4B-it-Q4_K_M.gguf"]
+    with pytest.raises(RuntimeError, match="registered"):  # the default arguments of every experiment script
+        llm.LlamaServer.connect("http://x", "/m/" + name, medgemma_tag, sha256=medgemma_sha)
+    with pytest.raises(RuntimeError, match="registered tag"):
+        llm.LlamaServer.connect("http://x", "/m/" + name, medgemma_tag, sha256=llm.KNOWN_MODELS[name][0])
+    ok = llm.LlamaServer.connect("http://x", "/m/" + name, llm.KNOWN_MODELS[name][1], sha256=llm.KNOWN_MODELS[name][0])
+    assert ok.identity.sha256 == llm.KNOWN_MODELS[name][0]
+
+
+def test_role_at_each_step_of_a_chain():
+    """In a chain the scenario-level role says the decision changes at SOME update; the item of each version must
+    carry whether it changes at THAT update."""
+    from clinrevise import plans
+    from clinrevise.topics import eligible_topics
+
+    topics = eligible_topics()
+    chains = plans.all_scenarios(topics, split="dev", kinds=["chain", "reversal"])
+    seen = set()
+    for _t, sc in chains[:12]:
+        for p in sc.patients:
+            for v in range(len(sc.versions)):
+                m = plans.item_meta(sc, p, v)
+                want = None if v == 0 else ("affected" if p.decisions[v] != p.decisions[v - 1] else "unaffected")
+                assert m["role_step"] == want
+                seen.add((m["role"], m["role_step"]))
+    assert ("affected", "unaffected") in seen  # the two labels really do differ somewhere

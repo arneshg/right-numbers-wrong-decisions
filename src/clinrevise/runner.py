@@ -34,11 +34,13 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .llm import LlamaServer
+from .llm import LlamaServer, open_append
 
 __all__ = ["Call", "Probe", "implied_decision", "load_results", "run_calls", "run_probes", "score_struct"]
 
 _FIELDS = ("lower", "upper", "required", "lower_meets_required", "upper_below_required", "decision")
+_DECISIONS = ("intervention", "comparator", "insufficient")
+N_PROBS = 30  # alternatives requested per probe; part of the request, so part of its key
 _CMP = re.compile(r"^(-?\d+(?:\.\d+)?)\s*(<|>=)\s*(-?\d+(?:\.\d+)?)$")
 
 
@@ -79,10 +81,17 @@ def score_struct(text: str, truth: dict, v: int, stratum: int, tables: list[list
             o.setdefault("lower_meets_required", o["lower_at_or_above_required"])
         if not isinstance(o, dict) or any(k not in o for k in _FIELDS):
             raise ValueError("missing field")
+        # no coercion: a predicate written as a string or null, a number written as text, or a decision outside
+        # the three states is an invalid output (FRAMEWORK section 5), not a wrong answer of a known kind
+        if not all(isinstance(o[k], bool) for k in ("lower_meets_required", "upper_below_required")):
+            raise ValueError("predicate is not a boolean")
+        if not all(isinstance(o[k], int | float) and not isinstance(o[k], bool) for k in ("lower", "upper", "required")):
+            raise ValueError("number field is not a number")
+        if o["decision"] not in _DECISIONS:
+            raise ValueError("decision outside the three states")
     except (json.JSONDecodeError, ValueError):
         return {"valid": False, "correct": False, "resp": None}
-    a, b = bool(o["lower_meets_required"]), bool(o["upper_below_required"])
-    numeric = all(isinstance(o[k], int | float) and not isinstance(o[k], bool) for k in ("lower", "upper", "required"))
+    a, b = o["lower_meets_required"], o["upper_below_required"]
     out = {
         "valid": True,
         "resp": o,
@@ -93,8 +102,8 @@ def score_struct(text: str, truth: dict, v: int, stratum: int, tables: list[list
         "a_ok": a == truth["lower_meets_required"],
         "b_ok": b == truth["upper_below_required"],
         "decision_ok": o["decision"] == truth["decision"],
-        "a_consistent": bool(numeric and a == (o["lower"] >= o["required"])),
-        "b_consistent": bool(numeric and b == (o["upper"] < o["required"])),
+        "a_consistent": a == (o["lower"] >= o["required"]),
+        "b_consistent": b == (o["upper"] < o["required"]),
         "rule_consistent": implied_decision(a, b) == o["decision"],
         "read_source": _read_source(o["lower"], o["upper"], v, stratum, tables),
     }
@@ -147,15 +156,28 @@ def load_results(path: str | Path) -> dict[str, dict]:
     return out
 
 
-def _execute(server: LlamaServer, c: Call) -> dict:
+def _chat_kwargs(c: Call) -> dict:
+    """The request a call makes. One definition, used both to make the request and to recognise its stored result."""
     if c.mode == "struct":
         from .formats import FORMATS  # local import: formats depends on render only
 
-        r = server.chat(c.messages, enable_thinking=False, max_tokens=c.max_tokens, extra={"grammar": FORMATS[c.fmt].grammar})
-    elif c.mode == "think":
-        r = server.chat(c.messages, enable_thinking=True, max_tokens=c.max_tokens)
-    else:
-        raise ValueError(f"unknown mode {c.mode!r}")
+        return {"enable_thinking": False, "max_tokens": c.max_tokens, "extra": {"grammar": FORMATS[c.fmt].grammar}}
+    if c.mode == "think":
+        return {"enable_thinking": True, "max_tokens": c.max_tokens}
+    raise ValueError(f"unknown mode {c.mode!r}")
+
+
+def _refuse_stale(out_path: Path, stale: list[str]) -> None:
+    if stale:
+        raise RuntimeError(
+            f"{len(stale)} rows of {out_path.name} were produced by a different request from the one now defined under "
+            f"the same id (first: {stale[0]}). A result is never reused for another prompt, token limit or model: "
+            "write to a new file (--name) or remove the old rows."
+        )
+
+
+def _execute(server: LlamaServer, c: Call) -> dict:
+    r = server.chat(c.messages, **_chat_kwargs(c))
     text = r["content"].strip()
     if c.mode == "think":  # the object is the last {...} block of the answer
         i, j = text.rfind("{"), text.rfind("}")
@@ -176,11 +198,14 @@ def run_calls(server: LlamaServer, calls: Iterable[Call], out_path: str | Path, 
     """Execute every call not yet in ``out_path``; return all results keyed by call id."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    calls = list(calls)
     done = load_results(out_path)
+    _refuse_stale(out_path, [c.call_id for c in calls
+                             if c.call_id in done and done[c.call_id].get("key") != server.chat_key(c.messages, **_chat_kwargs(c))])  # fmt: skip
     todo = sorted((c for c in calls if c.call_id not in done), key=Call.sort_key)
     t0 = time.time()
     n_live = 0
-    with open(out_path, "a", encoding="utf-8") as fh:
+    with open_append(out_path) as fh:
         for i, c in enumerate(todo, 1):
             n_ctx = server.identity.n_ctx
             res = _execute(server, c)
@@ -221,12 +246,15 @@ def run_probes(server: LlamaServer, probes: Iterable[Probe], out_path: str | Pat
     """Next-token probabilities after a teacher-forced response prefix. One token is generated per probe."""
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
+    probes = list(probes)
     done = {r["call_id"]: r for r in load_results(out_path).values()}
+    _refuse_stale(out_path, [p.probe_id for p in probes
+                             if p.probe_id in done and done[p.probe_id].get("key") != server.first_token_key(p.messages, N_PROBS, p.prefill)])  # fmt: skip
     todo = sorted((p for p in probes if p.probe_id not in done), key=Probe.sort_key)
     t0 = time.time()
-    with open(out_path, "a", encoding="utf-8") as fh:
+    with open_append(out_path) as fh:
         for i, pr in enumerate(todo, 1):
-            f = server.first_token(pr.messages, n_probs=30, prefill=pr.prefill)
+            f = server.first_token(pr.messages, n_probs=N_PROBS, prefill=pr.prefill)
             pm = {label: float(f["probs"].get(tok, 0.0)) for label, tok in pr.candidates.items()}
             total = sum(pm.values())
             row = {

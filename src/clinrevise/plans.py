@@ -40,6 +40,9 @@ def item_meta(sc: Scenario, p: Patient, v: int, **extra) -> dict:
     return {
         "scenario_id": sc.scenario_id, "topic_id": sc.topic_id, "cluster": sc.cluster, "split": sc.split,
         "kind": sc.kind, "provenance": sc.provenance, "pid": p.pid, "v": v, "stratum": p.stratum, "role": p.role,
+        # role at THIS update (FRAMEWORK section 2): the reference decision at v differs from the one at v - 1.
+        # ``role`` is the scenario-level label (changes at some update), which differs from this in chains.
+        "role_step": None if v == 0 else ("affected" if p.decisions[v] != p.decisions[v - 1] else "unaffected"),
         "margin_class": p.margin_class, "transition": p.transition, "margin_pp": p.margins_pp[v],
         "ref_decision": render.DECISION_NAME[render.Decision(p.decisions[v])],
         "prev_ref_decision": render.DECISION_NAME[render.Decision(p.decisions[v - 1])] if v > 0 else None,
