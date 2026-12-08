@@ -131,8 +131,8 @@ def own_earlier_turn(fresh: dict, suffix: str):
     return own
 
 
-def think_calls(items) -> list[Call]:
-    sample = plans.stratified_sample(items, THINK_PER_STRATUM, v=1, seed=THINK_SEED, max_per_topic=2)
+def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
+    sample = plans.stratified_sample(items, per_stratum, v=1, seed=THINK_SEED, max_per_topic=2)
     out = []
     for k, t, sc, p in sample:
         c = next(c for c in plans.calls_fresh([(t, sc)], (1,), mode="think", max_tokens=THINK_MAX_TOKENS) if c.meta["pid"] == p.pid)
@@ -141,20 +141,20 @@ def think_calls(items) -> list[Call]:
     return out
 
 
-def plan(topics, split: str, fmt: str) -> dict:
+def plan(topics, split: str, fmt: str, think_per_stratum: int = THINK_PER_STRATUM) -> dict:
     items = sample_items(topics, split)
     ts = [t for t in topics if t.split == split]
     ids = {
         "items": sorted(c.call_id for c in gen_calls(items, fmt)),
         "probes": sorted(p.probe_id for f in ("v1", fmt) for p in probe_set(items, f)),
         "recognition": sorted(j[0] for j in recognition_jobs(items)),
-        "think": sorted(c.call_id for c in think_calls(items)),
+        "think": sorted(c.call_id for c in think_calls(items, think_per_stratum)),
         "sweep": sorted(p.probe_id for p in r2.build(ts, ["clinical_full"], True, "stratum")),
         "controlled": sorted(p.probe_id for p in r6.build(["full", "interval"], "d2")),
     }
     patients = [(sc.scenario_id, p.pid, p.role, plans.stratum_of(sc, p, 1)) for _, sc in items for p in sc.patients]
     body = {
-        "split": split, "format": fmt, "sample_seed": SAMPLE_SEED, "think": [THINK_PER_STRATUM, THINK_MAX_TOKENS, THINK_SEED],
+        "split": split, "format": fmt, "sample_seed": SAMPLE_SEED, "think": [think_per_stratum, THINK_MAX_TOKENS, THINK_SEED],
         "scenarios": sorted(sc.scenario_id for _, sc in items), "ids": ids,
     }  # fmt: skip
     digest = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
@@ -187,12 +187,16 @@ def main() -> None:
     ap.add_argument("--stage", nargs="+", required=True, choices=["plan", *STAGES])
     ap.add_argument("--fmt", required=True, help="the format chosen by the rule in formats.py (the default format is always run beside it)")
     ap.add_argument("--write", action="store_true", help="with --stage plan: store benchmark/confirm_plan_<split>.json")
+    ap.add_argument("--think-per-stratum", type=int, default=THINK_PER_STRATUM,
+                    help="rehearsal only: a smaller reasoning subsample; the held-out run uses the value fixed in this file")  # fmt: skip
     args = ap.parse_args()
     if args.fmt == "v1" or args.fmt not in FORMATS:
         raise SystemExit("--fmt must name a format other than the default")
+    if args.split == "heldout" and args.think_per_stratum != THINK_PER_STRATUM:
+        raise SystemExit("the size of the reasoning subsample is fixed for the held-out run")
 
     topics = eligible_topics()
-    pl = plan(topics, args.split, args.fmt)
+    pl = plan(topics, args.split, args.fmt, args.think_per_stratum)
     if "plan" in args.stage:
         print(json.dumps({k: v for k, v in pl.items() if k != "body"}, indent=1))
         if args.write:
@@ -248,7 +252,7 @@ def main() -> None:
                     fh.flush()
             print(f"recognition calls run {len(jobs)}", flush=True)
         elif stage == "think":
-            run_calls(server, think_calls(items), path("think"), every=5)
+            run_calls(server, think_calls(items, args.think_per_stratum), path("think"), every=5)
         elif stage == "sweep":
             ts = [t for t in topics if t.split == args.split]
             run_probes(server, r2.build(ts, ["clinical_full"], True, "stratum"), path("sweep"))
