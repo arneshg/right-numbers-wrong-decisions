@@ -1,0 +1,66 @@
+{
+  "n_sets": 895,
+  "n_rows": 6265,
+  "specifications": [
+    "FE/wald",
+    "RE/DL/wald",
+    "RE/DL/HKSJ",
+    "RE/REML/wald",
+    "RE/REML/HKSJ",
+    "RE/REML/HKSJ-adhoc",
+    "RE/PM/wald"
+  ],
+  "tolerance_scaled_abs": 1e-06,
+  "quantities": {
+    "mu": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 3.742879407208386e-09,
+      "at": "topic371_rct / RE/REML/wald"
+    },
+    "se": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 2.496275420693803e-09,
+      "at": "topic371_rct / RE/REML/wald"
+    },
+    "ci_low": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 5.4101275404280755e-09,
+      "at": "topic371_rct / RE/REML/HKSJ-adhoc"
+    },
+    "ci_high": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 4.608459237401164e-09,
+      "at": "topic371_rct / RE/REML/HKSJ"
+    },
+    "tau2": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 9.56229991677337e-09,
+      "at": "topic371_rct / RE/REML/wald"
+    },
+    "q": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 1.8521248299832413e-14,
+      "at": "topic108_rct / FE/wald"
+    },
+    "i2": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 1.984246142187369e-07,
+      "at": "topic371_rct / RE/REML/wald"
+    },
+    "h2": {
+      "n_compared": 6265,
+      "max_scaled_abs_diff": 3.7736211810216945e-09,
+      "at": "topic371_rct / RE/REML/wald"
+    },
+    "pi_low": {
+      "n_compared": 4608,
+      "max_scaled_abs_diff": 1.6973204406435364e-08,
+      "at": "topic371_rct / RE/REML/HKSJ"
+    },
+    "pi_high": {
+      "n_compared": 4608,
+      "max_scaled_abs_diff": 2.703638540914303e-08,
+      "at": "topic371_rct / RE/REML/wald"
+    }
+  }
+}
