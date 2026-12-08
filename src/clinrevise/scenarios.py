@@ -35,6 +35,7 @@ __all__ = [
     "Scenario",
     "Update",
     "Version",
+    "base_version",
     "build_scenarios",
 ]
 
@@ -305,6 +306,12 @@ def _make(topic: Topic, kind: str, strata, version_entries: list[tuple[Entry, ..
 def _or_detail(e: Entry) -> dict:
     o, lo, hi = e.or_ci
     return {"or": policy.round_dp(o, 2), "or_low": policy.round_dp(lo, 2), "or_high": policy.round_dp(hi, 2)}
+
+
+def base_version(topic: Topic) -> tuple[tuple[float, ...], Version | None]:
+    """The topic's full real evidence base as a version, with the baseline-risk strata used for that topic."""
+    strata = STRATA_SETS[_rng("topic", topic.topic_id).randrange(len(STRATA_SETS))]
+    return strata, _version(0, tuple(_entry(s) for s in topic.studies), strata)
 
 
 def build_scenarios(topic: Topic, other: Topic | None = None, kinds: tuple[str, ...] = KINDS) -> list[Scenario]:

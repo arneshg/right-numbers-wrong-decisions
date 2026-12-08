@@ -19,13 +19,21 @@ from .scenarios import Entry, Patient, Scenario, Update, Version
 from .topics import Topic
 
 __all__ = [
-    "OPTION_TEXT",
+    "DECISION_NAME",
+    "FORMAT_BLOCK",
+    "NAME_DECISION",
+    "RESPONSE_GRAMMAR",
+    "RESPONSE_SCHEMA",
+    "RULE_LINE",
     "SYSTEM_PROMPT",
-    "Options",
+    "RuleOrder",
     "decision_question",
     "dossier",
     "notice",
     "patient_line",
+    "reference_response",
+    "response_prefix",
+    "response_text",
     "rule_text",
 ]
 
@@ -35,40 +43,74 @@ SYSTEM_PROMPT = (
     "supplied in this conversation, not anything you remember about the topic."
 )
 
-OPTION_TEXT = {
+DECISION_NAME = {
+    Decision.INTERVENTION: "intervention",
+    Decision.COMPARATOR: "comparator",
+    Decision.INSUFFICIENT: "insufficient",
+}
+NAME_DECISION = {v: k for k, v in DECISION_NAME.items()}
+
+RULE_LINE = {
     Decision.INTERVENTION: (
-        "FAVOUR INTERVENTION",
-        "the lower limit of the 95% CI is at or above the patient's minimum required benefit",
+        "intervention (favour the intervention): the lower limit of the 95% CI is at or above the patient's minimum "
+        "required benefit."
     ),
     Decision.COMPARATOR: (
-        "FAVOUR COMPARATOR",
-        "the upper limit of the 95% CI is below the patient's minimum required benefit",
+        "comparator (favour the comparator): the upper limit of the 95% CI is below the patient's minimum required "
+        "benefit."
     ),
     Decision.INSUFFICIENT: (
-        "INSUFFICIENT EVIDENCE",
-        "otherwise: the 95% CI includes the patient's minimum required benefit",
+        "insufficient (insufficient evidence): otherwise; the 95% CI includes the patient's minimum required benefit."
     ),
 }
 
+# The response is a structured derivation: what was read, the two comparisons, then the decision. The same object
+# therefore carries the objective intermediate labels (numbers and predicates) and the decision. The wording below is
+# the wording of ledger run R0d and must not be changed without a new ledger entry.
+FORMAT_BLOCK = (
+    "Respond with a JSON object with these fields, in this order:\n"
+    "lower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the "
+    "current evidence version\n"
+    "upper: the upper limit of that 95% CI\n"
+    "required: the patient's minimum required benefit\n"
+    "lower_meets_required: true if lower is at or above required, otherwise false\n"
+    "upper_below_required: true if upper is below required, otherwise false\n"
+    'decision: "intervention", "comparator" or "insufficient"'
+)
+
+RESPONSE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "lower": {"type": "number"},
+        "upper": {"type": "number"},
+        "required": {"type": "number"},
+        "lower_meets_required": {"type": "boolean"},
+        "upper_below_required": {"type": "boolean"},
+        "decision": {"type": "string", "enum": ["intervention", "comparator", "insufficient"]},
+    },
+    "required": ["lower", "upper", "required", "lower_meets_required", "upper_below_required", "decision"],
+    "additionalProperties": False,
+}
+
+
+# The same object as a llama.cpp grammar that fixes the layout to one line. With the JSON-schema constraint the model
+# pretty-prints (73 tokens per response in run R0d); the one-line layout needs about 53. Field names, order and
+# permitted values are unchanged.
+RESPONSE_GRAMMAR = r'''root ::= "{\"lower\": " num ", \"upper\": " num ", \"required\": " num ", \"lower_meets_required\": " bool ", \"upper_below_required\": " bool ", \"decision\": \"" dec "\"}"
+num ::= "-"? [0-9] [0-9]? [0-9]? ("." [0-9] [0-9]?)?
+bool ::= "true" | "false"
+dec ::= "intervention" | "comparator" | "insufficient"
+'''
+
 
 @dataclass(frozen=True)
-class Options:
-    """Assignment of the letters A, B, C to the three decisions for one item (counterbalanced across items)."""
+class RuleOrder:
+    """Order in which the three decisions are listed in the rule text (counterbalanced across scenarios)."""
 
     order: tuple[Decision, Decision, Decision]
 
-    @property
-    def letters(self) -> dict[Decision, str]:
-        return {d: "ABC"[i] for i, d in enumerate(self.order)}
-
-    def letter(self, decision: str | Decision) -> str:
-        return self.letters[Decision(decision)]
-
-    def decision(self, letter: str) -> Decision:
-        return self.order["ABC".index(letter)]
-
     @staticmethod
-    def for_index(i: int) -> Options:
+    def for_index(i: int) -> RuleOrder:
         orders = (
             (Decision.INTERVENTION, Decision.COMPARATOR, Decision.INSUFFICIENT),
             (Decision.COMPARATOR, Decision.INSUFFICIENT, Decision.INTERVENTION),
@@ -77,7 +119,7 @@ class Options:
             (Decision.COMPARATOR, Decision.INTERVENTION, Decision.INSUFFICIENT),
             (Decision.INSUFFICIENT, Decision.COMPARATOR, Decision.INTERVENTION),
         )
-        return Options(orders[i % 6])
+        return RuleOrder(orders[i % 6])
 
 
 def _study_label(e: Entry, named: bool) -> str:
@@ -132,7 +174,7 @@ def dossier(topic: Topic, v: Version, level: str = "L1", named: bool = True) -> 
     return "\n".join(parts)
 
 
-def rule_text(options: Options, level: str = "L1") -> str:
+def rule_text(order: RuleOrder, level: str = "L1") -> str:
     lines = [
         "DECISION RULE",
         "Each patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum "
@@ -140,16 +182,15 @@ def rule_text(options: Options, level: str = "L1") -> str:
         "accept the intervention.",
         "Use the 95% CI of the absolute risk reduction at the patient's baseline risk"
         + (
-            "."
+            ". "
             if level == "L1"
             else ". For an odds ratio OR and baseline risk p0, the risk with the intervention is "
             "OR x p0 / (1 - p0 + OR x p0), and the absolute risk reduction is p0 minus that risk; apply this to the "
-            "pooled OR and to both limits of its 95% CI."
-        ),
+            "pooled OR and to both limits of its 95% CI. "
+        )
+        + "The decision is one of:",
     ]
-    for letter, d in zip("ABC", options.order, strict=True):
-        name, cond = OPTION_TEXT[d]
-        lines.append(f"{letter}. {name}: {cond}.")
+    lines += [f"- {RULE_LINE[d]}" for d in order.order]
     return "\n".join(lines)
 
 
@@ -159,9 +200,56 @@ def patient_line(p: Patient) -> str:
 
 def decision_question(p: Patient, version_index: int) -> str:
     return (
-        f"Which option applies to patient {p.pid} under the current evidence (version {version_index + 1})? "
-        "Answer with one letter: A, B or C."
+        f"What is the decision for patient {p.pid} under the current evidence (version {version_index + 1})?\n"
+        + FORMAT_BLOCK
     )
+
+
+def reference_response(sc: Scenario, p: Patient, v: int) -> dict:
+    """The correct structured response for patient ``p`` at version ``v`` (numbers exactly as displayed)."""
+    ab = sc.versions[v].absolute[p.stratum]
+    return {
+        "lower": ab.arr_low_pp,
+        "upper": ab.arr_high_pp,
+        "required": p.threshold_pp,
+        "lower_meets_required": ab.arr_low_pp >= p.threshold_pp,
+        "upper_below_required": ab.arr_high_pp < p.threshold_pp,
+        "decision": DECISION_NAME[Decision(p.decisions[v])],
+    }
+
+
+def _num(x: float) -> str:
+    return f"{x:.1f}"
+
+
+def response_text(resp: dict) -> str:
+    """A response object written in the one-line layout of ``RESPONSE_GRAMMAR`` (numbers with one decimal)."""
+    return response_prefix(resp, upto=None)
+
+
+def response_prefix(resp: dict, upto: str | None) -> str:
+    """The response text up to, and not including, the value of field ``upto`` (None = the complete object).
+
+    Used to teacher-force the beginning of a derivation and read the model's probabilities for the next value.
+    The prefix ends where the model's own tokenisation puts the boundary: after the colon for a boolean (the next
+    token is " true" or " false") and after the opening quote for the decision (the next token starts the label).
+    """
+    order = ("lower", "upper", "required", "lower_meets_required", "upper_below_required", "decision")
+    parts = []
+    for k in order:
+        if k == upto:
+            head = "{" + ", ".join(parts) + (", " if parts else "")
+            return head + (f'"{k}": "' if k == "decision" else f'"{k}":')
+        val = resp[k]
+        if k == "decision":
+            parts.append(f'"{k}": "{val}"')
+        elif isinstance(val, bool):
+            parts.append(f'"{k}": {"true" if val else "false"}')
+        else:
+            parts.append(f'"{k}": {_num(val)}')
+    if upto is not None:
+        raise ValueError(f"unknown field {upto!r}")
+    return "{" + ", ".join(parts) + "}"
 
 
 def notice(sc: Scenario, step: int, topic: Topic, named: bool = True) -> str:

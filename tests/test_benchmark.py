@@ -145,9 +145,30 @@ def test_sequential_prompt_ends_with_the_fresh_prompt(topics, scenarios):
         t = by_id[sc.topic_id]
         for p in sc.patients:
             f = conditions.fresh(t, sc, p, 1)
+            earlier = render.response_text(render.reference_response(sc, p, 0))
             for hist in ("decision", "read"):
-                s = conditions.sequential(t, sc, p, 1, ["A"], history=hist)
+                s = conditions.sequential(t, sc, p, 1, [earlier], history=hist)
                 assert s[0] == f[0] and s[-1]["content"].endswith(f[-1]["content"])
                 assert s[-1]["content"].startswith("EVIDENCE UPDATE\n")
-            opt = conditions.options_for(sc)
-            assert sorted(opt.letters.values()) == ["A", "B", "C"]
+                assert s[2]["content"] == (earlier if hist == "decision" else conditions.ACK)
+            assert sorted(d.value for d in conditions.rule_order_for(sc).order) == sorted(d.value for d in Decision)
+
+
+def test_reference_response_matches_reference_decision(scenarios):
+    """The structured reference (numbers, predicates, decision) is internally consistent for every item."""
+    from clinrevise.runner import implied_decision, score_struct
+
+    n = 0
+    for sc in scenarios[::5]:
+        tables = [[[a.arr_low_pp, a.arr_high_pp, a.arr_pp] for a in ver.absolute] for ver in sc.versions]
+        for p in sc.patients:
+            for v in range(len(sc.versions)):
+                r = render.reference_response(sc, p, v)
+                assert implied_decision(r["lower_meets_required"], r["upper_below_required"]) == r["decision"]
+                assert render.NAME_DECISION[r["decision"]].value == p.decisions[v]
+                s = score_struct(render.response_text(r), r, v, p.stratum, tables)
+                assert s["correct"] and s["knowledge_ok"] and s["a_consistent"] and s["b_consistent"] and s["rule_consistent"]
+                # an unchanged table reads as "current" at every version; a changed one never as stale
+                assert s["read_source"] == "current"
+                n += 1
+    assert n > 3000

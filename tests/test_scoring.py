@@ -1,41 +1,74 @@
-"""The evaluator: collapsing first-token distributions, parsing free-text answers, cache behaviour."""
+"""The evaluator: field-by-field scoring of structured derivations, tracing of stale readings, cache behaviour."""
 
 from __future__ import annotations
 
 import json
 
+from clinrevise import render
 from clinrevise.llm import Cache
-from clinrevise.runner import Call, letter_of_token, load_results, parse_letter, score_first_token
+from clinrevise.runner import Call, implied_decision, load_results, score_struct
+
+# tables[version][stratum] = [arr_low, arr_high, arr_point]; the patient is in stratum 1
+TABLES = [[[0.2, 4.2, 2.4], [4.3, 21.3, 14.7], [5.4, 31.8, 20.3]], [[1.0, 11.9, 8.3], [1.7, 22.8, 15.1], [2.0, 34.7, 21.0]]]
+TRUTH_V1 = {"lower": 1.7, "upper": 22.8, "required": 3.7, "lower_meets_required": False, "upper_below_required": False, "decision": "insufficient"}
 
 
-def test_letter_of_token_variants():
-    for tok in ("A", " A", "A.", "**A", "(A)", "A:", "\nA", " A)"):
-        assert letter_of_token(tok) == "A", tok
-    for tok in ("AB", "Answer", "a", "D", "", "The", "1", "Option"):
-        assert letter_of_token(tok) is None, tok
+def _resp(**over) -> str:
+    return json.dumps({**TRUTH_V1, **over})
 
 
-def test_score_first_token_collapses_variants_and_flags_invalid():
-    s = score_first_token({"token": "B", "probs": {"B": 0.6, " B": 0.1, "A": 0.2, "C": 0.05, "The": 0.05}})
-    assert s["letter"] == "B" and s["valid"] and s["argmax_letter"] == "B"
-    assert abs(s["p"]["B"] - 0.7) < 1e-9 and abs(s["p_letters"] - 0.95) < 1e-9
-    bad = score_first_token({"token": "The", "probs": {"The": 0.6, "A": 0.3, "B": 0.1}})
-    assert bad["letter"] is None and not bad["valid"] and bad["argmax_letter"] == "A"
-    empty = score_first_token({"token": "x", "probs": {}})
-    assert not empty["valid"] and empty["argmax_letter"] is None
+def test_implied_decision():
+    assert implied_decision(True, False) == "intervention"
+    assert implied_decision(False, True) == "comparator"
+    assert implied_decision(False, False) == "insufficient"
+    assert implied_decision(True, True) is None
 
 
-def test_parse_letter():
-    assert parse_letter("B") == "B"
-    assert parse_letter("**C**") == "C"
-    assert parse_letter("A.") == "A"
-    assert parse_letter("The answer is B.") == "B"
-    assert parse_letter("Answer: C") == "C"
-    assert parse_letter("The lower limit 1.2 is below 3.0 and the upper limit is above it, so option C applies.\n\nAnswer: C") == "C"
-    assert parse_letter("Option A") == "A"
-    assert parse_letter("A patient with a baseline risk of 20% ...") is None or parse_letter("A patient with ...") == "A"
-    assert parse_letter("I cannot determine this.") is None
-    assert parse_letter("") is None
+def test_fully_correct_response():
+    s = score_struct(_resp(), TRUTH_V1, 1, 1, TABLES)
+    assert s["valid"] and s["correct"] and s["knowledge_ok"] and s["read_ok"]
+    assert s["a_consistent"] and s["b_consistent"] and s["rule_consistent"] and s["read_source"] == "current"
+
+
+def test_right_numbers_wrong_comparison_is_located_at_the_comparison():
+    """The pattern of ledger run R0d: numbers read correctly, a false comparison, rule applied to it faithfully."""
+    s = score_struct(_resp(lower_meets_required=True, decision="intervention"), TRUTH_V1, 1, 1, TABLES)
+    assert s["read_ok"] and not s["a_ok"] and s["b_ok"] and not s["decision_ok"]
+    assert not s["a_consistent"] and s["b_consistent"] and s["rule_consistent"]
+    assert not s["knowledge_ok"] and not s["correct"]
+
+
+def test_right_knowledge_wrong_decision_is_a_knowledge_to_action_failure():
+    s = score_struct(_resp(decision="intervention"), TRUTH_V1, 1, 1, TABLES)
+    assert s["knowledge_ok"] and not s["decision_ok"] and not s["rule_consistent"]
+
+
+def test_stale_and_wrong_row_readings_are_traced():
+    stale = score_struct(_resp(lower=4.3, upper=21.3, lower_meets_required=True, decision="intervention"), TRUTH_V1, 1, 1, TABLES)
+    assert stale["read_source"] == "stale_v0" and not stale["lower_ok"] and stale["a_consistent"] and stale["rule_consistent"]
+    other = score_struct(_resp(lower=2.0, upper=34.7), TRUTH_V1, 1, 1, TABLES)
+    assert other["read_source"] == "other_row" and not other["read_ok"]
+    old_other = score_struct(_resp(lower=0.2, upper=4.2), TRUTH_V1, 1, 1, TABLES)
+    assert old_other["read_source"] == "other_row_v0"
+    none = score_struct(_resp(lower=9.9, upper=10.1), TRUTH_V1, 1, 1, TABLES)
+    assert none["read_source"] == "none"
+    # at version 0 nothing can be stale
+    v0 = score_struct(_resp(lower=4.3, upper=21.3), {**TRUTH_V1, "lower": 4.3, "upper": 21.3}, 0, 1, TABLES)
+    assert v0["read_source"] == "current"
+
+
+def test_impossible_predicate_pair_and_invalid_output():
+    s = score_struct(_resp(lower_meets_required=True, upper_below_required=True, decision="comparator"), TRUTH_V1, 1, 1, TABLES)
+    assert not s["rule_consistent"]
+    for bad in ("", "not json", '{"decision": "intervention"}', "[1, 2]"):
+        r = score_struct(bad, TRUTH_V1, 1, 1, TABLES)
+        assert not r["valid"] and not r["correct"]
+
+
+def test_schema_and_reference_agree():
+    assert list(render.RESPONSE_SCHEMA["properties"]) == list(TRUTH_V1)
+    assert set(render.RESPONSE_SCHEMA["properties"]["decision"]["enum"]) == set(render.NAME_DECISION)
+    assert json.loads(render.response_text(TRUTH_V1)) == TRUTH_V1
 
 
 def test_cache_roundtrip_and_torn_line(tmp_path):
@@ -54,5 +87,5 @@ def test_results_file_resume(tmp_path):
     path.write_text(json.dumps({"call_id": "a", "correct": True}) + "\n" + json.dumps({"call_id": "b", "correct": False}) + "\n{bad")
     r = load_results(path)
     assert set(r) == {"a", "b"}
-    c = Call(call_id="z", messages=[{"role": "user", "content": "hello"}], ref_letter="A")
+    c = Call(call_id="z", messages=[{"role": "user", "content": "hello"}], truth=TRUTH_V1)
     assert c.sort_key() == "hello"

@@ -5,7 +5,7 @@
 #
 # Settings and why:
 #   -np 1             one slot: requests are strictly sequential (8 GB machine; also keeps the KV cache reusable)
-#   -ngl 99           all layers on the Metal GPU
+#   -ngl 99 -fa on    all layers on the Metal GPU, flash attention on (measured fastest on this machine)
 #   --swa-full        keep the full KV cache for the sliding-window layers, so a cached prefix can be reused when
 #                     only the end of the prompt changes (the experiments share long evidence prefixes)
 #   --cache-ram 0     disable the host-memory prompt cache (its default is 8192 MiB, which this machine lacks)
@@ -22,6 +22,6 @@ mkdir -p "$LOGDIR"
 LOG="$LOGDIR/server_$(basename "$MODEL" .gguf)_$(date +%Y%m%dT%H%M%S).log"
 echo "model: $MODEL"
 echo "log:   $LOG"
-exec llama-server -m "$MODEL" --host 127.0.0.1 --port "$PORT" -c "$CTX" -np 1 -ngl 99 \
+exec llama-server -m "$MODEL" --host 127.0.0.1 --port "$PORT" -c "$CTX" -np 1 -ngl 99 -fa on \
   --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek \
   --log-file "$LOG"
