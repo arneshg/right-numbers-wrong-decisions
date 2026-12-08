@@ -82,11 +82,17 @@ def calls_fresh(items: list[tuple[Topic, Scenario]], versions: Iterable[int] = (
 
 def calls_sequential(items: list[tuple[Topic, Scenario]], prior_of: Callable[[Scenario, Patient], list[str] | None], *,
                      condition: str, v: int = 1, history: str = "decision", level: str = "L1", named: bool = True,
-                     mode: str = "struct", instruction: str = "", max_tokens: int = 160) -> list[Call]:  # fmt: skip
+                     mode: str = "struct", instruction: str = "", max_tokens: int = 160, fmt: str = "v1") -> list[Call]:  # fmt: skip
     """Sequential calls at version ``v``. ``prior_of(sc, p)`` returns the earlier model turns, or None to skip the item.
+
+    ``fmt`` selects the response format asked for in every turn; the earlier turns passed in must be in that format.
+    Ids of the default format are unchanged.
     """
+    from .formats import FORMATS, with_format
+
     out = []
     rep = "named" if named else "anon"
+    suffix = "" if fmt == "v1" else f"|{fmt}"
     for t, sc in items:
         if v >= len(sc.versions):
             continue
@@ -95,14 +101,15 @@ def calls_sequential(items: list[tuple[Topic, Scenario]], prior_of: Callable[[Sc
             prior = prior_of(sc, p)
             if prior is None:
                 continue
+            msgs = conditions.sequential(t, sc, p, v, prior, history=history, level=level, named=named, order=order,
+                                         instruction=instruction)  # fmt: skip
             out.append(
                 Call(
-                    call_id=f"{sc.scenario_id}|{p.pid}|{condition}|v{v}|{level}|{rep}|{mode}",
-                    messages=conditions.sequential(t, sc, p, v, prior, history=history, level=level, named=named,
-                                                   order=order, instruction=instruction),
+                    call_id=f"{sc.scenario_id}|{p.pid}|{condition}|v{v}|{level}|{rep}|{mode}{suffix}",
+                    messages=msgs if fmt == "v1" else with_format(msgs, FORMATS[fmt]),
                     truth=render.reference_response(sc, p, v),
                     meta=item_meta(sc, p, v, condition=condition, level=level, representation=rep, history=history),
-                    mode=mode, max_tokens=max_tokens,
+                    mode=mode, max_tokens=max_tokens, fmt=fmt,
                 )  # fmt: skip
             )
     return out

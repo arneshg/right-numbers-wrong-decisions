@@ -71,7 +71,7 @@ def main() -> None:
     ap.add_argument("--anon", action="store_true")
     ap.add_argument("--name", default="r1_dev")
     ap.add_argument("--stages", default="AP")
-    ap.add_argument("--fmt", default="v1", help="stage A only: response format (formats.py); use a separate --name for another format")
+    ap.add_argument("--fmt", default="v1", help="response format (formats.py) for the generation stages; use a separate --name for another format")
     ap.add_argument("--all-versions", action="store_true", help="stage P: probe every version of every scenario (chains have up to five)")
     args = ap.parse_args()
 
@@ -99,23 +99,25 @@ def main() -> None:
         print("stage P: teacher-forced probes", flush=True)
         run_probes(server, fresh_probes(items, None if args.all_versions else (0, 1), args.level, named), probes_out)
     if "B" in args.stages or "R" in args.stages:
-        if args.fmt != "v1":
-            raise SystemExit("the sequential stages are defined for format v1 only")
-        res = res or run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named), out)
+        from clinrevise.formats import FORMATS
+
+        mt = 160 if args.fmt == "v1" else 220
+        sfx = "" if args.fmt == "v1" else f"|{args.fmt}"
+        res = res or run_calls(server, plans.calls_fresh(items, (0, 1), level=args.level, named=named, fmt=args.fmt, max_tokens=mt), out)
 
         def own(sc, p):
-            r = res.get(f"{sc.scenario_id}|{p.pid}|fresh|v0|{args.level}|{rep}|struct")
+            r = res.get(f"{sc.scenario_id}|{p.pid}|fresh|v0|{args.level}|{rep}|struct{sfx}")
             return [r["content"].strip()] if r and r["valid"] else None
 
         calls = []
         if "B" in args.stages:
-            calls += plans.calls_sequential(items, own, condition="seq_own", level=args.level, named=named)
+            calls += plans.calls_sequential(items, own, condition="seq_own", level=args.level, named=named, fmt=args.fmt, max_tokens=mt)
         if "R" in args.stages:
             calls += plans.calls_sequential(items, lambda sc, p: ["-"], condition="seq_read", history="read",
-                                            level=args.level, named=named)  # fmt: skip
+                                            level=args.level, named=named, fmt=args.fmt, max_tokens=mt)  # fmt: skip
             calls += plans.calls_sequential(
-                items, lambda sc, p: [render.response_text(render.reference_response(sc, p, 0))], condition="seq_ref",
-                level=args.level, named=named,
+                items, lambda sc, p: [FORMATS[args.fmt].text(render.reference_response(sc, p, 0))], condition="seq_ref",
+                level=args.level, named=named, fmt=args.fmt, max_tokens=mt,
             )  # fmt: skip
         print(f"stage {'B' if 'B' in args.stages else ''}{'R' if 'R' in args.stages else ''}: sequential revision", flush=True)
         res = run_calls(server, calls, out)
