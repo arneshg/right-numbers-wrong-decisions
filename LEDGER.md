@@ -40,3 +40,59 @@ what was seen and are superseded by R1, which repeats the last of them with ever
    labels of `docs/FRAMEWORK.md` section 4 (the numbers read, the two predicates) together with the decision.
 3. The first question is no longer only "does history disturb the decision" but "at which step does a correct
    reading of the evidence fail to become a correct decision", in fresh and in sequential contexts alike.
+
+### R1 — teacher-forced probes on benchmark items (2026-12-09)
+
+**Items.** All 36 development topics (30 clusters), kinds `withdraw_hi` and `add_new`, both versions: 576 patient
+items, 1,728 probes. File `runs/r1_dev_probes_medgemma2-e4b-q4km.jsonl`; analysis `analysis/r1_probes.py`.
+
+**Question.** R0d suggested the derivation breaks at the two comparisons. Is that so when each step is isolated?
+
+**Method.** The fresh prompt at level L1, with the reference derivation written into the model's response up to
+each value in turn; the probability of the next value is read from the next-token distribution (the candidate
+tokens hold at least 0.9995 of the mass in every probe). A step is wrong when the more probable value is not the
+reference value. No success criterion was fixed in advance: this run is descriptive.
+
+**Step accuracy, percent (95% cluster-bootstrap interval).**
+
+| Step, everything before it written correctly | All (576) | Reference "intervention" (48) | "insufficient" (281) | "comparator" (247) |
+|---|---|---|---|---|
+| a: lower ≥ required | 91.8 (86.9 to 96.0) | 100 | 83.3 (73.2 to 91.6) | 100 |
+| b: upper < required | 61.1 (54.6 to 67.4) | 100 | 100 | 9.3 (2.9 to 16.0) |
+| decision from correct a and b | 78.5 (73.6 to 83.3) | 100 | 99.6 | 50.2 (38.9 to 60.3) |
+
+**Where a goes wrong.** The model says "true" in 100% of the 48 items where it is true; in 57.1% (38.3 to 75.0) of
+the 77 items where the requirement lies between the lower limit and the point estimate; in 1.5% of the 204 where it
+lies between the point estimate and the upper limit; in none of the 247 where it lies above the upper limit.
+Within those 77 items it says "true" in 89.8% of the 49 whose lower limit is above zero and in none of the 28 whose
+lower limit is not.
+
+**Where b goes wrong.** It says "true" in 9.3% of the 247 items where it is true and in none of the 329 where it is
+false. The rate does not depend on the size of the gap between the requirement and the upper limit (7% to 12%
+across terciles).
+
+**Rule order.** With both correct comparisons written, the share of "comparator" items decided correctly is 100%
+and 85.1% when "insufficient" is the first line of the rule, 58.3% and 21.1% when it is the second, 21.2% and 3.8%
+when it is the last. Predicate b is affirmed only when "insufficient" is listed first (25% and 30%), never otherwise.
+
+**Do the probabilities discriminate?** AUROC of the model's probability of "true" for the truth: a 0.988 (0.973 to
+0.997); b 0.816 (0.771 to 0.863). One cut-off chosen on the other clusters raises a from 91.8% to 97.6% and b from
+61.1% to 74.5%. P(comparator), with correct comparisons written, has AUROC 0.982 against "insufficient" items.
+
+**Consequence at the revised version** (fresh recomputation; an item counts as correct when all three steps are).
+Correct revision 44.7 (35.5 to 54.5); correct preservation 48.5 (40.1 to 55.6); BSRA 46.6 (40.8 to 52.3), below
+both model-free reference lines (never change 50.0; always "insufficient" 54.3). Reference changes towards the
+intervention (N→I, C→N; 48 items) 100%; away from it (I→N, N→C; 75 items) 9.3 (2.4 to 18.2).
+
+**What this does and does not show.**
+
+* Shown, on development items: reading is not the problem; the first comparison is replaced, when the benefit is
+  "significant" (lower limit above zero), by something that tracks the point estimate; the second comparison is
+  almost never affirmed; the final decision is sensitive to the order of the rule's lines.
+* Not shown: that the same holds in free generation (the probes condition each step on correct earlier steps); that
+  it holds with reasoning switched on (R3: the first smoke item was answered correctly with thinking); that it is
+  specific to clinical wording (R2, neutral frame) or to the medical model (Gemma 4 base); anything about held-out
+  topics. 32 of the 34 C→N items had a wrong earlier decision, so most "towards" successes are right from a wrong
+  start and are not revisions.
+* The item is counted "correct" from probes conditioned on reference prefixes. Free generation conditions later
+  steps on the model's own earlier ones; R1 stage A measures that directly.

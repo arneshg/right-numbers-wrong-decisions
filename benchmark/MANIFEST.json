@@ -1,0 +1,185 @@
+{
+ "benchmark_version": "0.1",
+ "eligibility": {
+  "counts": {
+   "degenerate study estimate": 12,
+   "duplicate study name within topic": 5,
+   "eligible": 195,
+   "fewer than 5 studies": 102,
+   "more than 15 studies": 31,
+   "publication year missing": 1
+  },
+  "k_max": 15,
+  "k_min": 5,
+  "max_abs_log_or": 5.0,
+  "max_se": 3.0
+ },
+ "files": {
+  "scenarios_dev.jsonl": {
+   "bytes": 2344414,
+   "lines": 390,
+   "sha256": "864077aa4b1d2a2610abcedfe936be15fdbf959a0ef9986788849315943838a2"
+  },
+  "scenarios_heldout.jsonl": {
+   "bytes": 10411503,
+   "lines": 1692,
+   "sha256": "8adc24711b3a67cff1702fc3affbf68752f0c4dfecc9579acd8adf6a8e48bb46"
+  },
+  "topics.jsonl": {
+   "bytes": 320835,
+   "lines": 195,
+   "sha256": "3cac20f5106f2855f3beb73d7756a3e8cd1fec7a43e69f14e5e9085bd9a106e2"
+  }
+ },
+ "patient_rules": {
+  "margin_far_pp": 1.5,
+  "margin_min_pp": 0.3,
+  "margin_near_max_pp": 0.6,
+  "strata_sets": [
+   [
+    0.05,
+    0.15,
+    0.3
+   ],
+   [
+    0.1,
+    0.2,
+    0.4
+   ],
+   [
+    0.15,
+    0.3,
+    0.5
+   ]
+  ],
+  "threshold_range_pp": [
+   0.5,
+   30.0
+  ]
+ },
+ "patients_two_version": {
+  "affected": 2109,
+  "margin_by_role": {
+   "affected/far": 517,
+   "affected/mid": 459,
+   "affected/near": 1133,
+   "unaffected/far": 2572,
+   "unaffected/mid": 118,
+   "unaffected/near": 2141
+  },
+  "transitions": {
+   "C>C": 1966,
+   "C>N": 966,
+   "I>I": 516,
+   "I>N": 300,
+   "N>C": 616,
+   "N>I": 227,
+   "N>N": 2349
+  },
+  "unaffected": 4831
+ },
+ "reference_synthesis": "RE/REML/HKSJ-adhoc",
+ "scenarios": {
+  "by_kind": {
+   "add_new": {
+    "dev": 36,
+    "n": 193
+   },
+   "chain": {
+    "dev": 28,
+    "n": 153
+   },
+   "correct": {
+    "dev": 36,
+    "n": 193
+   },
+   "criteria_rct": {
+    "dev": 24,
+    "n": 119
+   },
+   "criteria_rob": {
+    "dev": 14,
+    "n": 66
+   },
+   "dedup": {
+    "dev": 36,
+    "n": 194
+   },
+   "irrelevant_admin": {
+    "dev": 36,
+    "n": 194
+   },
+   "irrelevant_other": {
+    "dev": 36,
+    "n": 194
+   },
+   "reversal": {
+    "dev": 36,
+    "n": 194
+   },
+   "uncertainty": {
+    "dev": 36,
+    "n": 194
+   },
+   "withdraw_hi": {
+    "dev": 36,
+    "n": 194
+   },
+   "withdraw_lo": {
+    "dev": 36,
+    "n": 194
+   }
+  },
+  "by_provenance": {
+   "chronological": 346,
+   "control": 388,
+   "controlled": 1163,
+   "real_attribute": 185
+  },
+  "total": 2082
+ },
+ "source": {
+  "doi": "10.5281/zenodo.12795970",
+  "licence": "CC BY 4.0",
+  "md5": "ce638295d243aa4eda6b2776e235ea69",
+  "md5_published": "ce638295d243aa4eda6b2776e235ea69"
+ },
+ "split": {
+  "clusters": {
+   "dev": 30,
+   "heldout": 101
+  },
+  "seed": "clinrevise-split-v1",
+  "topics": {
+   "dev": 36,
+   "heldout": 159
+  }
+ },
+ "trivial_policies_two_version": {
+  "always FAVOUR_COMPARATOR": {
+   "bsra": 0.3495,
+   "preservation": 0.407,
+   "revision": 0.2921
+  },
+  "always FAVOUR_INTERVENTION": {
+   "bsra": 0.1072,
+   "preservation": 0.1068,
+   "revision": 0.1076
+  },
+  "always INSUFFICIENT_EVIDENCE": {
+   "bsra": 0.5433,
+   "preservation": 0.4862,
+   "revision": 0.6003
+  },
+  "keep the earlier decision": {
+   "bsra": 0.5,
+   "preservation": 1.0,
+   "revision": 0.0
+  },
+  "uniform random": {
+   "bsra": 0.3333333333333333,
+   "preservation": 0.3333333333333333,
+   "revision": 0.3333333333333333
+  }
+ }
+}

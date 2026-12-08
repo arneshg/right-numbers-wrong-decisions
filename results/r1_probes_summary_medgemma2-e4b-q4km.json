@@ -1,0 +1,91 @@
+{
+ "model": "medgemma2-e4b-q4km",
+ "n_probes": 1728,
+ "n_topics": 36,
+ "n_clusters": 30,
+ "step_accuracy": [
+  {
+   "step": "a: lower >= required",
+   "n": 576,
+   "all": "91.8 (86.9 to 96.0)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "83.3 (73.2 to 91.6) [n=281]",
+   "comparator": "100.0 (100.0 to 100.0) [n=247]"
+  },
+  {
+   "step": "b: upper < required",
+   "n": 576,
+   "all": "61.1 (54.6 to 67.4)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "100.0 (100.0 to 100.0) [n=281]",
+   "comparator": "9.3 (2.9 to 16.0) [n=247]"
+  },
+  {
+   "step": "decision from correct a, b",
+   "n": 576,
+   "all": "78.5 (73.6 to 83.3)",
+   "intervention": "100.0 (100.0 to 100.0) [n=48]",
+   "insufficient": "99.6 (98.8 to 100.0) [n=281]",
+   "comparator": "50.2 (38.9 to 60.3) [n=247]"
+  }
+ ],
+ "a_by_region": [
+  {
+   "region": "required <= lower (a true)",
+   "n": 48,
+   "says true": "100.0 (100.0 to 100.0)",
+   "mean P(true)": 1.0
+  },
+  {
+   "region": "lower < required <= point estimate",
+   "n": 77,
+   "says true": "57.1 (38.3 to 75.0)",
+   "mean P(true)": 0.571
+  },
+  {
+   "region": "point estimate < required <= upper",
+   "n": 204,
+   "says true": "1.5 (0.0 to 3.9)",
+   "mean P(true)": 0.015
+  },
+  {
+   "region": "required > upper",
+   "n": 247,
+   "says true": "0.0 (0.0 to 0.0)",
+   "mean P(true)": 0.0
+  }
+ ],
+ "b_by_truth": [
+  {
+   "b is": false,
+   "n": 329,
+   "says true": "0.0 (0.0 to 0.0)",
+   "mean P(true)": 0.0002,
+   "max P(true)": 0.0141
+  },
+  {
+   "b is": true,
+   "n": 247,
+   "says true": "9.3 (2.9 to 16.0)",
+   "mean P(true)": 0.0988,
+   "max P(true)": 0.9939
+  }
+ ],
+ "decision_confusion": {
+  "comparator": {
+   "comparator": 124,
+   "insufficient": 0,
+   "intervention": 0
+  },
+  "insufficient": {
+   "comparator": 123,
+   "insufficient": 280,
+   "intervention": 0
+  },
+  "intervention": {
+   "comparator": 0,
+   "insufficient": 1,
+   "intervention": 48
+  }
+ }
+}

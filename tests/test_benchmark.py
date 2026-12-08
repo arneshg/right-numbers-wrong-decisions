@@ -13,6 +13,7 @@ from clinrevise.scenarios import MARGIN_MIN, build_scenarios
 from clinrevise.sources import SOURCE_MD5, load_studies, source_md5
 from clinrevise.topics import eligible_topics
 
+ROOT = __import__("pathlib").Path(__file__).resolve().parents[1]
 ARR_LINE = re.compile(
     r"- baseline risk ([\d.]+)%: risk with intervention ([\d.]+)% \(([\d.]+)% to ([\d.]+)%\); "
     r"absolute risk reduction (-?[\d.]+) points \(95% CI (-?[\d.]+) to (-?[\d.]+)\)"
@@ -172,3 +173,15 @@ def test_reference_response_matches_reference_decision(scenarios):
                 assert s["read_source"] == "current"
                 n += 1
     assert n > 3000
+
+
+def test_frozen_benchmark_files_are_what_the_code_builds():
+    """benchmark/*.jsonl and the manifest are byte-identical to a fresh build: the freeze cannot drift silently."""
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("build_benchmark", ROOT / "scripts" / "build_benchmark.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    for name, content in mod.build().items():
+        path = ROOT / "benchmark" / name
+        assert path.exists() and path.read_bytes() == content, name
