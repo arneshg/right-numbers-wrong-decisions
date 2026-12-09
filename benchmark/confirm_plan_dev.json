@@ -1,0 +1,173 @@
+{
+ "body": {
+  "benchmark_sha256": "864077aa4b1d2a2610abcedfe936be15fdbf959a0ef9986788849315943838a2",
+  "code_sha256": {
+   "analysis/confirm.py": "1b871fc435f69b0011909dd4467c9c0bac051cd6b8573509708c761d352b85bb",
+   "analysis/r6_controlled.py": "cea5b156749b772b9eba4dacf7f6d1789d2ad2a33307d12579155ea13f3f0122",
+   "experiments/confirm.py": "bb0cbe7e55bb7937404ae6c1fdb427f40913bae2b9e984a4c77b71d9bd560e5b",
+   "experiments/r2_sweep.py": "e1d933d9c65044eb543da5b9bdd8f3449cfe28171c57d7e501e8d671eb17176f",
+   "experiments/r5_recognition.py": "28d60c808d7a4ada498b404560a1d52b3573854a37363e59e9feb9358577d879",
+   "experiments/r6_controlled.py": "b73f8069994fd4f1974e79026956636e7b6a6fa915b84146b68d284b0404e2e4",
+   "src/clinrevise/__init__.py": "d79610ef452b3b7a4456117a894cd3ab2ca5d56bf9f3b77a84973225aa7c8f38",
+   "src/clinrevise/absolute.py": "17b16fd25d45fe43a9fd0e4d0bad20438462c4899d6ef3b7cd7ef75b58d26ef7",
+   "src/clinrevise/conditions.py": "dd7ac31e35ef308d873480cf78df2b8973e330bffd39a929d93832c51c508b91",
+   "src/clinrevise/display.py": "1b3e493bcf10108588e1a786c8304a3b5a4222ae52cab717d69c7978cb6aa8f3",
+   "src/clinrevise/formats.py": "df150e77fb676973e670810c99f46721b268df5ce6a2ccd595fcef96d9b79c2e",
+   "src/clinrevise/frames.py": "096bda4aa222cc02050c76a04a974ed65118b047f2cf529fbcbaa64fa7cb94b5",
+   "src/clinrevise/llm.py": "3be9189b2c042752e2d3a6807e0d48510952e0b9f0d20cefd5565c8f94e85f9e",
+   "src/clinrevise/lock.py": "4d8ac3e7118dd80107b8aeb8e686ba480ab08cd8d6b58fb4a6ae32bcdbd40a41",
+   "src/clinrevise/meta.py": "1e714485652c50b0120682bb3f7c57524fbc59d9c27bd95fd630767af10271ac",
+   "src/clinrevise/plans.py": "f1662f0b0f1c3662fa6f8c9a6d66f733a7431e7983db64a6bb082ea64a7d64f0",
+   "src/clinrevise/policy.py": "15c5c23799931565b0ad02f2ad9f9dc941066173f798ed2e2045527e7fc3ddc8",
+   "src/clinrevise/render.py": "1ecf9b830e30eb95104085061c7478954073ae5da90827d447716e8ccdcc780e",
+   "src/clinrevise/runner.py": "1a8c1d1244fc4d8832aaa49dfcf9cce6769586f187648423300a9cf1274c4e7a",
+   "src/clinrevise/scenarios.py": "6ab77f53233d2752b520cfdb22019f0454564532f2842e631a1d250a2bdb2696",
+   "src/clinrevise/sources.py": "bbedb3f7406969f5553c3cd2df8c2db28c79ac17a7ce0c4525d08f01bc35e560",
+   "src/clinrevise/stats.py": "042ea9f13754723f4bca5ec1cdb5ce5184cb15177d433bd581b5055b62b39ce6",
+   "src/clinrevise/topics.py": "dae453822d893a21ef317bf34e58e3f09edd1e92265d3a7168bf5a0f0c6ef8c2"
+  },
+  "control_format": "v3mn",
+  "format": "v3m",
+  "model": {
+   "file": "medgemma-2-E4B-it-Q4_K_M.gguf",
+   "n_ctx": 4096,
+   "server_build": "b12774-171527522",
+   "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f"
+  },
+  "sample_seed": "clinrevise-confirm-v1",
+  "scenarios": [
+   "T101-criteria_rob",
+   "T104-irrelevant_other",
+   "T107-dedup",
+   "T113-correct",
+   "T118-criteria_rct",
+   "T126-irrelevant_other",
+   "T140-withdraw_lo",
+   "T156-withdraw_hi",
+   "T16-uncertainty",
+   "T182-add_new",
+   "T185-irrelevant_admin",
+   "T189-irrelevant_admin",
+   "T20-withdraw_lo",
+   "T205-correct",
+   "T206-criteria_rct",
+   "T24-withdraw_lo",
+   "T245-withdraw_hi",
+   "T246-dedup",
+   "T259-withdraw_hi",
+   "T278-uncertainty",
+   "T289-uncertainty",
+   "T299-irrelevant_other",
+   "T310-withdraw_hi",
+   "T322-criteria_rob",
+   "T337-dedup",
+   "T362-criteria_rob",
+   "T363-add_new",
+   "T37-withdraw_lo",
+   "T38-add_new",
+   "T43-irrelevant_admin",
+   "T49-add_new",
+   "T66-criteria_rct",
+   "T82-correct",
+   "T83-criteria_rct",
+   "T87-uncertainty",
+   "T88-criteria_rob"
+  ],
+  "split": "dev",
+  "stages": {
+   "items": {
+    "n": 720,
+    "requests": "6e3e6aa7271b14f294d472c925408e6af4c3463a1e7a4fd27c6a378e90c6df0a"
+   },
+   "probes": {
+    "n": 1296,
+    "requests": "8b3ae5fa36fca901f66235964d108f8fd5c10f0de22fbc75bc3cedf17396c06f"
+   },
+   "recognition": {
+    "n": 36,
+    "requests": "5f3c39a9cd06e6fb4eba604f54b4d5e1d25ddc63e93ef14ea7e61bba863cecca"
+   },
+   "seq": {
+    "n_at_most": 288,
+    "requests_with_reference_earlier_answers": "b8d659d5672889ee6126491f85382181a7227df3a5ec9f940eb5648ddd30bae0"
+   },
+   "sweep": {
+    "n": 2370,
+    "requests": "d5fc953cf612ba4368f24f185072a9d2115ac74551e45121b6ebd2087abb6997"
+   },
+   "think": {
+    "n": 60,
+    "requests": "bb5d1b98ebc6dd4281bbab24b1cc92e0655e7b508fed50289b3d40ca3fa2f5e0"
+   }
+  },
+  "think": [
+   4,
+   2400,
+   400,
+   20261210,
+   {
+    "seed": 20261210,
+    "temperature": 1.0,
+    "top_k": 64,
+    "top_p": 0.95
+   }
+  ]
+ },
+ "calls": {
+  "items": 720,
+  "probes": 1296,
+  "recognition": 36,
+  "seq": 288,
+  "sweep": 2370,
+  "think": 60
+ },
+ "clusters": 30,
+ "format": "v3m",
+ "kinds": {
+  "add_new": 4,
+  "correct": 3,
+  "criteria_rct": 4,
+  "criteria_rob": 4,
+  "dedup": 3,
+  "irrelevant_admin": 3,
+  "irrelevant_other": 3,
+  "uncertainty": 4,
+  "withdraw_hi": 4,
+  "withdraw_lo": 4
+ },
+ "longest_prompt_estimated_tokens": {
+  "fresh": 1409,
+  "reasoning": 1285,
+  "recognition": 834,
+  "sequential": 2832
+ },
+ "patients": 144,
+ "reference_decisions_at_revised_version": {
+  "comparator": 47,
+  "insufficient": 85,
+  "intervention": 12
+ },
+ "roles_at_revised_version": {
+  "affected": 43,
+  "unaffected": 101
+ },
+ "room": {
+  "fresh": 3856,
+  "reasoning": 1676,
+  "recognition": 3996,
+  "sequential": 3856
+ },
+ "scenarios": 36,
+ "sha256": "78781f921a463b0d0dd9b1ae6993b83b71c9449edace067d8e66d576c04a9eae",
+ "split": "dev",
+ "strata_at_revised_version": {
+  "A": 14,
+  "B": 9,
+  "C": 47,
+  "D": 62,
+  "E": 12
+ },
+ "too_long": {},
+ "topics": 36,
+ "topics_without_a_single_update_scenario": []
+}
