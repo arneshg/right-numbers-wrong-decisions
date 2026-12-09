@@ -31,8 +31,8 @@ def apply() -> None:
             "figure.facecolor": SURFACE,
             "axes.facecolor": SURFACE,
             "savefig.facecolor": SURFACE,
-            "font.family": "sans-serif",
-            "font.sans-serif": ["Helvetica Neue", "Helvetica", "Arial", "DejaVu Sans"],
+            # concrete names, in order: matplotlib falls back along this list for glyphs the first font lacks (arrows, marks)
+            "font.family": ["Helvetica Neue", "Arial", "DejaVu Sans"],
             "font.size": 9,
             "text.color": INK,
             "axes.labelcolor": INK_2,

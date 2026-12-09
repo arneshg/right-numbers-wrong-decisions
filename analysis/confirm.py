@@ -141,6 +141,7 @@ def item_table(gen: pd.DataFrame, fmt: str, control: str, topics: pd.DataFrame) 
         w[f"dec_{name}"] = g1.decision.reindex(w.index) if "decision" in g1 else None
         w[f"tok_{name}"] = g1.gen_tokens.reindex(w.index)
         w[f"ptok_{name}"] = g1.prompt_tokens.reindex(w.index)
+        w[f"sec_{name}"] = ((g1.prompt_ms + g1.gen_ms) / 1000).reindex(w.index) if {"prompt_ms", "gen_ms"} <= set(g1.columns) else np.nan
         for c in ("read_ok", "a_ok", "b_ok", "rule_consistent"):
             w[f"{c}_{name}"] = g1[c].reindex(w.index).fillna(False).astype(bool)
         g0 = gen[(gen.v == 0) & (gen.fmt == f)].set_index("item")
@@ -306,8 +307,19 @@ def report_fidelity(w: pd.DataFrame, col: str, init: str, label: str) -> dict:
     return res
 
 
+def cost_row(label: str, ok, prompt_tokens, gen_tokens, seconds) -> dict:
+    """Descriptive: what one way of answering costs. Seconds are the server's own timings and depend on the machine's load."""
+    ok = np.asarray(ok, dtype=bool)
+    gen = np.asarray(gen_tokens, dtype=float)
+    return {"way": label, "answers": int(len(ok)), "correct": int(ok.sum()), "prompt_tokens_mean": float(np.nanmean(prompt_tokens)),
+            "generated_tokens_mean": float(np.nanmean(gen)), "seconds_median": float(np.nanmedian(seconds)),
+            "generated_tokens_per_correct_decision": float(np.nansum(gen) / ok.sum()) if ok.sum() else float("nan")}  # fmt: skip
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--control-model", action="store_true",
+                    help="the tag names one of the two other models: only its sweep, probes and controlled intervals exist and are reported")  # fmt: skip
     ap.add_argument("--split", required=True, choices=["dev", "heldout"])
     ap.add_argument("--fmt", required=True)
     ap.add_argument("--control-fmt", default="v3mn")
@@ -333,8 +345,11 @@ def main() -> None:
         have = {"items": len(gen), "sweep": len(sw), "controlled": len(ctl)}
         missing = {k: f"{have[k]} of {plan['calls'][k]}" for k in ("items", "sweep", "controlled") if k in plan["calls"] and have[k] != plan["calls"][k]}
         out["complete"] = not missing
-        print(f"plan {plan['sha256'][:16]}: confirmatory stages " + ("complete" if not missing else f"INCOMPLETE {missing}"))
-        if missing and args.split == "heldout":
+        if args.control_model:
+            print(f"plan {plan['sha256'][:16]}: control model, reported stages only; rows present {have}")
+        else:
+            print(f"plan {plan['sha256'][:16]}: confirmatory stages " + ("complete" if not missing else f"INCOMPLETE {missing}"))
+        if missing and args.split == "heldout" and not args.control_model:
             print("NOT EVALUABLE: the hypotheses are not evaluated on an incomplete confirmatory run")
             (ROOT / "results" / f"confirm_{args.split}_summary_{args.tag}.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
             return
@@ -391,6 +406,7 @@ def main() -> None:
 
         print("\nby position of the requirement (decision correct, percent [n]) beside the forecast of protocol section 8:")
         print((100 * w.groupby("stratum_label")[["ok_v1", "ok_F", "ok_K"]].mean()).round(1).assign(n=w.groupby("stratum_label").size()).to_string())
+        out["by_position"] = {k: {"n": len(g), "v1": int(g.ok_v1.sum()), "F": int(g.ok_F.sum()), "K": int(g.ok_K.sum())} for k, g in w.groupby("stratum_label")}
         print("by line on which 'insufficient' stands in the rule (decision correct, percent [n]):")
         print((100 * w.groupby("position")[["ok_v1", "ok_F"]].mean()).round(1).assign(n=w.groupby("position").size()).to_string())
         cells = w.groupby(["position", "role"]).size()
@@ -400,15 +416,23 @@ def main() -> None:
         else:
             print("   standardisation not available: a position has fewer than 5 items of a role")
         print("by kind of update (correct / n among affected; among unaffected):")
+        out["by_kind"] = {}
         for kind, g in w.groupby("kind"):
             ga, gu = g[g.role == "affected"], g[g.role == "unaffected"]
+            out["by_kind"][kind] = {"affected": len(ga), "unaffected": len(gu), "v1": [int(ga.ok_v1.sum()), int(gu.ok_v1.sum())], "F": [int(ga.ok_F.sum()), int(gu.ok_F.sum())]}
             print(f"   {kind:18s} v1 {int(ga.ok_v1.sum())}/{len(ga)}; {int(gu.ok_v1.sum())}/{len(gu)}   {F} {int(ga.ok_F.sum())}/{len(ga)}; {int(gu.ok_F.sum())}/{len(gu)}")
         print("steps in free generation (percent): " + "; ".join(
             f"{name}: numbers read {100 * w[f'read_ok_{n}'].mean():.1f}, a {100 * w[f'a_ok_{n}'].mean():.1f}, b {100 * w[f'b_ok_{n}'].mean():.1f}, "
             f"decision follows own comparisons {100 * w[f'rule_consistent_{n}'].mean():.1f}" for name, n in (("v1", "v1"), (F, "F"), (K, "K"))))  # fmt: skip
         first = np.where(~w.read_ok_v1, "numbers", np.where(~w.a_ok_v1, "comparison a", np.where(~w.b_ok_v1, "comparison b", np.where(~w.ok_v1, "decision", "none"))))
-        print("first failing step of v1, wrong items only:", pd.Series(first[~w.ok_v1.to_numpy()]).value_counts().to_dict())
-        print(f"generated tokens per answer (mean): v1 {w.tok_v1.mean():.0f}, {F} {w.tok_F.mean():.0f}, {K} {w.tok_K.mean():.0f}")
+        out["first_failing_step_v1"] = pd.Series(first[~w.ok_v1.to_numpy()]).value_counts().to_dict()
+        print("first failing step of v1, wrong items only:", out["first_failing_step_v1"])
+        out["steps"] = {name: {c: float(w[f"{c}_{n}"].mean()) for c in ("read_ok", "a_ok", "b_ok", "rule_consistent")} for name, n in (("v1", "v1"), (F, "F"), (K, "K"))}
+        out["confusion_v1"] = pd.crosstab(w.ref_decision, w.dec_v1.fillna("invalid")).to_dict()
+        out["confusion_F"] = pd.crosstab(w.ref_decision, w.dec_F.fillna("invalid")).to_dict()
+        out["cost"] = [cost_row(label, w[f"ok_{n}"], w[f"ptok_{n}"], w[f"tok_{n}"], w[f"sec_{n}"]) for label, n in (("v1", "v1"), (F, "F"), (K, "K"))]
+        print("cost of one answer, fresh, at the revised version (descriptive; seconds depend on the machine's load):")
+        print(pd.DataFrame(out["cost"]).round(1).to_string(index=False))
 
     # ------------------------------------------------------------------ sweep: H2 and H3
     if len(sw):
@@ -465,6 +489,17 @@ def main() -> None:
         wa = aff[~aff.seq_ok & aff.seq_dec.notna()]
         print(f"   affected and wrong {len(wa)} (equal to the earlier reference decision: {int((wa.seq_dec == wa.prev_ref_decision).sum())}); "
               f"wrong here and right fresh {int((~x.seq_ok & x.ok_v1).sum())}; right here and wrong fresh {int((x.seq_ok & ~x.ok_v1).sum())}")  # fmt: skip
+        out["sequential_v1"] = {"bsra": both(bsra_ci, x, "seq_ok"), "revision": both(rate_ci, x[x.role == "affected"], "seq_ok"), "preservation": both(rate_ci, x[x.role == "unaffected"], "seq_ok")}
+        xf = wi.set_index("item").copy()
+        sF = sq[sq.fmt == F].assign(item=lambda q: q.scenario_id + "|" + q.pid).set_index("item")
+        xf["seq_ok"] = sF.decision_ok.reindex(xf.index).fillna(False).astype(bool)
+        out["sequential_F"] = {"revision": both(rate_ci, xf[xf.role == "affected"], "seq_ok"), "preservation": both(rate_ci, xf[xf.role == "unaffected"], "seq_ok")}
+        show(f"format {F}, sequential: revision", out["sequential_F"]["revision"])
+        show(f"format {F}, sequential: preservation", out["sequential_F"]["preservation"])
+        for f, g in sq.groupby("fmt"):
+            sec = (g.prompt_ms + g.gen_ms) / 1000 if {"prompt_ms", "gen_ms"} <= set(g.columns) else np.full(len(g), np.nan)
+            out.setdefault("cost", []).append(cost_row(f"{f}, sequential", g.decision_ok, g.prompt_tokens, g.gen_tokens, sec))
+            print("   cost:", {k: (round(v, 1) if isinstance(v, float) else v) for k, v in out["cost"][-1].items()})
 
     # ------------------------------------------------------------------ controlled intervals, second set
     if len(ctl):
@@ -502,6 +537,7 @@ def main() -> None:
         print((100 * pr.pivot_table(index="field", columns="fmt", values="p_target", aggfunc="mean")).round(1).to_string())
         print("percent correct by reference decision:")
         print((100 * pr.pivot_table(index=["fmt", "field"], columns="ref_decision", values="ok", aggfunc="mean")).round(1).to_string())
+        out["probes"] = {f: {fld: {"n": len(g), "correct": int(g.ok.sum()), "mean_p_reference": float(g.p_target.mean())} for fld, g in gf.groupby("field")} for f, gf in pr.groupby("fmt")}
 
     # ------------------------------------------------------------------ recognition (reported)
     rec = read(path("recognition"))
@@ -533,8 +569,12 @@ def main() -> None:
                         "tokens": float(g.gen_tokens.mean())}  # fmt: skip
             print(f"   {arm:32s} decision correct {fmt_ci(res[arm]['correct'])}; unfinished at the token limit {res[arm]['unfinished']}; invalid {res[arm]['invalid']}; "
                   f"generated tokens per answer {res[arm]['tokens']:.0f}")  # fmt: skip
+            sec = (g.prompt_ms + g.gen_ms) / 1000 if {"prompt_ms", "gen_ms"} <= set(g.columns) else np.full(len(g), np.nan)
+            res[arm]["cost"] = cost_row(arm, g.decision_ok, g.prompt_tokens, g.gen_tokens, sec)
         x = base.loc[th.item.unique()]
         print(f"   the same items, structured formats: v1 {fmt_ci(rate_ci(x, 'ok_v1'))} ({x.tok_v1.mean():.0f} tokens); {F} {fmt_ci(rate_ci(x, 'ok_F'))} ({x.tok_F.mean():.0f} tokens)")
+        res["same items, v1"] = {"correct": rate_ci(x, "ok_v1"), "cost": cost_row("v1", x.ok_v1, x.ptok_v1, x.tok_v1, x.sec_v1)}
+        res[f"same items, {F}"] = {"correct": rate_ci(x, "ok_F"), "cost": cost_row(F, x.ok_F, x.ptok_F, x.tok_F, x.sec_F)}
         out["reasoning"] = res
 
     # ------------------------------------------------------------------ other models (probes only; reported)

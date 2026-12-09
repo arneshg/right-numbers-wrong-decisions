@@ -1,0 +1,25 @@
+panel,row,x,low,high,changed,patient,baseline_risk,requirement,rule_before,rule_after,v1_before,v1_before_ok,v1_after,v1_after_ok,v1_after_wrote,v2_before,v2_before_ok,v2_after,v2_after_ok,v2_after_wrote
+A,Meyers 2003,0.07440476190476189,0.01223206750783908,0.45258649779004595,False,,,,,,,,,,,,,,,
+A,Kobayashi 2005,0.4310344827586207,0.11526522732408603,1.6118540659674607,False,,,,,,,,,,,,,,,
+A,Escobar 2006,0.17857142857142858,0.04725993088496133,0.6747313105400221,False,,,,,,,,,,,,,,,
+A,Stringer 2007,0.21052631578947367,0.05087828368199167,0.8711247006073182,False,,,,,,,,,,,,,,,
+A,Vejchapipat 2007,0.6493506493506493,0.21134563470912965,1.9951027916541837,False,,,,,,,,,,,,,,,
+A,Petersen 2008,1.4285714285714286,0.4261432422953521,4.7890383419858615,False,,,,,,,,,,,,,,,
+A,Davenport 2013,0.546448087431694,0.28079400938857063,1.063432631301395,False,,,,,,,,,,,,,,,
+A,Yue Ming 2016,0.40322580645161293,0.14327593991950424,1.1348105695897095,True,,,,,,,,,,,,,,,
+A,"Pooled, 8 studies: 0.42 (0.22 to 0.81)",0.42,0.22,0.81,False,,,,,,,,,,,,,,,
+A,"Pooled, 7 studies: 0.41 (0.18 to 0.92)",0.41,0.18,0.92,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, before the change",8.1,2.6,11.2,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, before the change",14.7,4.3,21.3,False,,,,,,,,,,,,,,,
+B,"baseline risk 50%, before the change",20.3,5.4,31.8,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, after the change",8.3,1.0,11.9,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, after the change",15.1,1.7,22.8,False,,,,,,,,,,,,,,,
+B,"baseline risk 50%, after the change",21.0,2.0,34.7,False,,,,,,,,,,,,,,,
+B,P1 requirement,22.2,,,False,,,,,,,,,,,,,,,
+B,P2 requirement,0.7,,,False,,,,,,,,,,,,,,,
+B,P3 requirement,3.7,,,False,,,,,,,,,,,,,,,
+B,P4 requirement,14.9,,,False,,,,,,,,,,,,,,,
+,,,,,,P2,15.0,0.7,intervention,intervention,intervention,True,intervention,True,"lower 1.0, required 0.7, ""lower_meets_required"": true",intervention,True,intervention,True,"""1.0 >= 0.7"", ""lower_meets_required"": true"
+,,,,,,P4,30.0,14.9,insufficient,insufficient,insufficient,True,intervention,False,"lower 1.7, required 14.9, ""lower_meets_required"": true",insufficient,True,insufficient,True,"""1.7 >= 14.9"", ""lower_meets_required"": false"
+,,,,,,P1,30.0,22.2,comparator,insufficient,insufficient,False,insufficient,True,"lower 1.7, required 22.2, ""lower_meets_required"": false",comparator,True,insufficient,True,"""1.7 < 22.2"", ""lower_meets_required"": false"
+,,,,,,P3,50.0,3.7,intervention,insufficient,intervention,True,intervention,False,"lower 2.0, required 3.7, ""lower_meets_required"": true",intervention,True,insufficient,True,"""2.0 < 3.7"", ""lower_meets_required"": false"
