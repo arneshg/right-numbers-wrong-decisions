@@ -13,9 +13,15 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
   the official weights, which is a few hours on a machine with 24 GB.
 - **One decoding regime for the scored answers.** Structured answers are decoded greedily under a grammar with
   reasoning off. The model card recommends sampling. The probes give exact probabilities, so the expected accuracy
-  under sampling at temperature 1 is reported for every probed step, and reasoning mode, the recommended sampler
-  and the unconstrained answer are measured on a subsample. The default structured format is a deliberate object of
-  study (cheap structured extraction is how such models are often used), not the model's best effort.
+  under sampling at temperature 1 is reported for every probed step, and reasoning mode, the recommended sampler,
+  the unconstrained answer, a free-form answer and a generic reasoning field are measured on a subsample. The
+  default structured format is a deliberate object of study (cheap structured extraction is how such models are
+  often used), not the model's best effort.
+- **The default format is a known weak configuration.** An object whose answer fields come first, decoded greedily
+  under a grammar, loses accuracy on reasoning tasks in general (Tam et al.; Lee et al.; Kumar et al.). That the
+  default format fails is therefore not a finding about statistics or medicine. The findings are what it does
+  instead of the rule and what removes it. How much of the failure belongs to the grammar, to the object or to the
+  order of its fields rests on 60 held-out items per comparator, reported without a test.
 - **No statement about other models.** Nothing here was run on another model family.
 
 ## The task
@@ -70,6 +76,11 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
 
 ## The claims
 
+- The findings are instances of known classes: a stated rule that loses to a familiar reading, an answer-first
+  structured format that fails, a reasoning-first schema that repairs it. Only the instance is offered as new, and
+  only as "not found in two searches" (`NOVELTY.md`).
+- A rule of this kind is better applied by code than by a model, and those who own such rules do so. The results
+  describe what a model does when it is asked to apply one anyway; they are not an argument that it should be.
 - Nothing here is clinical advice or evidence about the safety of any use of the model. MedGemma is not a medical
   device, and the terms it is released under put validation for any clinical purpose on the developer who uses it.
 - This is independent research. It is not affiliated with, endorsed by or conducted with Google or Google DeepMind.

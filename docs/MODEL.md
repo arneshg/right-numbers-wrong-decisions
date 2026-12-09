@@ -58,9 +58,9 @@ they hold at full precision is an open question that needs a machine with at lea
 
 ### The two other model files (probes only)
 
-| File | SHA-256 (verified after download) | Repository and revision | Role |
-| --- | --- | --- | --- |
-| `gemma-4-E4B-it-UD-Q4_K_XL.gguf`, 5,126 MB | `3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80` | `unsloth/gemma-4-E4B-it-GGUF`, `bfc15c382204943c3a8fff0c750b94ae2364d7a3` | The base model MedGemma 2 E4B was tuned from, for the question whether a finding is specific to the medical tuning |
+| File                                          | SHA-256 (verified after download)                                  | Repository and revision                                                      | Role                                                                                                                                                                       |
+| --------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gemma-4-E4B-it-UD-Q4_K_XL.gguf`, 5,126 MB    | `3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80` | `unsloth/gemma-4-E4B-it-GGUF`, `bfc15c382204943c3a8fff0c750b94ae2364d7a3`    | The base model MedGemma 2 E4B was tuned from, for the question whether a finding is specific to the medical tuning                                                         |
 | `medgemma-2-E4B-it-UD-Q4_K_XL.gguf`, 5,126 MB | `a197e29718b3195847f858c85063a519758ecaf4a1e4ecf549843c05c2b4e551` | `unsloth/medgemma-2-E4B-it-GGUF`, `2b6419abdd5464520b48c3e62415c9f18e5dd2c2` | A second 4-bit conversion of the main model, by the same recipe as the base model's file, so that the base-model comparison is not also a comparison of conversion recipes |
 
 Both are community conversions; neither is run in free generation. `src/clinrevise/llm.py` holds the three hashes
@@ -102,14 +102,27 @@ API, so behavioural and mechanistic results come from one set of weights.
 
 ### Decoding
 
-Two modes are used and always named in results.
+The ways of answering are always named in results. (The first design, a decision read from one answer letter, was
+withdrawn before any benchmark run: forced to one letter the model was right in 8 of 48 calls; ledger R0c.)
 
-- **Direct**: the chat is rendered with the model's template, thinking off, and one token is generated greedily.
-  The probability of each answer letter is read from the first-token distribution, so a direct decision has no
-  sampling noise and no seed.
-- **Thinking**: MedGemma 2's reasoning mode (`enable_thinking`), greedy decoding, final letter parsed from the
-  answer. The model card's recommended sampler (temperature 1.0, top-p 0.95, top-k 64) is used only in a labelled
-  sensitivity analysis with fixed, pre-listed seeds.
+- **Structured derivation** (every scored result unless stated): thinking off, greedy decoding under the grammar of
+  the response format (`src/clinrevise/formats.py`). No sampling noise and no seed.
+- **Teacher-forced probe**: the reference derivation is written into the response up to one value and the
+  probabilities of the candidate next tokens are read (30 most probable tokens requested). Exact, no sampling.
+- **Reasoning mode** (`enable_thinking`): free text ending in the same object, no grammar. Run twice, decoded
+  greedily and with the model card's sampler (temperature 1.0, top-p 0.95, top-k 64, one fixed seed), with a limit
+  of 2,400 new tokens; an answer that does not finish counts as wrong and is counted.
+- **Without a grammar**: the same object asked for with thinking off and no grammar; a free-form explanation ending
+  in a decision line, thinking off; and the default object with a free-text reasoning field in front, under its
+  grammar.
+
+An independent audit of this model at full precision (Toksöz and Işık, arXiv 2612.12130, 7 December 2026) reports
+that greedy decoding is harmless with thinking off and collapses the model with thinking on (14.0% against 83.5%
+under the card's sampler on MedQA, with answers that loop to the token limit). The scored structured answers here
+are thinking-off and greedy, the case the audit found harmless. Reasoning mode is reported under both decodings for
+that reason. In development (ledger R3), 3 of 40 greedy reasoning answers ran to the token limit and none that
+finished was wrong; the audit did not evaluate quantised models, and nothing in print says how the 4-bit conversion
+used here behaves.
 
 Every response is cached under the SHA-256 of the weights file, the server build, the endpoint and the complete
 request body.

@@ -8,7 +8,7 @@ independently in R, a harness that runs MedGemma 2 locally and records every ste
 of what was found. Everything was run on one laptop with no paid service.
 
 **Status (2026-12-09).** Development is complete enough to state findings on 36 development topics and on controlled
-prompts. The confirmatory protocol is in its second draft and not yet frozen; no held-out topic has been shown to a
+prompts. The confirmatory protocol is in its third draft and not yet frozen; no held-out topic has been shown to a
 model. Nothing below is a confirmed result yet.
 
 ## What has been found on development material
@@ -28,7 +28,13 @@ insufficient. It answers with a structured derivation: the numbers, two comparis
 4. Where an error can go either way it goes towards the intervention (23 of 23 in free generation).
 5. With reasoning switched on the model applies the rule (92.5% against 65.0% on 40 items), at 16 times the tokens.
 6. Writing each condition of the rule with the numbers filled in, before its boolean, makes every step correct on
-   all 576 development items in teacher-forced probes, at under twice the tokens.
+   all 576 development items in teacher-forced probes, at under twice the tokens. In free generation on 288 items
+   an earlier variant of this format is right on 284.
+
+None of the general shapes here is new: a stated rule that loses to a familiar reading, an answer-first structured
+format that fails, and a reasoning-first schema that repairs it are all described in earlier work
+(`docs/NOVELTY.md`, section 4b). What this project offers is the instance: which rule a medical model applies in
+place of the stated one, what that does to decisions when evidence changes, and which part of the remedy is needed.
 
 `LEDGER.md` has every run, with the corrections made after an independent review.
 
@@ -38,7 +44,7 @@ insufficient. It answers with a structured derivation: the numbers, two comparis
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LEDGER.md`                                     | Every run that produced model output, what it was for, what it showed and did not show                                                       |
 | `docs/FRAMEWORK.md`                             | Definitions fixed before any model output: decisions as computations over evidence, the primary endpoint, the failure taxonomy               |
-| `docs/PROTOCOL.md`                              | The confirmatory protocol (draft 2): hypotheses, criteria, what freezing binds                                                               |
+| `docs/PROTOCOL.md`                              | The confirmatory protocol (draft 3): hypotheses, criteria, what freezing binds                                                               |
 | `docs/DATA.md`, `docs/MODEL.md`                 | The source data and what the benchmark does with it; the model, the hardware, the inference settings                                         |
 | `docs/NOVELTY.md`, `docs/literature/`           | Prior work, verified record by record, and what was not checked                                                                              |
 | `benchmark/`                                    | The frozen benchmark v0.1: 195 topics, 2,082 scenarios, checksums                                                                            |
@@ -48,6 +54,7 @@ insufficient. It answers with a structured derivation: the numbers, two comparis
 | `r/`, `verification/`                           | Independent recomputation of every reference number in R (metafor)                                                                           |
 | `mech/`, `tools/actx.cpp`                       | Reading and intervening on the residual stream through llama.cpp                                                                             |
 | `figures/`                                      | Figure code, the figures, and the plotted numbers as tables                                                                                  |
+| `demo/`                                         | An interactive page built from recorded outputs (`demo/index.html`; `python demo/build.py`, `node demo/test_page.js`)                        |
 | `runs/`                                         | Raw outputs (JSON lines), one file per run; the response cache is not committed                                                              |
 
 ## Reproducing
