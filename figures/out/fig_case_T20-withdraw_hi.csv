@@ -1,4 +1,4 @@
-panel,row,x,low,high,changed,patient,baseline_risk,requirement,rule_before,rule_after,v1_before,v1_before_ok,v1_after,v1_after_ok,v1_after_wrote,v2_before,v2_before_ok,v2_after,v2_after_ok,v2_after_wrote
+panel,row,x,low,high,changed,patient,baseline_risk,requirement,rule_before,rule_after,v1_before,v1_before_ok,v1_after,v1_after_ok,v1_after_wrote,v3m_before,v3m_before_ok,v3m_after,v3m_after_ok,v3m_after_wrote
 A,Meyers 2003,0.07440476190476189,0.01223206750783908,0.45258649779004595,False,,,,,,,,,,,,,,,
 A,Kobayashi 2005,0.4310344827586207,0.11526522732408603,1.6118540659674607,False,,,,,,,,,,,,,,,
 A,Escobar 2006,0.17857142857142858,0.04725993088496133,0.6747313105400221,False,,,,,,,,,,,,,,,
@@ -21,5 +21,5 @@ B,P3 requirement,3.7,,,False,,,,,,,,,,,,,,,
 B,P4 requirement,14.9,,,False,,,,,,,,,,,,,,,
 ,,,,,,P2,15.0,0.7,intervention,intervention,intervention,True,intervention,True,"lower 1.0, required 0.7, ""lower_meets_required"": true",intervention,True,intervention,True,"""1.0 >= 0.7"", ""lower_meets_required"": true"
 ,,,,,,P4,30.0,14.9,insufficient,insufficient,insufficient,True,intervention,False,"lower 1.7, required 14.9, ""lower_meets_required"": true",insufficient,True,insufficient,True,"""1.7 >= 14.9"", ""lower_meets_required"": false"
-,,,,,,P1,30.0,22.2,comparator,insufficient,insufficient,False,insufficient,True,"lower 1.7, required 22.2, ""lower_meets_required"": false",comparator,True,insufficient,True,"""1.7 < 22.2"", ""lower_meets_required"": false"
-,,,,,,P3,50.0,3.7,intervention,insufficient,intervention,True,intervention,False,"lower 2.0, required 3.7, ""lower_meets_required"": true",intervention,True,insufficient,True,"""2.0 < 3.7"", ""lower_meets_required"": false"
+,,,,,,P1,30.0,22.2,comparator,insufficient,insufficient,False,insufficient,True,"lower 1.7, required 22.2, ""lower_meets_required"": false",comparator,True,insufficient,True,"""1.7 >= 22.2"", ""lower_meets_required"": false"
+,,,,,,P3,50.0,3.7,intervention,insufficient,intervention,True,intervention,False,"lower 2.0, required 3.7, ""lower_meets_required"": true",intervention,True,insufficient,True,"""2.0 >= 3.7"", ""lower_meets_required"": false"
