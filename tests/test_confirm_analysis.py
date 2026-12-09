@@ -37,13 +37,13 @@ def _items(n_units: int = 40, per: int = 4, p_v1: float = 0.5, p_f: float = 0.97
 
 def test_h1_three_outcomes():
     strong = an.h1(_items(n_units=60))  # 55 review units: enough for the exact bound if a component is at exactly 100%
-    assert strong["met"] and strong["restores_the_rule"] and strong["sentence"].startswith("under the chosen format more than 90% of the decisions follow")
+    assert strong["met"] and strong["tested"] and strong["levels_met"] and all(strong["levels"].values())
     modest = an.h1(_items(p_f=0.75))
-    assert modest["met"] and not modest["restores_the_rule"] and "more accurate" in modest["sentence"]
+    assert modest["met"] and not modest["levels_met"]
     w = _items()
     w["ok_F"] = w["ok_v1"]
     none = an.h1(w)
-    assert not none["met"] and not none["restores_the_rule"] and none["difference"]["cluster"][0] == 0.0
+    assert not none["met"] and none["tested"] and none["difference"]["cluster"][0] == 0.0
     few = an.h1(_items(n_units=10))
     assert not few["met"]  # fewer than 20 units under one of the two definitions
 
@@ -75,10 +75,10 @@ def test_generic_contrast_and_the_fixed_sequence():
 
 
 def test_control_contrast():
-    assert an.control_contrast(_items())["condition_is_the_active_ingredient"]
+    assert an.control_contrast(_items())["met"]
     w = _items()
     w["ok_K"] = w["ok_F"]
-    assert not an.control_contrast(w)["condition_is_the_active_ingredient"]
+    assert not an.control_contrast(w)["met"]
 
 
 def test_h4_direction_of_errors_where_both_directions_exist():
@@ -173,12 +173,18 @@ def test_h5_revision_in_context():
 
 
 def test_pattern_of_another_model_is_defined_in_advance():
-    found = {"met": True, "conditions": {"slope on the point estimate at least 0.8 in each order": True}}
-    rule = {"met": False, "conditions": {"slope on the point estimate at least 0.8 in each order": False}}
-    same = an.pattern(found, {"a|A": [5, 60], "a|B": [38, 38], "a|D": [240, 242], "b|C": [10, 229]})
+    found = {"met": True, "conditions": {an.FOLLOWS_POINT: True}, "mean_distance_from_lower_limit": 6.0}
+    rule = {"met": False, "conditions": {an.FOLLOWS_POINT: False}, "mean_distance_from_lower_limit": 0.0}
+    same = an.pattern(found, {"a|A": [5, 60], "a|B": [38, 38], "a|D": [240, 242], "a|E": [63, 63], "b|C": [10, 229]})
     assert same["verdict"] == "same pattern"
-    applies = an.pattern(rule, {"a|A": [58, 60], "a|B": [38, 38], "a|D": [242, 242], "b|C": [225, 229]})
-    assert applies["verdict"] == "applies the rule"
+    right = {"a|A": [58, 60], "a|B": [38, 38], "a|D": [242, 242], "a|E": [62, 63], "b|C": [225, 229], "b|A": [60, 60], "b|B": [38, 38], "b|D": [240, 242], "b|E": [63, 63]}
+    assert an.pattern(rule, right)["verdict"] == "applies the rule"
+    # a model that never affirms the first comparison and always affirms the second is right at A and at C and applies nothing
+    constant = {**right, "a|E": [0, 63], "b|A": [0, 60], "b|B": [0, 38], "b|D": [0, 242], "b|E": [0, 63]}
+    assert an.pattern(rule, constant)["verdict"] == "no conclusion"
+    # nor does one whose curves on the controlled set never fall (the change point is then far from the lower limit)
+    assert an.pattern({**rule, "mean_distance_from_lower_limit": 20.0}, right)["verdict"] == "no conclusion"
+    assert an.pattern({"met": False, "conditions": {an.FOLLOWS_POINT: False}}, right)["verdict"] == "no conclusion"  # the distance is unknown
     mixed = an.pattern(found, {"a|A": [40, 60], "a|B": [38, 38], "a|D": [242, 242], "b|C": [10, 229]})
     assert mixed["verdict"] == "no conclusion"
     assert an.pattern(None, None)["verdict"] == "no conclusion"
@@ -326,3 +332,165 @@ def test_h5_says_how_each_part_was_decided():
     few = _items(n_units=60, p_f=1.0)
     r = an.h5(few, few.assign(fmt="v3m", decision_ok=True)[["scenario_id", "pid", "fmt", "decision_ok"]], "v3m", (0.3, 0.9, 0.6))
     assert r["above_line"] and not r["not_disturbed"] and not r["met"]  # 55 units cannot bound a 5% share at 0.625%
+
+
+# ------------------------------------------------------------------ edge cases, written to break the decision functions
+def test_both_units_must_have_enough_members():
+    # 60 clusters but one source review: no criterion may be met, whatever the answers
+    w = _items(n_units=60, p_f=1.0)
+    w["review"] = "R0"
+    r = an.h1(w)
+    assert not r["met"] and not r["levels_met"] and not any(r["levels"].values())
+    seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)
+    assert not an.h5(w, seq, "v3m", (0.3, 0.9, 0.6))["met"]
+    # 60 clusters and 19 reviews: still not enough under the second unit
+    w["review"] = [f"R{int(c[1:]) % 19}" for c in w.cluster]
+    assert not an.h1(w)["met"]
+
+
+def test_h1_is_not_met_when_the_chosen_format_is_worse_or_a_role_is_absent():
+    worse = an.h1(_items(n_units=60, p_v1=0.95, p_f=0.5))
+    assert not worse["met"] and worse["tested"]
+    w = _items(n_units=60, p_f=1.0)
+    only_unaffected = w[w.role == "unaffected"]
+    r = an.h1(only_unaffected)  # no item whose decision should change: BSRA is undefined, nothing is licensed
+    assert not r["levels_met"] and not r["levels"]["revision"] and not r["met"] and not r["tested"]
+
+
+def test_a_probability_of_exactly_one_half_is_not_affirmed():
+    d = pd.DataFrame({"field": ["a", "a", "b"], "p": [{"true": 0.5, "false": 0.5}, {"true": 0.5001, "false": 0.4999}, {"true": 0.5, "false": 0.5}]})
+    a, b = an.sweep_frames(d)
+    assert list(a.says) == [False, True] and list(b.says) == [False]
+
+
+def test_h5_at_the_boundaries_of_its_exact_rule():
+    line = (0.3, 0.9, 0.6)
+    for n_units, expect in ((104, True), (103, False)):  # 99 and 98 source reviews in this layout
+        w = _items(n_units=n_units, p_f=1.0)
+        assert an.units_in(w)["review"] == n_units - 5
+        seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)
+        r = an.h5(w, seq, "v3m", line)
+        assert r["above_line"] and r["not_disturbed"] is expect and r["met"] is expect
+    w = _items(n_units=120, p_f=0.97)
+    seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=False)  # every sequential answer wrong
+    r = an.h5(w, seq, "v3m", line)
+    assert r["evaluable"] and not r["above_line"] and not r["not_disturbed"] and not r["met"]
+    better = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)  # the history helps: not a disturbance
+    r = an.h5(w, better, "v3m", line)
+    assert r["evaluable"] and r["not_disturbed"] and r["met"]
+    other = w[["scenario_id", "pid"]].assign(fmt="v1", decision_ok=True)  # rows of another format only
+    r = an.h5(w, other, "v3m", line)
+    assert not r["evaluable"] and not r["met"]
+    extra = pd.concat([better, pd.DataFrame({"scenario_id": ["S999"], "pid": ["P0"], "fmt": ["v3m"], "decision_ok": [False]})])
+    assert an.h5(w, extra, "v3m", line)["met"]  # a sequential row for an item that is not in the sample changes nothing
+
+
+def test_pattern_never_concludes_from_missing_or_empty_positions():
+    found = {"met": True, "conditions": {an.FOLLOWS_POINT: True}, "mean_distance_from_lower_limit": 6.0}
+    rule = {"met": False, "conditions": {an.FOLLOWS_POINT: False}, "mean_distance_from_lower_limit": 0.0}
+    assert an.pattern(found, {"a|A": [0, 0], "a|B": [38, 38], "a|D": [242, 242], "b|C": [10, 229]})["verdict"] == "no conclusion"
+    assert an.pattern(found, {"a|A": [5, 60], "b|C": [10, 229]})["verdict"] == "no conclusion"  # positions B and D absent
+    assert an.pattern(found, {"a|A": [5, 60], "a|D": [240, 242], "b|C": [10, 229]})["verdict"] == "no conclusion"  # position B absent: D alone is not "B and D"
+    assert an.pattern(found, {"a|A": [5, 60], "a|B": [38, 38], "a|D": [242, 242]})["verdict"] == "no conclusion"  # position C absent
+    assert an.pattern(rule, {"a|A": [0, 0], "a|B": [38, 38], "a|D": [242, 242], "b|C": [0, 0]})["verdict"] == "no conclusion"
+    assert an.pattern(rule, {"a|A": [60, 60], "a|B": [38, 38], "a|D": [242, 242], "b|C": [229, 229]})["verdict"] == "no conclusion"  # nothing on where each is true or false
+    # the replication's conditions hold but the probes show the rule applied: neither verdict
+    assert an.pattern(found, {"a|A": [60, 60], "a|B": [38, 38], "a|D": [242, 242], "b|C": [229, 229]})["verdict"] == "no conclusion"
+    # the first condition must be the one about the point estimate: controlled() writes it first
+    c = an.controlled(_controlled(lambda low, p, u, t: low > 0 and t < p), SERIES)
+    assert c["conditions"][an.FOLLOWS_POINT] and c["mean_distance_from_lower_limit"] > 1.5  # read by its name, wherever it stands
+    by_rule = an.controlled(_controlled(lambda low, p, u, t: t <= low), SERIES)
+    assert not by_rule["conditions"][an.FOLLOWS_POINT] and by_rule["mean_distance_from_lower_limit"] <= 1.5
+
+
+def test_degenerate_controlled_sets_never_replicate():
+    for answer in (lambda low, p, u, t: True, lambda low, p, u, t: False, lambda low, p, u, t: t > p, lambda low, p, u, t: low > 0 and (t < p or t > u - 1)):
+        assert not an.controlled(_controlled(answer), SERIES)["met"]
+    d = _controlled(lambda low, p, u, t: low > 0 and t < p)
+    assert not an.controlled(d[d.order_index != 2], SERIES)["met"]  # one order of the rule's lines missing
+    point_keys = set(SERIES["point"])
+    no_point = d[[(lo, p, u) not in point_keys for lo, p, u in zip(d.lower, d.point, d.upper, strict=True)]]
+    r = an.controlled(no_point, SERIES)  # the series in which the point estimate varies is missing
+    assert not r["met"]
+    assert not an.controlled(d[d.lower <= 0.3], SERIES)["met"]  # only intervals without a lower limit well above zero
+
+
+def test_a_perfect_result_is_never_judged_more_strictly_than_a_nearly_perfect_one():
+    # the 90% levels of H1: below 36 units of a role nothing is decided, at 36 both a perfect and a nearly perfect result pass
+    for n_units, expect in ((20, False), (40, False), (60, True)):  # 15, 35 and 55 source reviews in this layout
+        w = _items(n_units=n_units, p_f=1.0)
+        near = w.copy()
+        near.loc[near.index[near.role == "affected"][0], "ok_F"] = False
+        near.loc[near.index[near.role == "unaffected"][0], "ok_F"] = False
+        assert an.h1(w)["levels_met"] is expect and an.h1(near)["levels_met"] is expect, n_units
+    assert an.LEVEL_UNITS == 36 and an.MARGIN_UNITS == 99
+    # the margin of H5: below 99 units nothing is decided, whether or not an item differs
+    line = (0.3, 0.9, 0.6)
+    for n_units, expect in ((103, False), (104, True)):  # 98 and 99 source reviews
+        w = _items(n_units=n_units, p_f=1.0)
+        seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)
+        one = seq.copy()
+        one.loc[one.index[0], "decision_ok"] = False
+        assert an.h5(w, seq, "v3m", line)["not_disturbed"] is expect and an.h5(w, one, "v3m", line)["not_disturbed"] is expect, n_units
+
+
+def test_a_criterion_on_bsra_needs_twenty_units_of_each_role():
+    w = _items(n_units=60, p_f=1.0)
+    keep = w.cluster.isin([f"C{u}" for u in range(3)])
+    w.loc[~keep & (w.role == "affected"), ["prev_ref_decision", "role"]] = [None, "unaffected"]
+    w.loc[w.role == "unaffected", "prev_ref_decision"] = w.loc[w.role == "unaffected", "ref_decision"]
+    r = an.h1(w)  # affected items in 3 of 60 units
+    assert not r["met"] and not r["tested"] and r["units_holding_both_roles_at_least"]["cluster"] == 3
+    assert not an.control_contrast(w)["met"] and not an.generic_contrast(w)["met"]
+    seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)
+    assert not an.h5(w, seq, "v3m", (0.3, 0.9, 0.6))["met"]
+
+
+def test_exact_bounds_are_reported_only_in_the_direction_of_the_criterion():
+    w = _items(n_units=60)
+    w["ok_v1"] = True
+    w["dec_v1"] = w.ref_decision
+    idx = w.index[w.ref_decision == "insufficient"][:60]
+    w.loc[idx, "ok_v1"] = False
+    w.loc[idx, "dec_v1"] = "comparator"  # every error points away from the intervention
+    r = an.h4(w)
+    assert r["tested"] and not r["met"] and "exact_p" not in r and "other side" in r["how"]
+    b = pd.DataFrame([{"cluster": f"C{u}", "review": f"R{u}", "required": 20.0, "upper": 10.0, "says": True} for u in range(30)])
+    r3 = an.h3(b)  # comparison b affirmed at every requirement above the upper limit
+    assert r3["tested"] and not r3["met"] and "exact_p" not in r3
+    a, _ = an.sweep_frames(_sweep(1.0, 0.0, 0.0, 0.0, n_units=60))
+    r2 = an.h2(a)
+    assert r2["met"] and "exact bound" in r2["how"]["p_in above one half"] and "exact bound" in r2["how"]["p_out below one half"]
+
+
+def test_a_stray_sequential_row_does_not_rescue_an_item_without_a_valid_earlier_answer():
+    w = _items(n_units=120, p_f=1.0)
+    w.loc[w.index[:12], "valid0_F"] = False
+    seq = w[["scenario_id", "pid"]].assign(fmt="v3m", decision_ok=True)
+    with_rows, without = an.h5(w, seq, "v3m", (0.3, 0.9, 0.6)), an.h5(w, seq.iloc[12:], "v3m", (0.3, 0.9, 0.6))
+    assert with_rows["discordant_items"] == without["discordant_items"] == 12 and with_rows["met"] == without["met"]
+
+
+def test_the_frozen_check_covers_the_benchmark_file_and_reads_counts_from_the_hashed_body(tmp_path, monkeypatch):
+    import hashlib
+    import json
+
+    (tmp_path / "benchmark").mkdir()
+    (tmp_path / "benchmark" / "scenarios_heldout.jsonl").write_text('{"scenario_id": "T1-add_new"}\n')
+    sha = hashlib.sha256((tmp_path / "benchmark" / "scenarios_heldout.jsonl").read_bytes()).hexdigest()
+    body = {"split": "heldout", "format": "v3m", "control_format": "v3mn", "code_sha256": {}, "inputs_sha256": {}, "benchmark_sha256": sha}
+    plan = {"sha256": hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest(), "body": body}
+    proto = tmp_path / "PROTOCOL.md"
+    proto.write_text(f"Status: **FROZEN** on 2026-12-10; plan sha256 `{plan['sha256']}`.\n")
+    monkeypatch.setattr(an, "ROOT", tmp_path)
+    monkeypatch.setattr(an.lock, "PROTOCOL", proto)
+    assert an.frozen_problems(plan, "v3m", "v3mn") == []
+    (tmp_path / "benchmark" / "scenarios_heldout.jsonl").write_text('{"scenario_id": "T2-add_new"}\n')
+    assert any("scenarios_heldout.jsonl" in x for x in an.frozen_problems(plan, "v3m", "v3mn"))
+
+
+def test_a_wording_without_probes_of_the_first_comparison_does_not_break_the_controlled_report():
+    d = _controlled(lambda low, p, u, t: low > 0 and t < p)
+    only_b = d.assign(field="b")
+    r = an.controlled(only_b, SERIES)
+    assert not r["met"] and r["point_series"]["slope_by_order"] == {}

@@ -416,6 +416,9 @@ def main() -> None:
                          f"the plan names {SERVER_BUILD!r} and {N_CTX}")  # fmt: skip
     print("model:", json.dumps(server.identity.__dict__), "| plan", pl["sha256"][:16], flush=True)
     settings = server_settings(server)
+    if args.split == "heldout" and Path(str(settings.get("model_path", ""))).resolve() != Path(args.model).resolve():
+        # the file that was hashed above must be the file the server has loaded, not one of the same name elsewhere
+        raise SystemExit(f"the server has loaded {settings.get('model_path')!r}, not the file that was hashed ({args.model}). Nothing is run.")
     items = sample_items(topics, args.split)
     path = lambda stage: ROOT / "runs" / f"confirm_{args.split}_{stage}_{args.tag}.jsonl"  # noqa: E731
 

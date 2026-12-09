@@ -85,6 +85,7 @@ def sha(f: str) -> str:
 
 body = {"split": "heldout", "format": "v3m", "control_format": "v3mn", "generic_format": "v1r",
         "code_sha256": {f: sha(f) for f in cf.CODE_FILES}, "inputs_sha256": {f: sha(f) for f in cf.INPUT_FILES},
+        "benchmark_sha256": sha("benchmark/scenarios_heldout.jsonl"), "stages": {k: {"n": v} for k, v in n.items()},
         "model": {"file": cf.MAIN_MODEL, "tag": TAG}, "other_model_calls": {"probes": len(v1), "controlled": len(only)}}
 plan = {"sha256": hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest(), "split": "heldout", "format": "v3m", "patients": 144,
         "calls": {"items": n["items"], "sweep": n["sweep"], "controlled": n["controlled"], "probes": n["probes"], "seq": n["seq"], "recognition": n["recognition"], "think": n["think"]}, "body": body}

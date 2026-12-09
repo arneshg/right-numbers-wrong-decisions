@@ -70,7 +70,9 @@ EXIT STATUS 1 WHEN
   * the plan holds a prompt that may not fit the context (the run would refuse to start);
   * the rebuilt requests are not the plan's, a held-out topic or the second set has no line to search for, the
     self-test finds nothing of some kind, a directory to search does not exist, or the check stops with an error;
-  * with --strict (for the freeze): a hashed file is missing, not tracked by git or changed since the last commit.
+  * with --strict (for the freeze): the lock does not read the protocol as frozen under the plan computed now (the
+    run would refuse to start); a file of the queue (QUEUE_FILES) is not committed as it stands; a hashed file is
+    missing, not tracked by git or changed since the last commit.
     Hashed files: CODE_FILES and INPUT_FILES of experiments/confirm.py, benchmark/scenarios_heldout.jsonl,
     docs/PROTOCOL.md, benchmark/confirm_plan_heldout.json.
 
@@ -129,6 +131,8 @@ OWN = (  # the held-out run's own files ({tag} is a model tag): the only places 
     "results/confirm_heldout_*_{tag}.*",
 )  # fmt: skip
 HASHED_BESIDE_THE_CODE = ("benchmark/scenarios_heldout.jsonl", "docs/PROTOCOL.md", "benchmark/confirm_plan_heldout.json")
+# not hashed, but they decide what runs and what the two other models receive: committed at the freeze (--strict)
+QUEUE_FILES = ("runs/queue_heldout.txt", "scripts/queue_runner.sh", "scripts/control_gate.py")
 KEY = re.compile(rb'"key"\s*:\s*"([0-9a-f]{64})"')
 BUILD = re.compile(rb'"(?:system_fingerprint|server_build|build_info)"\s*:\s*"([^"\\]{1,80})"')
 RECORD = re.compile(rb'"(key|call_id)"\s*:\s*"([^"]{1,160})"')
@@ -829,6 +833,17 @@ def check(args: argparse.Namespace) -> list[str]:
     say(f"git HEAD {head or 'none'}; hashed files ({len(hashed)}) with uncommitted changes: {dirty or 'none'}")
     if dirty and args.strict:
         reasons.append(f"{len(dirty)} hashed file(s) not committed as they stand (--strict)")
+    if args.strict:  # at the freeze: the run must be able to start, and what decides the other models' share must be committed
+        from clinrevise import lock
+
+        named = lock.frozen_plan_hash()
+        say(f"the lock reads the protocol as frozen under plan {named}" if named else "the lock does not read the protocol as frozen")
+        if named != pl["sha256"]:
+            reasons.append("the lock does not read the protocol as frozen under the plan computed now, so the run would refuse to start (--strict)")
+        _, loose = uncommitted(ROOT, QUEUE_FILES)
+        say(f"files of the queue ({len(QUEUE_FILES)}) with uncommitted changes: {loose or 'none'}")
+        if loose:
+            reasons.append(f"{len(loose)} file(s) of the queue not committed as they stand (--strict)")
     return reasons
 
 

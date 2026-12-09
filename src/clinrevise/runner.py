@@ -173,7 +173,8 @@ def load_results(path: str | Path) -> dict[str, dict]:
                         r = json.loads(line)
                     except json.JSONDecodeError:
                         continue  # a torn line: the call is run again
-                    out.setdefault(r["call_id"], r)  # the first row of an id is kept, as in the analysis
+                    if isinstance(r, dict) and "call_id" in r:
+                        out.setdefault(r["call_id"], r)  # the first row of an id is kept, as in the analysis
     return out
 
 

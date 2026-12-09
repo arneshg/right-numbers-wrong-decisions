@@ -11,7 +11,7 @@
    4
   ]
  },
- "analysis_sha256": "0ac29830b0238bc41f214391e8721177b1470a0f267cab99a5c5f5a08cf1fe04",
+ "analysis_sha256": "8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8",
  "complete": true,
  "items": {
   "n": 144,
@@ -170,6 +170,7 @@
    ]
   },
   "met": true,
+  "tested": true,
   "format": {
    "bsra": {
     "cluster": [
@@ -216,12 +217,12 @@
    "bsra above the best answer that needs no model": true
   },
   "levels_how": {
-   "revision": "all correct; exact bound 0.9^20 = 0.12 by cluster, 0.9^23 = 0.089 by review, needed at most 0.025",
-   "preservation": "all correct; exact bound 0.9^30 = 0.042 by cluster, 0.9^36 = 0.023 by review, needed at most 0.025",
-   "bsra": "both components all correct: decided by them"
+   "revision": "fewer than 36 units hold such an item under one of the two units of inference: not decided",
+   "preservation": "fewer than 36 units hold such an item under one of the two units of inference: not decided",
+   "bsra": "both components at exactly 100%: decided by them",
+   "bsra above the best answer that needs no model": "BSRA is exactly 100%; exact bound 0.594^20 = 3e-05 by cluster, 0.594^23 = 6.4e-06 by review, needed at most 0.025"
   },
   "levels_met": false,
-  "restores_the_rule": false,
   "units": {
    "cluster": 30,
    "review": 36
@@ -230,7 +231,17 @@
    "cluster": 20,
    "review": 23
   },
-  "sentence": "the chosen format is more accurate than the default"
+  "units_holding_both_roles_at_least": {
+   "cluster": 20,
+   "review": 23
+  },
+  "licensed_sentences": [
+   "format v3m is more accurate than the default (H1)",
+   "format v3m is more accurate than a generic reasoning field",
+   "writing the condition is what helps"
+  ],
+  "sentence": "format v3m is more accurate than the default (H1); format v3m is more accurate than a generic reasoning field; writing the condition is what helps",
+  "levels_licensed": false
  },
  "control_contrast": {
   "difference": {
@@ -246,7 +257,6 @@
    ]
   },
   "met": true,
-  "condition_is_the_active_ingredient": true,
   "control": {
    "cluster": [
     0.794612019341469,
@@ -258,7 +268,8 @@
     0.7002566352270235,
     0.8784098027434486
    ]
-  }
+  },
+  "licensed": true
  },
  "K": {
   "bsra": {
@@ -372,7 +383,8 @@
     0.6458333333333334,
     0.7916666666666666
    ]
-  }
+  },
+  "licensed": true
  },
  "R": {
   "bsra": {
@@ -444,7 +456,7 @@
    "reached": true
   },
   {
-   "sentence": "under format v3m the decisions follow the stated rule",
+   "sentence": "under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not",
    "criterion_met": false,
    "licensed": false,
    "reached": true
@@ -885,7 +897,8 @@
     0.19367600060534845
    ]
   },
-  "met": true
+  "met": true,
+  "how": "upper end of the interval 20.08 by cluster, 19.37 by review, needed below 50.00"
  },
  "H5": {
   "line": [
@@ -898,6 +911,7 @@
   "missing_calls": 0,
   "items_without_a_valid_earlier_answer": 0,
   "evaluable": true,
+  "tested": true,
   "bsra_sequential": {
    "cluster": [
     1.0,
@@ -926,7 +940,7 @@
   "not_disturbed": false,
   "how": {
    "above_line": "all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625",
-   "not_disturbed": "no item differs; upper bound on the share of units that would differ 15.56% of 30 by cluster, 13.15% of 36 by review, needed below 5%"
+   "not_disturbed": "30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided"
   },
   "minus_fresh_revision": {
    "cluster": [
@@ -1014,6 +1028,56 @@
     0.7404587554088816
    ]
   },
+  "minus_fresh": {
+   "cluster": [
+    0.04305779415150818,
+    0.004715879033680131,
+    0.11100479103131346
+   ],
+   "review": [
+    0.04305779415150818,
+    0.004629629629629629,
+    0.10442152370338452
+   ]
+  },
+  "minus_fresh_revision": {
+   "cluster": [
+    0.046511627906976744,
+    0.0,
+    0.15384615384615385
+   ],
+   "review": [
+    0.046511627906976744,
+    0.0,
+    0.14634146341463414
+   ]
+  },
+  "minus_fresh_preservation": {
+   "cluster": [
+    0.039603960396039604,
+    0.00909090909090909,
+    0.08235294117647059
+   ],
+   "review": [
+    0.039603960396039604,
+    0.009174311926605505,
+    0.08333333333333333
+   ]
+  },
+  "minus_fresh_all_items": {
+   "cluster": [
+    0.041666666666666664,
+    0.006756756756756757,
+    0.09558823529411764
+   ],
+   "review": [
+    0.041666666666666664,
+    0.006944444444444444,
+    0.09027777777777778
+   ]
+  },
+  "discordant_items": 8,
+  "items_without_a_sequential_answer": 0,
   "revision": {
    "cluster": [
     0.6976744186046512,

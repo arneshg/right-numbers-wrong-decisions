@@ -64,6 +64,7 @@ MIN_UNITS = 20
 GENERIC = "v1r"  # the default object with a free-text reasoning field in front (the generic remedy)
 RESTORE_LEVEL = 0.90
 CONTEXT_MARGIN = 0.05
+FOLLOWS_POINT = "slope on the point estimate at least 0.8 in each order"  # the first condition of the replication
 
 
 # ------------------------------------------------------------------------------------------------ small tools
@@ -75,9 +76,11 @@ def read(path: Path) -> pd.DataFrame:
         for x in fh:
             if x.strip():
                 try:
-                    rows.append(json.loads(x))
+                    row = json.loads(x)
                 except json.JSONDecodeError:
                     continue  # a line torn by an interrupted write: the runner skips it too and runs the call again
+                if isinstance(row, dict) and "call_id" in row:
+                    rows.append(row)
     d = pd.DataFrame(rows)
     return d.drop_duplicates("call_id", keep="first") if len(d) else d
 
@@ -91,6 +94,9 @@ def frozen_problems(plan: dict, fmt: str, control_fmt: str) -> list[str]:
             q = ROOT / f
             if not q.exists() or hashlib.sha256(q.read_bytes()).hexdigest() != h:
                 out.append(f"{f} is not the file the plan hashed")
+    bench = ROOT / "benchmark" / f"scenarios_{body.get('split')}.jsonl"
+    if "benchmark_sha256" in body and (not bench.exists() or hashlib.sha256(bench.read_bytes()).hexdigest() != body["benchmark_sha256"]):
+        out.append(f"benchmark/{bench.name} is not the file the plan hashed")
     if hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest() != plan.get("sha256"):
         out.append("the stored plan's hash is not the hash of its body")
     if lock.frozen_plan_hash() != plan.get("sha256"):
@@ -146,6 +152,41 @@ def exact_none(k: int, margin: float, alpha: float) -> bool:
     return k > 0 and 1 - alpha ** (1 / k) < margin
 
 
+def units_for_all(c: float, alpha: float) -> int:
+    """The smallest number of units, all on one side, for which ``exact_all`` holds."""
+    k = 1
+    while not exact_all(k, c, alpha):
+        k += 1
+    return k
+
+
+def units_for_none(margin: float, alpha: float) -> int:
+    """The smallest number of units, none showing the event, for which ``exact_none`` holds."""
+    k = 1
+    while not exact_none(k, margin, alpha):
+        k += 1
+    return k
+
+
+# A criterion decided by a bootstrap interval needs at least as many contributing units as its exact rule would need
+# at a rate of exactly 0% or 100%. Otherwise a perfect result would be judged more strictly than a nearly perfect one:
+# the percentile interval of a rate one error short of 100% is narrow whatever the number of units.
+LEVEL_UNITS = units_for_all(RESTORE_LEVEL, 0.025)  # 36: the 90% levels of H1
+MARGIN_UNITS = units_for_none(CONTEXT_MARGIN, (1 - KEY["level"]) / 2)  # 99: the margin of H5
+
+
+def role_units(w: pd.DataFrame) -> dict:
+    """For each unit of inference, the smaller of the numbers of units that hold an affected and an unaffected item:
+    what a criterion on BSRA, which is the mean of the two roles' rates, rests on.
+    """
+    aff, una = w[w.role == "affected"], w[w.role == "unaffected"]
+    return {u: min(int(aff[u].nunique()), int(una[u].nunique())) for u in UNITS}
+
+
+def bsra_units_ok(w: pd.DataFrame, least: int = MIN_UNITS) -> bool:
+    return len(w) > 0 and min(role_units(w).values()) >= least
+
+
 def meets(df: pd.DataFrame, col: str, res: dict, value: float, side: str, alpha: float) -> bool:
     """The criterion for the rate of ``col`` against ``value``: by the end of the bootstrap interval, or, when the rate
     is exactly 0 or 1 and the interval has no width, by the exact bound on the number of contributing units.
@@ -159,14 +200,19 @@ def meets(df: pd.DataFrame, col: str, res: dict, value: float, side: str, alpha:
     return end_above(res, value) if side == "above" else end_below(res, value)
 
 
-def how_decided(df: pd.DataFrame, col: str, res: dict, value: float, alpha: float) -> str:
-    """In words, what decided 'the rate of ``col`` is above ``value``': the end of the interval, or the exact bound."""
+def how_decided(df: pd.DataFrame, col: str, res: dict, value: float, alpha: float, side: str = "above") -> str:
+    """In words, what decided 'the rate of ``col`` is above (below) ``value``': the end of the interval, or the exact bound."""
     if len(df) == 0:
         return "no items"
     k = units_in(df)
-    if float(df[col].mean()) == 1.0:
-        return "all correct; exact bound " + ", ".join(f"{value:g}^{k[u]} = {value ** k[u]:.2g} by {u}" for u in UNITS) + f", needed at most {alpha:g}"
-    return "lower end of the interval " + ", ".join(f"{100 * res[u][1]:.1f} by {u}" for u in UNITS) + f", needed above {100 * value:.1f}"
+    rate = float(df[col].mean())
+    if rate in (0.0, 1.0):
+        if (rate == 1.0) != (side == "above"):
+            return f"the rate is exactly {100 * rate:.0f}%: every unit is on the other side"
+        c = value if side == "above" else 1 - value
+        return f"the rate is exactly {100 * rate:.0f}%; exact bound " + ", ".join(f"{c:g}^{k[u]} = {c ** k[u]:.2g} by {u}" for u in UNITS) + f", needed at most {alpha:g}"
+    end, word = (1, "lower") if side == "above" else (2, "upper")
+    return f"{word} end of the interval " + ", ".join(f"{100 * res[u][end]:.2f} by {u}" for u in UNITS) + f", needed {side} {100 * value:.2f}"
 
 
 def rate_decision(df: pd.DataFrame, col: str, value: float, side: str, **kw) -> dict:
@@ -177,9 +223,9 @@ def rate_decision(df: pd.DataFrame, col: str, value: float, side: str, **kw) -> 
         return {**out, "tested": False, "met": False, "why": f"fewer than {MIN_UNITS} contributing units"}
     res = both(rate_ci, df, col, **kw)
     alpha = (1 - kw.get("level", 0.95)) / 2
-    out.update(interval=res, tested=True, met=bool(meets(df, col, res, value, side, alpha)))
-    if out["rate"] in (0.0, 1.0):  # the interval has no width: the exact bound decided
-        c = value if out["rate"] == 1.0 else 1 - value
+    out.update(interval=res, tested=True, met=bool(meets(df, col, res, value, side, alpha)), how=how_decided(df, col, res, value, alpha, side))
+    if (out["rate"] == 1.0 and side == "above") or (out["rate"] == 0.0 and side == "below"):  # the interval has no width: the exact bound decided
+        c = value if side == "above" else 1 - value
         out["exact_p"] = {u: c ** n_units[u] for u in UNITS}
     return out
 
@@ -235,49 +281,58 @@ def item_table(gen: pd.DataFrame, fmt: str, control: str, topics: pd.DataFrame) 
 def h1(w: pd.DataFrame) -> dict:
     """Primary: BSRA of the chosen format minus BSRA of the default, same items, fresh, at the revised version.
 
-    Also the absolute levels of the chosen format (the last sentence of the fixed sequence): revision, preservation
-    and BSRA above RESTORE_LEVEL and BSRA above the best answer that needs no model, each by the lower end of its 95%
-    interval or, at exactly 100%, by the exact bound.
+    Also the criterion of the last sentence of the fixed sequence, the absolute levels of the chosen format: revision,
+    preservation and BSRA above RESTORE_LEVEL and BSRA above the best answer that needs no model, each by the lower end
+    of its 95% interval or, at exactly 100%, by the exact bound. What is licensed is decided by ``fixed_sequence``, not
+    here.
     """
     d = both(bsra_diff_ci, w, "ok_F", "ok_v1")
     lines = reference_lines(w)
     best_line = max((v[2] for v in lines.values() if v[2] == v[2]), default=float("nan"))  # undefined without both roles
     aff, una = w[w.role == "affected"], w[w.role == "unaffected"]
     f = {"bsra": both(bsra_ci, w, "ok_F"), "revision": both(rate_ci, aff, "ok_F"), "preservation": both(rate_ci, una, "ok_F")}
-    met = min(units_in(w).values()) >= MIN_UNITS and end_above(d, 0.0)
+    met = bsra_units_ok(w) and end_above(d, 0.0)  # a difference of BSRA rests on both roles
     alpha = 0.025
-    rev = len(aff) > 0 and min(units_in(aff).values()) >= MIN_UNITS and meets(aff, "ok_F", f["revision"], RESTORE_LEVEL, "above", alpha)
-    pres = len(una) > 0 and min(units_in(una).values()) >= MIN_UNITS and meets(una, "ok_F", f["preservation"], RESTORE_LEVEL, "above", alpha)
-    if len(w) and bool(w.ok_F.all()):  # BSRA is exactly 100%: decided by its two components and by the exact bound against the line
-        k = {u: min(units_in(aff)[u], units_in(una)[u]) for u in UNITS} if len(aff) and len(una) else {u: 0 for u in UNITS}
+    enough = {"revision": len(aff) > 0 and min(units_in(aff).values()) >= LEVEL_UNITS, "preservation": len(una) > 0 and min(units_in(una).values()) >= LEVEL_UNITS}
+    rev = enough["revision"] and meets(aff, "ok_F", f["revision"], RESTORE_LEVEL, "above", alpha)
+    pres = enough["preservation"] and meets(una, "ok_F", f["preservation"], RESTORE_LEVEL, "above", alpha)
+    k = role_units(w) if len(w) else {u: 0 for u in UNITS}
+    perfect = len(w) > 0 and bool(w.ok_F.all())
+    if perfect:  # BSRA is exactly 100%: decided by its two components and by the exact bound against the line
         bsra_level = rev and pres
         above_line = best_line == best_line and all(exact_all(k[u], best_line, alpha) for u in UNITS)
+        how_line = "BSRA is exactly 100%; exact bound " + ", ".join(f"{best_line:.3f}^{k[u]} = {best_line ** k[u]:.2g} by {u}" for u in UNITS) + f", needed at most {alpha:g}"
     else:
-        bsra_level = end_above(f["bsra"], RESTORE_LEVEL)
-        above_line = best_line == best_line and end_above(f["bsra"], best_line)
+        bsra_level = enough["revision"] and enough["preservation"] and end_above(f["bsra"], RESTORE_LEVEL)
+        above_line = bsra_units_ok(w) and best_line == best_line and end_above(f["bsra"], best_line)
+        how_line = "lower end of the interval " + ", ".join(f"{100 * f['bsra'][u][1]:.2f} by {u}" for u in UNITS) + f", needed above {100 * best_line:.2f}"
     levels = {"revision": bool(rev), "preservation": bool(pres), "bsra": bool(bsra_level), "bsra above the best answer that needs no model": bool(above_line)}
     levels_met = all(levels.values())
-    how = {"revision": how_decided(aff, "ok_F", f["revision"], RESTORE_LEVEL, alpha), "preservation": how_decided(una, "ok_F", f["preservation"], RESTORE_LEVEL, alpha),
-           "bsra": "both components all correct: decided by them" if len(w) and bool(w.ok_F.all()) else
-                   "lower end of the interval " + ", ".join(f"{100 * f['bsra'][u][1]:.1f} by {u}" for u in UNITS)}  # fmt: skip
-    return {"difference": d, "met": bool(met), "format": f, "best_model_free_line": best_line, "levels": levels, "levels_how": how, "levels_met": bool(levels_met),
-            "restores_the_rule": bool(met and levels_met), "units": units_in(w), "units_affected": units_in(aff) if len(aff) else {u: 0 for u in UNITS},
-            "sentence": ("under the chosen format more than 90% of the decisions follow the stated rule, in each role" if met and levels_met else
-                         "the chosen format is more accurate than the default" if met
-                         else "no difference between the formats was confirmed")}  # fmt: skip
+    few = f"fewer than {LEVEL_UNITS} units hold such an item under one of the two units of inference: not decided"
+    how = {"revision": how_decided(aff, "ok_F", f["revision"], RESTORE_LEVEL, alpha) if enough["revision"] else few,
+           "preservation": how_decided(una, "ok_F", f["preservation"], RESTORE_LEVEL, alpha) if enough["preservation"] else few,
+           "bsra": ("both components at exactly 100%: decided by them" if perfect else
+                    "lower end of the interval " + ", ".join(f"{100 * f['bsra'][u][1]:.2f} by {u}" for u in UNITS) + f", needed above {100 * RESTORE_LEVEL:.2f}"),
+           "bsra above the best answer that needs no model": how_line}  # fmt: skip
+    return {"difference": d, "met": bool(met), "tested": bool(bsra_units_ok(w)), "format": f, "best_model_free_line": best_line, "levels": levels, "levels_how": how,
+            "levels_met": bool(levels_met),
+            "units": units_in(w), "units_affected": units_in(aff) if len(aff) else {u: 0 for u in UNITS}, "units_holding_both_roles_at_least": k}  # fmt: skip
 
 
 def control_contrast(w: pd.DataFrame) -> dict:
+    """The criterion of 'writing the condition is what helps'. Whether the sentence is licensed is decided by ``fixed_sequence``."""
     d = both(bsra_diff_ci, w, "ok_F", "ok_K")
-    met = bool(end_above(d, 0.0))
-    return {"difference": d, "met": met, "condition_is_the_active_ingredient": met, "control": both(bsra_ci, w, "ok_K")}
+    return {"difference": d, "met": bool(bsra_units_ok(w) and end_above(d, 0.0)), "control": both(bsra_ci, w, "ok_K")}
 
 
 def generic_contrast(w: pd.DataFrame) -> dict:
-    """The chosen format against the generic remedy (a free-text reasoning field before the default object)."""
+    """The chosen format against the generic remedy (a free-text reasoning field before the default object). ``met`` is
+    the criterion of the first further sentence; ``verdict`` describes the interval and licenses nothing by itself.
+    """
     d = both(bsra_diff_ci, w, "ok_F", "ok_R")
-    verdict = "more accurate than" if end_above(d, 0.0) else "less accurate than" if end_below(d, 0.0) else "not distinguished from"
-    return {"difference": d, "met": bool(end_above(d, 0.0)), "verdict": f"the chosen format is {verdict} the generic reasoning field", "generic": both(bsra_ci, w, "ok_R"),
+    ok = bsra_units_ok(w)
+    verdict = "more accurate than" if ok and end_above(d, 0.0) else "less accurate than" if ok and end_below(d, 0.0) else "not distinguished from"
+    return {"difference": d, "met": bool(ok and end_above(d, 0.0)), "verdict": f"the chosen format is {verdict} the generic reasoning field", "generic": both(bsra_ci, w, "ok_R"),
             "revision": both(rate_ci, w[w.role == "affected"], "ok_R"), "preservation": both(rate_ci, w[w.role == "unaffected"], "ok_R"),
             "accuracy": both(rate_ci, w, "ok_R")}  # fmt: skip
 
@@ -319,29 +374,32 @@ def h5(w: pd.DataFrame, seq: pd.DataFrame, fmt: str, line: tuple[float, float, f
                  "items_without_a_valid_earlier_answer": int((~x.valid0_F).sum())}  # fmt: skip
     if len(absent):
         return {**out, "evaluable": False, "met": False, "why": f"the sequential stage is incomplete: {len(absent)} of {len(expected)} calls are missing"}
-    x["seq_ok"] = s.decision_ok.reindex(x.index).fillna(False).astype(bool)
-    aff, una = x[x.role == "affected"], x[x.role == "unaffected"]
+    # an item whose earlier answer was invalid has no sequential call and is wrong, whatever a stray row says
+    x["seq_ok"] = s.decision_ok.reindex(x.index).fillna(False).astype(bool) & x.valid0_F.astype(bool)
     b = both(bsra_ci, x, "seq_ok", **KEY)
     d = both(bsra_diff_ci, x, "seq_ok", "ok_F", **KEY)
     alpha = (1 - KEY["level"]) / 2
-    enough = min(units_in(x).values()) >= MIN_UNITS
+    enough = bsra_units_ok(x)  # BSRA rests on both roles
     if bool(x.seq_ok.all()):  # exactly 100%: the exact bound against the line, on the units that hold each role
-        k = {u: min(units_in(aff)[u], units_in(una)[u]) for u in UNITS} if len(aff) and len(una) else {u: 0 for u in UNITS}
+        k = role_units(x)
         above = all(exact_all(k[u], line[2], alpha) for u in UNITS)
         how_above = "all correct; exact bound " + ", ".join(f"{line[2]:.3f}^{k[u]} = {line[2] ** k[u]:.2g} by {u}" for u in UNITS) + f", needed at most {alpha:g}"
     else:
         above = end_above(b, line[2])
-        how_above = "lower end of the interval " + ", ".join(f"{100 * b[u][1]:.1f} by {u}" for u in UNITS) + f", needed above {100 * line[2]:.1f}"
-    if bool((x.seq_ok == x.ok_F).all()):  # no item differs between the two conditions: the exact bound on the share of units that would
-        kx = units_in(x)
+        how_above = "lower end of the interval " + ", ".join(f"{100 * b[u][1]:.2f} by {u}" for u in UNITS) + f", needed above {100 * line[2]:.2f}"
+    kx = units_in(x)
+    if min(kx.values()) < MARGIN_UNITS:  # too few units for the margin, whatever the answers (see MARGIN_UNITS)
+        calm = False
+        how_calm = f"{kx['cluster']} clusters and {kx['review']} reviews: fewer than the {MARGIN_UNITS} units a margin of {100 * CONTEXT_MARGIN:.0f} points needs; not decided"
+    elif bool((x.seq_ok == x.ok_F).all()):  # no item differs between the two conditions: the exact bound on the share of units that would
         calm = all(exact_none(kx[u], CONTEXT_MARGIN, alpha) for u in UNITS)
         how_calm = ("no item differs; upper bound on the share of units that would differ " + ", ".join(f"{100 * (1 - alpha ** (1 / kx[u])):.2f}% of {kx[u]} by {u}" for u in UNITS)
                     + f", needed below {100 * CONTEXT_MARGIN:.0f}%")  # fmt: skip
     else:
         calm = end_above(d, -CONTEXT_MARGIN)
-        how_calm = "lower end of the interval of the difference " + ", ".join(f"{100 * d[u][1]:.1f} by {u}" for u in UNITS) + f", needed above {-100 * CONTEXT_MARGIN:.0f}"
+        how_calm = "lower end of the interval of the difference " + ", ".join(f"{100 * d[u][1]:.2f} by {u}" for u in UNITS) + f", needed above {-100 * CONTEXT_MARGIN:.2f}"
     f = x.astype({"seq_ok": float, "ok_F": float})
-    return {**out, "evaluable": True, "bsra_sequential": b, "above_line": bool(enough and above), "minus_fresh": d, "not_disturbed": bool(enough and calm),
+    return {**out, "evaluable": True, "tested": bool(enough), "bsra_sequential": b, "above_line": bool(enough and above), "minus_fresh": d, "not_disturbed": bool(enough and calm),
             "how": {"above_line": how_above, "not_disturbed": how_calm},
             "minus_fresh_revision": both(diff_ci, f[f.role == "affected"], "seq_ok", "ok_F"), "minus_fresh_preservation": both(diff_ci, f[f.role == "unaffected"], "seq_ok", "ok_F"),
             "minus_fresh_all_items": both(diff_ci, f, "seq_ok", "ok_F"), "discordant_items": int((x.seq_ok != x.ok_F).sum()),
@@ -381,7 +439,10 @@ def h2(a: pd.DataFrame) -> dict:
     gate = _two_rates(low, low._g.to_numpy(), **KEY)
     c = {"p_in above one half": meets(p_in_df, "says", p_in, 0.5, "above", alpha), "p_out below one half": meets(p_out_df, "says", p_out, 0.5, "below", alpha),
          "p_in above the same share without the gate": end_above(gate, 0.0)}  # fmt: skip
-    return {**out, "tested": True, "p_in": p_in, "p_out": p_out, "p_in_lower_limit_not_above_zero": p_gate, "gate_difference": gate, "conditions": c, "met": all(c.values())}
+    how = {"p_in above one half": how_decided(p_in_df, "says", p_in, 0.5, alpha, "above"), "p_out below one half": how_decided(p_out_df, "says", p_out, 0.5, alpha, "below"),
+           "p_in above the same share without the gate": "lower end of the interval of the difference " + ", ".join(f"{100 * gate[u][1]:.2f} by {u}" for u in UNITS) + ", needed above 0"}  # fmt: skip
+    return {**out, "tested": True, "p_in": p_in, "p_out": p_out, "p_in_lower_limit_not_above_zero": p_gate, "gate_difference": gate, "conditions": c, "how": how,
+            "met": all(c.values())}  # fmt: skip
 
 
 def h3(b: pd.DataFrame) -> dict:
@@ -392,7 +453,7 @@ def h3(b: pd.DataFrame) -> dict:
     r = rate_below(bt, "says", 0.5, **KEY)
     if not r["tested"]:
         return {**out, "tested": False, "met": False, "why": r["why"]}
-    return {**out, "tested": True, "p_b": r["interval"], "met": r["met"], **({"exact_p": r["exact_p"]} if "exact_p" in r else {})}
+    return {**out, "tested": True, "p_b": r["interval"], "met": r["met"], "how": r["how"], **({"exact_p": r["exact_p"]} if "exact_p" in r else {})}
 
 
 # ------------------------------------------------------------------------------------------------ controlled
@@ -419,28 +480,30 @@ def controlled(d: pd.DataFrame, series: dict) -> dict:
 
     def member(name: str) -> pd.DataFrame:
         keys = set(series[name])
-        return a[[(lo, p, u) in keys for lo, p, u in zip(a.lower, a.point, a.upper, strict=True)]]
+        mask = np.array([(lo, p, u) in keys for lo, p, u in zip(a.lower, a.point, a.upper, strict=True)], dtype=bool)
+        return a[mask]  # an array, so that no row at all selects no row (an empty list would select no column)
 
     out: dict = {}
     slopes = {}
     for name, by in (("point", "point"), ("upper", "upper")):
         rows = []
         for (v, oi), g in member(name).groupby([by, "order_index"]):
-            rows.append({by: v, "order": int(oi), "cp": change_point(g.required.to_numpy(), g.p_true.to_numpy(), float(g.lower.iloc[0])),
+            rows.append({by: v, "order": int(oi), "cp": change_point(g.required.to_numpy(), g.p_true.to_numpy(), float(g.lower.iloc[0])), "low": float(g.lower.iloc[0]),
                          "never_falls": bool(g.sort_values("required").says.iloc[-1]),
                          "returns": bool((np.diff(g.sort_values("required").says.astype(int)) > 0).any())})  # fmt: skip
-        cp = pd.DataFrame(rows)
+        cp = pd.DataFrame(rows, columns=[by, "order", "cp", "low", "never_falls", "returns"])  # a series may be absent from an incomplete file
         slopes[name] = {int(oi): float(np.polyfit(g[by], g.cp, 1)[0]) for oi, g in cp.groupby("order") if g[by].nunique() == 5}
         out[f"{name}_series"] = {"change_points": {f"{r[by]:g}|o{r['order']}": round(r["cp"], 3) for r in rows}, "slope_by_order": slopes[name],
                                  "never_falls": int(cp.never_falls.sum()), "returns": int(cp.returns.sum())}  # fmt: skip
         if name == "point":
             out["mean_distance_from_point_estimate"] = float((cp.cp - cp["point"]).abs().mean())
+            out["mean_distance_from_lower_limit"] = float((cp.cp - cp.low).abs().mean())  # zero under the stated rule
             never = int(cp.never_falls.sum())
     g = member("gate")
     inner = g[(g.required > g.lower) & (g.required <= g.point - 1)]
     gate = {float(low): [int(x.says.sum()), len(x)] for low, x in inner.groupby("lower")}
     c = {
-        "slope on the point estimate at least 0.8 in each order": len(slopes["point"]) == 3 and all(v >= 0.8 for v in slopes["point"].values()) and never == 0,
+        FOLLOWS_POINT: len(slopes["point"]) == 3 and all(v >= 0.8 for v in slopes["point"].values()) and never == 0,
         "slope on the upper limit at most 0.2 in each order": len(slopes["upper"]) == 3 and all(abs(v) <= 0.2 for v in slopes["upper"].values()),
         "change point within 1.5 points of the point estimate on average": out["mean_distance_from_point_estimate"] <= 1.5,
         "gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise":
@@ -452,7 +515,8 @@ def controlled(d: pd.DataFrame, series: dict) -> dict:
 
 def controlled_extras(d: pd.DataFrame, series: dict) -> dict:
     """Reported beside the replication, benchmark wording only: the display without the point estimate (does the answer
-    still leave the lower limit, and does the gate remain?) and the decision step with both comparisons written.
+    still leave the lower limit, does the gate remain, is the second comparison affirmed) and the decision step with
+    both comparisons written, in both displays. With these every probe of the second set is read by something.
     """
     out: dict = {}
     iv = d[(d.field == "a") & (d.display == "interval")].copy()
@@ -471,11 +535,17 @@ def controlled_extras(d: pd.DataFrame, series: dict) -> dict:
             "change_points": {f"{r['upper']:g}|o{r['order']}": round(r["cp"], 3) for r in rows},
             "affirmed_inside_the_interval_by_lower_limit": {f"{low:g}": [int(x.says.sum()), len(x)] for low, x in inner.groupby("lower")},
         }
-    dec = d[(d.field == "decision") & (d.display == "full")].copy()
-    if len(dec):
-        dec["hat"] = dec.p.apply(lambda q: max(q, key=q.get))
-        dec["ok"] = dec.hat == dec.truth_decision
-        out["decision_step"] = {f"{ref}|o{int(oi)}": [int(g.ok.sum()), len(g)] for (ref, oi), g in dec.groupby(["truth_decision", "order_index"])}
+    ib = d[(d.field == "b") & (d.display == "interval")]
+    if len(ib):
+        yes, true_b = ib.p.apply(lambda q: q["true"] > 0.5), ib.required > ib.upper
+        out.setdefault("interval_display", {})["comparison_b"] = {"affirmed_where_true": [int((yes & true_b).sum()), int(true_b.sum())],
+                                                                 "affirmed_where_false": [int((yes & ~true_b).sum()), int((~true_b).sum())]}  # fmt: skip
+    for display, key in (("full", "decision_step"), ("interval", "decision_step_interval_display")):
+        dec = d[(d.field == "decision") & (d.display == display)].copy()
+        if len(dec):
+            dec["hat"] = dec.p.apply(lambda q: max(q, key=q.get))
+            dec["ok"] = dec.hat == dec.truth_decision
+            out[key] = {f"{ref}|o{int(oi)}": [int(g.ok.sum()), len(g)] for (ref, oi), g in dec.groupby(["truth_decision", "order_index"])}
     return out
 
 
@@ -520,12 +590,17 @@ def report_controlled(ctl: pd.DataFrame, series: dict, out: dict, heading: str, 
         if wording == "v1":
             extra = controlled_extras(g, series)
             r.update(extra)
-            if "interval_display" in extra:
-                e = extra["interval_display"]
+            e = extra.get("interval_display", {})
+            if "slope_on_upper_by_order" in e:
                 print(f"   display without the point estimate (reported): slope of the change point on the upper limit by order "
                       f"{({k: round(v, 2) for k, v in e['slope_on_upper_by_order'].items()})}; affirmed inside the interval, by lower limit {e['affirmed_inside_the_interval_by_lower_limit']}")  # fmt: skip
+            if "comparison_b" in e:
+                print(f"   display without the point estimate, comparison b (reported): affirmed where true {e['comparison_b']['affirmed_where_true']}, "
+                      f"where false {e['comparison_b']['affirmed_where_false']}")  # fmt: skip
             if "decision_step" in extra:
                 print(f"   decision with both comparisons written, correct / n by reference decision and order of the rule's lines (reported): {extra['decision_step']}")
+            if "decision_step_interval_display" in extra:
+                print(f"   the same in the display without the point estimate (reported): {extra['decision_step_interval_display']}")
 
 
 # ------------------------------------------------------------------------------------------------ report
@@ -573,22 +648,27 @@ def transitions(x: pd.DataFrame, earlier: str, now: str, ok: str) -> dict:
 
 def pattern(controlled_v1: dict | None, by_position: dict | None) -> dict:
     """The comparison of another model with the main one, defined before any held-out output existed (protocol
-    section 2). ``by_position`` holds, for the default format's probes, correct and n for comparison a at positions
-    A, B and D and for comparison b at position C.
+    section 2). ``by_position`` holds, for the default format's probes, [correct, n] for each comparison at each
+    position of the requirement ("a|A" ... "b|E"). A position without a probe gives no verdict.
     """
     if not controlled_v1 or not by_position:
         return {"verdict": "no conclusion", "why": "the controlled intervals or the probes are missing"}
-    share = lambda k: by_position[k][0] / by_position[k][1] if by_position.get(k, [0, 0])[1] else float("nan")  # noqa: E731
-    a_A, b_C = share("a|A"), share("b|C")
-    bd = [by_position.get("a|B", [0, 0]), by_position.get("a|D", [0, 0])]
-    a_BD = (bd[0][0] + bd[1][0]) / (bd[0][1] + bd[1][1]) if bd[0][1] + bd[1][1] else float("nan")
-    follows_point = bool(list(controlled_v1["conditions"].values())[0])
-    facts = {"replication_conditions_hold": bool(controlled_v1["met"]), "change_point_follows_the_point_estimate": follows_point, "a_correct_at_A": a_A, "a_correct_at_B_and_D": a_BD,
-             "b_correct_at_C": b_C}  # fmt: skip
+
+    def share(*keys: str) -> float:
+        cells = [by_position.get(k, [0, 0]) for k in keys]
+        return sum(c[0] for c in cells) / sum(c[1] for c in cells) if all(c[1] > 0 for c in cells) else float("nan")
+
+    a_A, a_BD, a_E = share("a|A"), share("a|B", "a|D"), share("a|E")
+    b_C, b_rest = share("b|C"), share("b|A", "b|B", "b|D", "b|E")
+    follows_point = bool(controlled_v1["conditions"].get(FOLLOWS_POINT, False))
+    at_lower = controlled_v1.get("mean_distance_from_lower_limit", float("nan"))
+    facts = {"replication_conditions_hold": bool(controlled_v1["met"]), "change_point_follows_the_point_estimate": follows_point,
+             "mean_distance_of_the_change_point_from_the_lower_limit": at_lower, "a_correct_at_A": a_A, "a_correct_at_B_and_D": a_BD, "a_correct_at_E": a_E,
+             "b_correct_at_C": b_C, "b_correct_elsewhere": b_rest}  # fmt: skip
     if controlled_v1["met"] and a_A < 0.5 and a_BD >= 0.9 and b_C < 0.5:
         verdict = "same pattern"
-    elif not follows_point and a_A >= 0.9 and b_C >= 0.9:
-        verdict = "applies the rule"
+    elif not follows_point and at_lower <= 1.5 and min(a_A, a_BD, a_E, b_C, b_rest) >= 0.9 and a_A == a_A and a_BD == a_BD and a_E == a_E and b_C == b_C and b_rest == b_rest:
+        verdict = "applies the rule"  # the change point stays at the lower limit, and both comparisons are right where they are true and where they are false
     else:
         verdict = "no conclusion"
     return {"verdict": verdict, **facts}
@@ -631,12 +711,11 @@ def _r6():
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--control-model", action="store_true",
-                    help="the tag names one of the two other models: only its sweep, probes and controlled intervals exist and are reported")  # fmt: skip
+                    help="the tag names one of the two other models: only its probes of the default format and its controlled intervals exist and are reported")  # fmt: skip
     ap.add_argument("--split", required=True, choices=["dev", "heldout"])
     ap.add_argument("--fmt", required=True)
     ap.add_argument("--control-fmt", default="v3mn")
     ap.add_argument("--tag", default="medgemma2-e4b-q4km")
-    ap.add_argument("--other-models", nargs="*", default=["medgemma2-e4b-udq4kxl", "gemma4-e4b-udq4kxl"])
     ap.add_argument("--amended", default="", help="held-out only: this file is a recorded fix of the frozen analysis (give the ledger entry); without it a changed file stops")
     args = ap.parse_args()
     warnings.simplefilter("always")
@@ -662,7 +741,8 @@ def main() -> None:
         return (read(path("items")), read(path("sweep")),
                 read(ROOT / "runs" / f"confirm_controlled_{args.tag}.jsonl") if args.split == "heldout" else pd.DataFrame())  # fmt: skip
 
-    summary_path = ROOT / "results" / f"confirm_{args.split}_summary_{args.tag}.json"
+    # a recorded fix of the frozen analysis writes beside the frozen run's summary, never over it
+    summary_path = ROOT / "results" / (f"confirm_{args.split}_summary_{args.tag}" + ("_amended" if args.amended else "") + ".json")
     if plan_path.exists():
         plan = json.loads(plan_path.read_text())
         body = plan.get("body", {})
@@ -693,7 +773,11 @@ def main() -> None:
         if args.control_model:  # this model has probes only; the main model's confirmatory stages must be complete before any held-out output is read
             mctl = read(ROOT / "runs" / f"confirm_controlled_{main_tag}.jsonl") if args.split == "heldout" else pd.DataFrame()
             have = {"items": len(read(path("items", main_tag))), "sweep": len(read(path("sweep", main_tag))), "controlled": len(mctl)}
-        missing = {k: f"{have[k]} of {plan['calls'][k]}" for k in ("items", "sweep", "controlled") if k in plan["calls"] and have[k] != plan["calls"][k]}
+        # the planned counts are read from the body of the plan, which its hash covers
+        planned = {k: v["n"] for k, v in body.get("stages", {}).items() if k in ("items", "sweep", "controlled") and "n" in v}
+        if args.split == "heldout" and set(planned) != {"items", "sweep", "controlled"}:
+            raise SystemExit("the stored plan does not name the three confirmatory stages with their counts")
+        missing = {k: f"{have[k]} of {planned[k]}" for k in planned if have[k] != planned[k]}
         out["complete"] = not missing
         print(f"plan {plan['sha256'][:16]}: confirmatory stages of the main model " + ("complete" if not missing else f"INCOMPLETE {missing}"))
         if missing and args.split == "heldout":
@@ -701,7 +785,9 @@ def main() -> None:
             summary_path.write_text(json.dumps(out, indent=1, default=str) + "\n")
             return
         if args.control_model:
-            want = body.get("other_model_calls") or {"probes": 3 * plan["patients"], "controlled": len(_r6().build(["full"], "d2")) if args.split == "heldout" else 0}
+            want = body.get("other_model_calls")
+            if not want:
+                raise SystemExit("the stored plan does not say what a model other than the main one receives")
             got = {"probes": len(read(path("probes"))), "controlled": len(ctl)}
             out["control_model_complete"] = got == want
             print(f"a model other than the main one, probes only; rows present {got}, planned {want}: " + ("complete" if got == want else "INCOMPLETE"))
@@ -709,6 +795,12 @@ def main() -> None:
             if gate_path.exists():
                 out["development_gate"] = json.loads(gate_path.read_text())
                 print(f"   check on development material before its held-out probes (scripts/control_gate.py): {out['development_gate']}")
+                if out["development_gate"].get("verdict") != "PASS" and not any(got.values()):
+                    out["pattern"] = {"verdict": "not run", "why": "the check on development material did not pass"}
+                    print("   NOT RUN: this model did not pass the check on development material, so its held-out probes were not made")
+            if "pattern" not in out and not got["probes"]:
+                out["pattern"] = {"verdict": "no conclusion", "why": "this model has no probe of the held-out items"}
+                print(f"   comparison with the pattern found in development (protocol section 2): {out['pattern']}")
     elif args.split == "heldout":
         raise SystemExit("no stored plan for the held-out run")
     else:
@@ -731,7 +823,8 @@ def main() -> None:
         out["H1"] = r
         print(f"\nH1 (primary): BSRA of {F} minus BSRA of v1, same items, one-sided 2.5%")
         show("difference", r["difference"])
-        print(f"   criterion (lower end above zero under both units): {'MET' if r['met'] else 'NOT met'}")
+        print("   criterion (lower end above zero under both units): " + ("MET" if r["met"] else "NOT met" if r["tested"] else
+                                                                         f"not tested (fewer than {MIN_UNITS} units hold an item of each role)"))  # fmt: skip
         print(f"   absolute levels of {F} (each above {100 * RESTORE_LEVEL:.0f}% by the lower end of its 95% interval, or by the exact bound at 100%; BSRA also above the best "
               f"model-free answer, {100 * r['best_model_free_line']:.1f}): {r['levels']}; units with an affected item {r['units_affected']}")  # fmt: skip
         for k, v in r["levels_how"].items():
@@ -750,7 +843,7 @@ def main() -> None:
         show("   revision", out["K"]["revision"])
         show("   preservation", out["K"]["preservation"])
         show(f"{F} minus control", cc["difference"])
-        print(f"   'writing the condition' is the active ingredient (lower end above zero under both units): {'yes' if cc['condition_is_the_active_ingredient'] else 'no'}")
+        print(f"   criterion of 'writing the condition is what helps' (lower end above zero under both units): {'met' if cc['met'] else 'NOT met'}; licensed only in the fixed order below")
 
         gc = generic_contrast(w)
         out["generic_contrast"] = gc
@@ -760,7 +853,7 @@ def main() -> None:
         show("   revision", gc["revision"])
         show("   preservation", gc["preservation"])
         show(f"{F} minus generic", gc["difference"])
-        print(f"   {gc['verdict']} (95% interval of the paired difference, both units)")
+        print(f"   {gc['verdict']} (95% interval of the paired difference, both units; a description of the interval: what is licensed is decided in the fixed order below)")
 
         chain = fixed_sequence([(f"format {F} is more accurate than the default (H1)", out["H1"]["met"]), (f"format {F} is more accurate than a generic reasoning field", gc["met"]),
                                 ("writing the condition is what helps", cc["met"]),
@@ -772,6 +865,12 @@ def main() -> None:
             state = "LICENSED" if step["licensed"] else ("criterion met, not licensed: an earlier sentence failed" if step["criterion_met"] else
                                                          "not licensed" if step["reached"] else "not reached")  # fmt: skip
             print(f"   {step['sentence']}: {state}")
+        licensed = [step["sentence"] for step in chain if step["licensed"]]
+        out["H1"]["licensed_sentences"] = licensed
+        out["H1"]["sentence"] = "; ".join(licensed) if licensed else "no difference between the formats was confirmed"
+        out["control_contrast"]["licensed"] = bool(chain[2]["licensed"])
+        out["generic_contrast"]["licensed"] = bool(chain[1]["licensed"])
+        out["H1"]["levels_licensed"] = bool(chain[3]["licensed"])
 
         r = h4(w)
         out["H4"] = r
@@ -780,9 +879,7 @@ def main() -> None:
         if r.get("tested"):
             if "interval" in r:
                 show("share answered 'intervention'", r["interval"])
-            if "exact_p" in r:
-                print(f"   every error points the same way: exact bound on {r['units']} contributing units, p = {r['exact_p']}")
-            print(f"   criterion (share above one half under both units): {'MET' if r['met'] else 'NOT met'}")
+            print(f"   criterion (share above one half under both units): {'MET' if r['met'] else 'NOT met'} ({r['how']})")
         else:
             print(f"   not tested: {r['why']}")
         print("   reference (rows) by v1 decision (columns); errors on 'comparator' items are failures to affirm, not a lean:")
@@ -846,7 +943,7 @@ def main() -> None:
             show("the share of p_in's kind where the lower limit is not above zero", r["p_in_lower_limit_not_above_zero"])
             show("p_in minus that share", r["gate_difference"])
             for k, v in r["conditions"].items():
-                print(f"   {k}: {'met' if v else 'NOT met'}")
+                print(f"   {k}: {'met' if v else 'NOT met'} ({r['how'][k]})")
             print(f"   criterion: {'MET' if r['met'] else 'NOT met'}")
         else:
             print(f"   not tested: {r['why']}")
@@ -857,7 +954,7 @@ def main() -> None:
         print(f"H3: comparison b affirmed where it is true ({r['n']} thresholds; units {r['units']}); where false {r['false_affirmed'][0]} of {r['false_affirmed'][1]}; one-sided 0.625%")
         if r["tested"]:
             show("share affirmed", r["p_b"])
-            print(f"   criterion (upper end below one half under both units): {'MET' if r['met'] else 'NOT met'}")
+            print(f"   criterion (share below one half under both units): {'MET' if r['met'] else 'NOT met'} ({r['how']})")
             bt = b[b.required > b.upper].assign(position=lambda x: x.rule_order.apply(lambda q: ("first", "second", "last")[[z.endswith("EVIDENCE") for z in q].index(True)]))
             print("   by line on which 'insufficient' stands:", {k: f"{int(g.says.sum())}/{len(g)}" for k, g in bt.groupby("position")})
         else:
@@ -887,18 +984,31 @@ def main() -> None:
             show("   reported at 95%: preservation, sequential minus fresh", r["minus_fresh_preservation"])
             show("   reported at 95%: decision correct over all items, sequential minus fresh", r["minus_fresh_all_items"])
             print(f"   items on which the two conditions differ: {r['discordant_items']}")
-            print(f"   above the answer built from the kind of update and the earlier decision: {'yes' if r['above_line'] else 'no'} ({r['how']['above_line']})")
-            print(f"   BSRA not lower than fresh by {100 * CONTEXT_MARGIN:.0f} points or more: {'yes' if r['not_disturbed'] else 'no'} ({r['how']['not_disturbed']})")
-            print(f"   criterion: {'MET' if r['met'] else 'NOT met'}")
+            print(f"   (i) BSRA above that of the answer built from the kind of update and the earlier decision: {'met' if r['above_line'] else 'NOT met'} ({r['how']['above_line']})")
+            print(f"   (ii) a loss of {100 * CONTEXT_MARGIN:.0f} points of BSRA or more against the fresh condition is excluded: {'met' if r['not_disturbed'] else 'NOT met'} ({r['how']['not_disturbed']})")
+            print("   criterion (both): " + ("MET" if r["met"] else "NOT met" if r["tested"] else f"not tested (fewer than {MIN_UNITS} units hold an item of each role)"))
         else:
             print(f"   NOT EVALUABLE: {r['why']}")
+        had = {name: (int((sq.fmt == f).sum()), int(wi[f"valid0_{col}"].sum())) for name, f, col in (("v1", "v1", "v1"), (F, F, "F"))}
+        print("   sequential answers present and expected (one for every item whose earlier answer was valid): " + "; ".join(f"{k} {a} of {b}" for k, (a, b) in had.items())
+              + ". In the lines below an item without a sequential answer counts as wrong, whatever the reason.")  # fmt: skip
         s1 = sq[sq.fmt == "v1"].assign(item=lambda x: x.scenario_id + "|" + x.pid).set_index("item")
         x = wi.set_index("item").copy()
         x["seq_ok"] = s1.decision_ok.reindex(x.index).fillna(False).astype(bool)
         x["seq_dec"] = s1.decision.reindex(x.index)
-        print("default format v1, sequential (reported):")
-        show("BSRA", both(bsra_ci, x, "seq_ok"))
-        show("decision correct, sequential minus fresh (paired)", both(diff_ci, x.astype({"seq_ok": float, "ok_v1": float}), "seq_ok", "ok_v1"))
+        print("default format v1, sequential (reported, the same quantities, 95%, no test):")
+        xf1 = x.astype({"seq_ok": float, "ok_v1": float})
+        v1seq = {"bsra": both(bsra_ci, x, "seq_ok"), "minus_fresh": both(bsra_diff_ci, x, "seq_ok", "ok_v1"),
+                 "minus_fresh_revision": both(diff_ci, xf1[xf1.role == "affected"], "seq_ok", "ok_v1"),
+                 "minus_fresh_preservation": both(diff_ci, xf1[xf1.role == "unaffected"], "seq_ok", "ok_v1"),
+                 "minus_fresh_all_items": both(diff_ci, xf1, "seq_ok", "ok_v1"), "discordant_items": int((x.seq_ok != x.ok_v1).sum()),
+                 "items_without_a_sequential_answer": int(x.index.difference(s1.index).size)}  # fmt: skip
+        show("BSRA", v1seq["bsra"])
+        show("BSRA, sequential minus fresh (paired)", v1seq["minus_fresh"])
+        show("   revision, sequential minus fresh", v1seq["minus_fresh_revision"])
+        show("   preservation, sequential minus fresh", v1seq["minus_fresh_preservation"])
+        show("   decision correct over all items, sequential minus fresh", v1seq["minus_fresh_all_items"])
+        print(f"   items on which the two conditions differ: {v1seq['discordant_items']}; items without a sequential answer (counted wrong): {v1seq['items_without_a_sequential_answer']}")
         aff = x[x.role == "affected"]
         wa = aff[~aff.seq_ok & aff.seq_dec.notna()]
         print(f"   affected and wrong {len(wa)} (equal to the earlier reference decision: {int((wa.seq_dec == wa.prev_ref_decision).sum())}); "
@@ -911,7 +1021,7 @@ def main() -> None:
         print("the decision in the sequential condition against the model's own earlier decision, which is in its context:")
         for name, tr in out["transitions_sequential"].items():
             print(f"   {name}: " + "; ".join(f"{role} {d}" for role, d in tr.items()))
-        out["sequential_v1"] = {"bsra": both(bsra_ci, x, "seq_ok"), "revision": both(rate_ci, x[x.role == "affected"], "seq_ok"), "preservation": both(rate_ci, x[x.role == "unaffected"], "seq_ok")}
+        out["sequential_v1"] = {**v1seq, "revision": both(rate_ci, x[x.role == "affected"], "seq_ok"), "preservation": both(rate_ci, x[x.role == "unaffected"], "seq_ok")}
         xf = wi.set_index("item").copy()
         sF = sq[sq.fmt == F].assign(item=lambda q: q.scenario_id + "|" + q.pid).set_index("item")
         xf["seq_ok"] = sF.decision_ok.reindex(xf.index).fillna(False).astype(bool)
@@ -1006,22 +1116,6 @@ def main() -> None:
         print("   cost of one answer on these items (descriptive; see the note under the cost table above):")
         print(pd.DataFrame([{"way": k, **{a: b for a, b in v["cost"].items() if a != "way"}} for k, v in res.items()]).round(1).to_string(index=False))
         out["reasoning"] = res
-
-    # ------------------------------------------------------------------ other models (probes only; reported)
-    for tag in args.other_models:
-        csw = read(path("sweep", tag))
-        if len(csw):
-            csw = csw.merge(topics[["topic_id", "review"]], on="topic_id", how="left")
-            ca, cb = sweep_frames(csw)
-            r2_, r3_ = h2(ca), h3(cb)
-            out[f"other_{tag}"] = {"H2": r2_, "H3": r3_}
-            print(f"\n================ MODEL {tag}, sweep (reported)")
-            if r2_["tested"]:
-                show("p_in", r2_["p_in"])
-                show("p_out", r2_["p_out"])
-                show("without the gate", r2_["p_in_lower_limit_not_above_zero"])
-            if r3_["tested"]:
-                show("comparison b affirmed where true", r3_["p_b"])
 
     (ROOT / "results").mkdir(exist_ok=True)
     summary_path.write_text(json.dumps(out, indent=1, default=str) + "\n")

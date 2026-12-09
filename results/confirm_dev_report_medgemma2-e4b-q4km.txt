@@ -1,5 +1,5 @@
 split dev; format under test v3m; control format v3mn; model medgemma2-e4b-q4km; units {'clusters': 30, 'reviews': 36, 'largest_cluster': ['C43', 4]}
-analysis file sha256 0ac29830b0238bc41f214391e8721177b1470a0f267cab99a5c5f5a08cf1fe04
+analysis file sha256 8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8
    the development plan records 1cfa579a473235aa7b8a6cc99537adeba36be63d06ceb173495eae5f15d3df8d: another version (a rehearsal plan binds nothing)
 plan eb73af1bc82ec196: confirmatory stages of the main model complete
 
@@ -33,9 +33,10 @@ H1 (primary): BSRA of v3m minus BSRA of v1, same items, one-sided 2.5%
    difference: by cluster 38.2 (30.0 to 47.2) | by review 38.2 (29.0 to 47.4)
    criterion (lower end above zero under both units): MET
    absolute levels of v3m (each above 90% by the lower end of its 95% interval, or by the exact bound at 100%; BSRA also above the best model-free answer, 59.4): {'revision': False, 'preservation': False, 'bsra': False, 'bsra above the best answer that needs no model': True}; units with an affected item {'cluster': 20, 'review': 23}
-      revision: all correct; exact bound 0.9^20 = 0.12 by cluster, 0.9^23 = 0.089 by review, needed at most 0.025
-      preservation: all correct; exact bound 0.9^30 = 0.042 by cluster, 0.9^36 = 0.023 by review, needed at most 0.025
-      bsra: both components all correct: decided by them
+      revision: fewer than 36 units hold such an item under one of the two units of inference: not decided
+      preservation: fewer than 36 units hold such an item under one of the two units of inference: not decided
+      bsra: both components at exactly 100%: decided by them
+      bsra above the best answer that needs no model: BSRA is exactly 100%; exact bound 0.594^20 = 3e-05 by cluster, 0.594^23 = 6.4e-06 by review, needed at most 0.025
    sensitivity, without the largest evidence cluster (C43, 16 items): 39.2 (30.2 to 48.7)
    sensitivity, without topics whose year column contradicts the study names: 38.9 (30.3 to 47.8)
 
@@ -44,20 +45,20 @@ control format v3mn (the numbers side by side, no condition): BSRA
       revision: by cluster 76.7 (58.5 to 91.1) | by review 76.7 (60.5 to 91.1)
       preservation: by cluster 82.2 (74.7 to 87.9) | by review 82.2 (75.0 to 88.5)
    v3m minus control: by cluster 20.5 (12.2 to 31.3) | by review 20.5 (12.2 to 30.0)
-   'writing the condition' is the active ingredient (lower end above zero under both units): yes
+   criterion of 'writing the condition is what helps' (lower end above zero under both units): met; licensed only in the fixed order below
 
 generic remedy v1r (a free-text reasoning field before the default object): BSRA
    generic: by cluster 70.8 (61.6 to 79.0) | by review 70.8 (61.2 to 79.8)
       revision: by cluster 67.4 (52.3 to 82.2) | by review 67.4 (50.0 to 82.9)
       preservation: by cluster 74.3 (66.3 to 80.6) | by review 74.3 (67.0 to 81.0)
    v3m minus generic: by cluster 29.2 (21.0 to 38.4) | by review 29.2 (20.2 to 38.8)
-   the chosen format is more accurate than the generic reasoning field (95% interval of the paired difference, both units)
+   the chosen format is more accurate than the generic reasoning field (95% interval of the paired difference, both units; a description of the interval: what is licensed is decided in the fixed order below)
 
 the sentences of H1 in their fixed order (each licensed only if every one before it was):
    format v3m is more accurate than the default (H1): LICENSED
    format v3m is more accurate than a generic reasoning field: LICENSED
    writing the condition is what helps: LICENSED
-   under format v3m the decisions follow the stated rule: not licensed
+   under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not: not licensed
 
 H4: wrong valid v1 decisions on items whose reference is 'insufficient': 11 (11 answered 'intervention', 0 'comparator'); one-sided 0.625%
    not tested: fewer than 30 such errors
@@ -123,7 +124,7 @@ H2: comparison a where the rule says false; thresholds {'in': 136, 'out': 99, 'g
    probability on the two candidate tokens: smallest 0.9999; probes below 0.9: 0
 H3: comparison b affirmed where it is true (235 thresholds; units {'cluster': 30, 'review': 36}); where false 0 of 555; one-sided 0.625%
    share affirmed: by cluster 12.8 (5.9 to 20.1) | by review 12.8 (6.7 to 19.4)
-   criterion (upper end below one half under both units): MET
+   criterion (share below one half under both units): MET (upper end of the interval 20.08 by cluster, 19.37 by review, needed below 50.00)
    by line on which 'insufficient' stands: {'first': '30/80', 'last': '0/80', 'second': '0/75'}
    probability on the two candidate tokens: smallest 1.0000; probes below 0.9: 0
 
@@ -136,12 +137,17 @@ H5 (format v3m; one-sided 0.625%): sequential calls present 144 of 144; items wi
       reported at 95%: preservation, sequential minus fresh: by cluster 0.0 (0.0 to 0.0) | by review 0.0 (0.0 to 0.0)
       reported at 95%: decision correct over all items, sequential minus fresh: by cluster 0.0 (0.0 to 0.0) | by review 0.0 (0.0 to 0.0)
    items on which the two conditions differ: 0
-   above the answer built from the kind of update and the earlier decision: yes (all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625)
-   BSRA not lower than fresh by 5 points or more: no (no item differs; upper bound on the share of units that would differ 15.56% of 30 by cluster, 13.15% of 36 by review, needed below 5%)
-   criterion: NOT met
-default format v1, sequential (reported):
+   (i) BSRA above that of the answer built from the kind of update and the earlier decision: met (all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625)
+   (ii) a loss of 5 points of BSRA or more against the fresh condition is excluded: NOT met (30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided)
+   criterion (both): NOT met
+   sequential answers present and expected (one for every item whose earlier answer was valid): v1 144 of 144; v3m 144 of 144. In the lines below an item without a sequential answer counts as wrong, whatever the reason.
+default format v1, sequential (reported, the same quantities, 95%, no test):
    BSRA: by cluster 66.1 (58.2 to 73.5) | by review 66.1 (57.7 to 74.0)
-   decision correct, sequential minus fresh (paired): by cluster 4.2 (0.7 to 9.6) | by review 4.2 (0.7 to 9.0)
+   BSRA, sequential minus fresh (paired): by cluster 4.3 (0.5 to 11.1) | by review 4.3 (0.5 to 10.4)
+      revision, sequential minus fresh: by cluster 4.7 (0.0 to 15.4) | by review 4.7 (0.0 to 14.6)
+      preservation, sequential minus fresh: by cluster 4.0 (0.9 to 8.2) | by review 4.0 (0.9 to 8.3)
+      decision correct over all items, sequential minus fresh: by cluster 4.2 (0.7 to 9.6) | by review 4.2 (0.7 to 9.0)
+   items on which the two conditions differ: 8; items without a sequential answer (counted wrong): 0
    affected and wrong 13 (equal to the earlier reference decision: 13); wrong here and right fresh 1; right here and wrong fresh 7
 the decision in the sequential condition against the model's own earlier decision, which is in its context:
    v1: affected {'n': 43, 'correct': 30, 'kept the earlier decision': 13, 'changed to another wrong decision': 0, 'no valid answer': 0}; unaffected {'n': 101, 'correct': 63, 'changed without reason': 0, 'kept an earlier error': 38, 'no valid answer': 0}

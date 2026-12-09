@@ -771,30 +771,36 @@ is the same text in all ten. The reasoning differs: 740 new tokens on average ag
 
 **What ran.** `scripts/dry_run_copy.py` builds a scratch copy of the project in which the rehearsal's rows stand in
 for held-out rows, the second controlled set has the real design values with synthetic probabilities, and a plan
-and a frozen status paragraph exist inside the copy only. `analysis/confirm.py --split heldout --fmt v3m` was run in
-that copy, with the analysis file as it is frozen, in these states. No model call; nothing reserved was sent
-anywhere.
+and a frozen status paragraph exist inside the copy only. `scripts/dry_run_states.sh` then runs
+`analysis/confirm.py --split heldout --fmt v3m` in that copy in the states below. The table is the run of 21:24 on
+the analysis file that is frozen (SHA-256 `8268b191…`). Earlier runs of these states on earlier versions of the file
+(18:19, 20:37, 21:17) found nothing; a crash on a controlled-set file that lacks a whole series was found by a unit
+test at 20:37 and fixed. No model call; nothing reserved was sent anywhere.
 
 | State of the copy | What the analysis did |
 |---|---|
-| Complete | Ran to the end: frozen state confirmed, H1 to H5, the second set with all five wordings, both displays and the decision step, probes by position, recognition, subsample |
+| Complete | Ran to the end: frozen state confirmed, H1 to H5, the second set with all five wordings, both displays and both decision steps, probes by position, recognition, subsample |
 | Another model, complete, synthetic rows with the development pattern | Reported its two stages; verdict "same pattern" |
 | Another model, second set following the stated rule, probes unchanged | Verdict "no conclusion" |
-| Another model, 32 probes missing | "INCOMPLETE"; verdict "no conclusion" |
-| Main model, one sweep row missing | "NOT EVALUABLE", nothing reported; the same when the other model's report is asked for |
-| Sequential stage, 20 answers of v3m missing | H5 "NOT EVALUABLE: 20 of 144 calls are missing"; everything else evaluated |
+| Another model, 32 probes missing; or its second set cut to 500 rows | "INCOMPLETE"; verdict "no conclusion" |
+| Another model, no file, its development check failed | "INCOMPLETE"; "NOT RUN" |
+| Another model, no probes although its check passed | "INCOMPLETE"; verdict "no conclusion" |
+| Main model, one sweep row missing | "NOT EVALUABLE", nothing reported; the same when another model's report is asked for |
+| Sequential stage, 20 answers of v3m missing | H5 "NOT EVALUABLE: 20 of 144 calls are missing"; everything else evaluated; the sequential lines say what they count |
 | Sequential file absent | H5 "NOT EVALUABLE: the sequential stage has no rows" |
 | Format v3 given in place of v3m | Stopped: "the formats given are not the plan's" |
 | `--control-model` with the main model's tag; another tag without it | Stopped, both |
-| Analysis file edited after the freeze | Stopped: "analysis/confirm.py is not the file the plan hashed"; with `--amended` it ran under the heading "amended analysis, not the frozen one" |
-| Topic table edited | Stopped: "benchmark/topics.jsonl is not the file the plan hashed" |
+| Analysis file edited after the freeze | Stopped: "analysis/confirm.py is not the file the plan hashed"; with `--amended` it ran under the heading "amended analysis, not the frozen one" and wrote its summary under its own name |
+| Topic table edited; held-out benchmark file edited | Stopped, each naming the file |
+| The plan file's counts outside its hashed body edited | No effect: the counts are read from the hashed body |
+| Stand-in rows with 9 wrong and 1 invalid answer of v3m, 5 invalid earlier answers, a missed and an unreadable recognition answer (perturbed by a throwaway script, not kept) | Ran to the end; each counted as the protocol says: the invalid answers wrong, the 5 items without a call wrong with the stage still complete (139 of 139), the unreadable recognition answer not recognised |
 
 **What this shows.** The branches of the analysis that the rehearsal cannot reach run, and the refusals refuse. It
 shows nothing about the model.
 
 ### R7, addendum — every analysis of the rehearsal's outputs (2026-12-09)
 
-The rehearsal's model calls were made once (R7). Its outputs were analysed six times, each time with the whole
+The rehearsal's model calls were made once (R7). Its outputs were analysed seven times, each time with the whole
 analysis file after a change to it. Entry R7 says "run once"; that was true when it was written, at the first run.
 
 | Run | Time | SHA-256 of `analysis/confirm.py` | What had changed in the file |
@@ -804,17 +810,20 @@ analysis file after a change to it. Entry R7 says "run once"; that was true when
 | 3 | 16:19 | `bb3b05a0…` (not committed) | After the statistics review: exact rules for every criterion, the fixed order of H1's sentences, H5 on BSRA and only on a complete stage, the pattern of another model, the extra blocks of the controlled stage |
 | 4 | 18:01 | `5f6c5aab…` (not committed) | After the two other reviews: the frozen-state check, robust reading, the first failing step and cost for every format, how each exact rule decided |
 | 5 | 18:17 | `48e473f3…` (not committed) | No output file read before the frozen-state check; candidate mass printed under H3 |
-| 6 | 18:19 | `0ac29830…` | Blank lines skipped in two input files. Report identical to run 5 except the line with the file's hash |
+| 6 | 18:19 | `0ac29830…` (commit `9f7351f`) | Blank lines skipped in two input files. Report identical to run 5 except the line with the file's hash |
+| 7 | 21:23 | `8268b191…` (the file that is frozen) | After the second check (protocol section 12, item 34): unit minimums for criteria decided by an interval, criteria stated as criteria with what is licensed taken from the fixed order, the default format's sequential differences, how each criterion was decided, planned counts read from the hashed body of the plan. Between runs 6 and 7 the file had several further versions that were not run on the rehearsal in this directory (among them `88d3ca85…` in commit `c447c24` and `75aeb38d…`, uncommitted); two reviewers ran the latter on the rehearsal's files in scratch copies |
 
-Every number of R7 and of protocol section 8 is the same in all six. What differs between run 2 and run 6 in the
-verdicts on the development sample: the sentence "under format v3m the decisions follow the stated rule" is no
-longer licensed (v3m is 144 of 144, but 20 clusters hold an affected item and the exact rule at 90% needs 36), and
-the second condition of H5 is not met (no item differs between the conditions, but 30 clusters cannot bound a 5%
-share at 0.625%; 99 are needed). Both are consequences of the sample's size, stated in the protocol; the held-out
-sample has 75 clusters with an affected item and 101 in all.
+Every number of R7 and of protocol section 8 is the same in all seven. What differs between run 2 and run 7 in the
+verdicts on the development sample: the third further sentence of H1 (in its final wording, "under format v3m more
+than 90% of the decisions follow the stated rule, among those that should change and among those that should
+not") is not licensed, because 20 clusters hold an affected item and a 90% level needs 36 before it is decided at
+all; and the second condition of H5 is not met, because 30 clusters are fewer than the 99 its margin needs. Both
+follow from the sample's size alone, whatever the answers, and say nothing about the format; the held-out sample
+has 75 clusters with an affected item and 101 in all. Run 7 adds for the default format in sequence: BSRA minus
+fresh +4.3 (0.5 to 11.1), revision +4.7 (0.0 to 15.4), preservation +4.0 (0.9 to 8.2), 8 items differing.
 
-Archived: `results/confirm_dev_report_medgemma2-e4b-q4km.txt` (SHA-256 `4e4659c8…`) and
-`results/confirm_dev_summary_medgemma2-e4b-q4km.json` (`b5e27f43…`), both from run 6. Additions to the report since
+Archived: `results/confirm_dev_report_medgemma2-e4b-q4km.txt` (SHA-256 `33ee71e0…`) and
+`results/confirm_dev_summary_medgemma2-e4b-q4km.json` (`82fcd733…`), both from run 7, the file that is frozen. Additions to the report since
 run 2 that carry a number not in R7: first failing step of each wrong answer, v3mn 27 at comparison b and 1 at the
 numbers, v1r 25 at comparison b, 11 at the decision and 4 at comparison a; revision and preservation of v3mn 76.7
 and 82.2, of v1r 67.4 and 74.3; generation seconds per answer (median) 5.4 for v1, 8.4 for v3m, 8.6 for v3mn, 12.5
@@ -919,3 +928,33 @@ of R8a among prompts answered "true" may therefore be reading the strength of th
 of the comparison: a linear read-out cannot tell the two apart, least of all in the last layers. The behavioural
 finding is unchanged (the model says "true" where the rule says "false"); what is withdrawn is any suggestion that
 the comparison is known and ignored. Descriptive, one 4-bit conversion, first-set-style values.
+
+### Second check of the fixes before the freeze (2026-12-09)
+
+**What was done.** Two reviewers who had not written the changes worked on protocol draft 4 and its code, with no
+model. One traced each of the 50 findings of the first review to the code as it stood and compared the rewritten
+sections of the protocol with the code sentence by sentence (12 problems reported; 38 findings resolved, 12 partly
+or differently). One attacked the decision functions and the lock with edge cases written to break them (16 defects
+reported, none of them a wrong verdict on plausible held-out data). Both were interrupted once by the session's
+usage limit and started again. In the same hours the author ran the dry-run states above and added 13 unit tests
+written against the decision functions and the lock.
+
+**What they found** is in protocol section 12, item 34, with what was done. The three that mattered most: the
+verdict "applies the rule" for another model was met by a model that gives one answer whatever the numbers; a
+perfect result was judged more strictly than a nearly perfect one, because an exact rule is stricter than a
+percentile interval one error away; and the report and summary stated verdicts of H1's further sentences without
+regard to their fixed order. The first reviewer also recomputed from reference values that a table of the same kind
+as H5's evidence-blind answer, fitted on development for BSRA and not for frequency, scores 64.5% on the held-out
+labels against 60.6%; the licensed sentence of H5 now names the answer it is compared with and says that it is not
+the best of its kind.
+
+**What they confirmed.** The fixed order of H1's sentences, the exact rules at their boundaries (8, 36 and 99
+units), the evaluability rule of H5, the lock (no input opened it for a plan other than the caller's), the plan
+hash (identical in two processes with different hash seeds), the counts of the protocol, and R7b.
+
+**Live checks made by the author with the final code** (development material only): the queue runner with the real
+model server on a cached development step, an `@stop` and a step without a model (20:34); the development stages
+of the rehearsal started again through the runner (20:48), which made no new call and found each of the 4,854
+stored rows under the key of its request (five lines were added to the rehearsal's run-info file by this); the
+confirmatory script's refusals for another model, for `--v1-only` with the main model, for a tag that does not
+belong to the model file, and at the lock.

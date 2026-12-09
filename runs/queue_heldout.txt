@@ -11,6 +11,8 @@
 ../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage seq
 ../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage recognition
 ../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage think
+# If the runner is started again inside the block of one of the two other models, put that block's @server line back at the
+# head of the queue first: by itself a restarted runner serves the main model, and the block's steps would then refuse.
 # Second conversion of the main model: two short runs on development material, then the gate (scripts/control_gate.py). The gate
 # reads what the two runs wrote. If that is at least 100 probes and at least 99% of them have at least 0.90 of the next-token
 # probability on the candidate tokens, it runs the held-out probes; if not, it runs nothing, the queue goes on, and the model is

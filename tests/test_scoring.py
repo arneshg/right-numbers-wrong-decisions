@@ -361,3 +361,37 @@ def test_reasoning_field_first_format_is_the_default_object_with_one_field_in_fr
     answer = json.dumps({"reasoning": "The lower limit 2.0 is below 3.7.", **json.loads(_resp())})
     scored = score_struct(answer, TRUTH_V1, 1, 1, TABLES)
     assert scored["valid"] and scored["decision_ok"] == score_struct(_resp(), TRUTH_V1, 1, 1, TABLES)["decision_ok"]
+
+
+def test_the_status_paragraph_is_read_strictly(tmp_path, monkeypatch):
+    from clinrevise import lock
+
+    proto = tmp_path / "PROTOCOL.md"
+    monkeypatch.setattr(lock, "PROTOCOL", proto)
+    h = "0123456789abcdef" * 4
+    closed = [
+        f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h[:-1]}`.\n",  # 63 digits
+        f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h}0`.\n",  # 65 digits
+        f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h.upper()}`.\n",  # not the form the plan prints
+        f"Status: **FROZEN** on 2026-12-10; plan sha256 {h}.\n",  # no backticks
+        f"Status: **DRAFT.** Not yet **FROZEN**; plan sha256 `{h}`.\n",  # the mark is not at the start
+        f"Status: **DRAFT.**\n\nStatus: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n",  # only the first status paragraph counts
+        f"Status: **FROZEN** on 2026-12-10.\n\nThe plan sha256 `{h}` is named in another paragraph.\n",
+        f" Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n",  # not at the start of a line
+        f"﻿Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n",  # a byte-order mark in front
+        "",
+    ]
+    for text in closed:
+        proto.write_text(text, encoding="utf-8")
+        assert not lock.is_frozen() and lock.frozen_plan_hash() is None, text
+    opened = [
+        f"# Title\n\nStatus: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n",
+        f"Status: **FROZEN** on 2026-12-10; plan\nsha256\n`{h}`. More text\nof the paragraph.\n\nNext.\n",
+        f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\r\n\r\nNext paragraph.\r\n",  # other line endings
+    ]
+    for text in opened:
+        proto.write_bytes(text.encode("utf-8"))
+        assert lock.is_frozen() and lock.frozen_plan_hash() == h, text
+    # two hashes in the paragraph: the first is the one read, so a second cannot be slipped in behind it
+    proto.write_text(f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`; formerly plan sha256 `{'f' * 64}`.\n")
+    assert lock.frozen_plan_hash() == h

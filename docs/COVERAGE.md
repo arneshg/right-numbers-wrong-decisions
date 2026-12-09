@@ -1,7 +1,7 @@
 # What was asked for and what exists
 
 The owner's directive (`MedGemma_2_Final_Research_Prompt.md`, 30 sections) against the state of this directory on
-2026-12-09, before the confirmatory run. "Done" means run and recorded in `LEDGER.md`. "In the run" means part of
+2026-12-09, before the confirmatory run (protocol draft 4). "Done" means run and recorded in `LEDGER.md`. "In the run" means part of
 the frozen confirmatory run. Where something was not done, the reason is given; nothing is left unsaid to look
 complete.
 
@@ -60,9 +60,12 @@ beyond the mean probability of the reference token.
 
 Done: residual-stream extraction at the answer position on a factorial grid of controlled intervals and on the
 development sweep, checked against the server's probabilities; layer-wise linear read-outs with a lower limit held
-out of training and shuffled-label controls. Running: residual patching from matched donors. Planned: steering
-along a difference of means with random-direction controls. All descriptive. No sparse autoencoders exist for
-Gemma 4, and the 26B checkpoint cannot be run here.
+out of training and shuffled-label controls (ledger R8a); residual patching from matched donors with a same-answer
+control (R8b); and the finding that the strength of the model's answer already follows the rule's comparison, which
+corrects the first reading of the read-outs (R8c). Prepared and not run: steering along a difference of means. A
+review of the prepared design found that its direction is confounded with the size of the requirement and that at
+two of its five layers the patching result already predicts no effect, so it would not answer its question as it
+stands. All descriptive. No sparse autoencoders exist for Gemma 4, and the 26B checkpoint cannot be run here.
 
 ## Scaling of selective revision (section 18)
 
@@ -76,7 +79,7 @@ decision than the default.
 
 | #   | Deliverable                                | Where                                            | State                                                               |
 | --- | ------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------- |
-| 1   | Research protocol                          | `docs/PROTOCOL.md`                               | Draft 3; frozen before the held-out run                             |
+| 1 | Research protocol | `docs/PROTOCOL.md` | Draft 4 after a second review; frozen before the held-out run |
 | 2   | Novelty assessment                         | `docs/NOVELTY.md`, `docs/literature/`            | Revised after a second pass; nothing read in full in that pass      |
 | 3   | Formal problem definition                  | `docs/FRAMEWORK.md`                              | Done, fixed before any model output                                 |
 | 4   | Benchmark                                  | `benchmark/`                                     | Done: 195 topics, 2,082 scenarios, checksums                        |
@@ -85,8 +88,8 @@ decision than the default.
 | 7   | Local inference pipeline                   | `src/clinrevise/`, `scripts/`                    | Done                                                                |
 | 8   | Baselines                                  | See the table above                              | Those that apply                                                    |
 | 9   | Results                                    | `LEDGER.md`, `results/`                          | Development complete; confirmatory pending                          |
-| 10  | Failure analyses                           | Ledger R1, R2, R6, R6b, R7                       | Done on development material                                        |
-| 11  | Mechanistic analysis                       | `mech/`, `results/mech_*`                        | Read-outs done; patching running                                    |
+| 10 | Failure analyses | Ledger R1, R2, R6, R6b, R7 and its addendum | Done on development material |
+| 11 | Mechanistic analysis | `mech/`, `results/mech_*`, ledger R8 to R8c | Read-outs and patching done on development material; descriptive |
 | 12  | Intervention                               | `src/clinrevise/formats.py` (v3m)                | Done on development material                                        |
 | 13  | Ablations                                  | v1m, v3mn, v1r, v2, v3, wording arms             | Done on development material; two on every held-out item in the run |
 | 14  | Statistics                                 | `src/clinrevise/stats.py`, `analysis/confirm.py` | Done, tested on planted results                                     |
