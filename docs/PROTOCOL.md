@@ -48,7 +48,9 @@ All statements are about this conversion of this model, this rule and this famil
 - **Formats** (`src/clinrevise/formats.py`). Default: v1. Under test: **v3m**, chosen by the rule written in that
   file before v3 and v3m were run (every step correct on the 576 development items: v2 97.4%, v3 98.1%, v3m 100%;
   the check in free generation is in section 8). Control: **v3mn**, v3m with each written condition replaced by the
-  two numbers side by side, and the default's definitions of the booleans.
+  two numbers side by side, and the default's definitions of the booleans. Generic remedy: **v1r**, the default
+  object with a free-text reasoning field in front of it ("one or two sentences that apply the rule to this
+  patient's numbers"), which is what work on structured output prescribes for an answer-first object.
 
 ## 3. Sample
 
@@ -66,7 +68,7 @@ Fixed by `experiments/confirm.py`; the plan it prints is stored as `benchmark/co
   relative to the interval, the three baseline-risk rows of a topic under three different orders of the rule's
   lines: 9,834 probes.
 - **Reasoning subsample.** 60 items at the revised version, 12 from each of the five positions of the requirement
-  (`plans.STRATA`), seed 20261210, at most two per topic and position. Each is answered in five further ways
+  (`plans.STRATA`), seed 20261210, at most two per topic and position. Each is answered in four further ways
   (section 4).
 - **Controlled intervals, second set.** The design of R6 with every number changed (`DESIGNS["d2"]`, fixed in commit
   `aff86bc` before any probe of it): baseline risk 40%, requirements ending in .7. In the benchmark's wording with
@@ -84,10 +86,11 @@ any change before freezing is listed with its date and reason in section 12.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------- |
 | Fresh, v1              | The evidence of one version, the rule, one patient; earlier and revised version separately                                                                                                                                                                                                                                                                                                             | 1,264       |
 | Fresh, v3m             | The same, asking for format v3m                                                                                                                                                                                                                                                                                                                                                                        | 1,264       |
-| Fresh, control         | The same at the revised version, asking for format v3mn                                                                                                                                                                                                                                                                                                                                                | 632         |
+| Fresh, control | The same at the revised version, asking for format v3mn | 632 |
+| Fresh, generic remedy | The same at the revised version, asking for format v1r, at most 280 new tokens | 632 |
 | Sequential, v1 and v3m | Earlier evidence, the model's own earlier answer, the update notice, the revised evidence                                                                                                                                                                                                                                                                                                              | up to 1,264 |
 | Recognition            | Study table and update notice: what kind of change, which studies, does the evidence change                                                                                                                                                                                                                                                                                                            | 158         |
-| Reasoning subsample    | Fresh at the revised version, five ways: reasoning on, greedy, at most 2,400 new tokens; reasoning on with the model card's sampler (temperature 1.0, top-p 0.95, top-k 64, seed 20261210); the same object with reasoning off and no grammar, greedy, at most 400 new tokens; a free-form explanation ending in a decision line, reasoning off, no grammar, no object, greedy, at most 500 new tokens; the default object with a free-text reasoning field in front of it (format v1r), under its grammar, reasoning off, greedy, at most 280 new tokens | 300         |
+| Reasoning subsample | Fresh at the revised version, four ways: reasoning on, greedy, at most 2,400 new tokens; reasoning on with the model card's sampler (temperature 1.0, top-p 0.95, top-k 64, seed 20261210); the same object with reasoning off and no grammar, greedy, at most 400 new tokens; a free-form explanation ending in a decision line, reasoning off, no grammar, no object, greedy, at most 500 new tokens | 240 |
 | Probes                 | Fresh at the revised version, reference text written up to each step, the three formats                                                                                                                                                                                                                                                                                                                | 5,688       |
 
 A sequential call exists only where the model's earlier answer is a valid object; an item without one counts as
@@ -121,7 +124,7 @@ is not met is reported as not confirmed, in the same table and the same summary 
 
 **H1 (primary; F6).** On the 632 items, fresh condition, the paired difference of BSRA, v3m minus v1, has a lower
 end above zero. Licensed: "on held-out topics, in prompts showing one version of the evidence, format v3m is more
-accurate than the default by Δ". Two further sentences have their own conditions:
+accurate than the default by Δ". Three further sentences have their own conditions:
 
 - "under format v3m the decisions follow the stated rule" only if, in addition, the lower ends of the 95% intervals
   of BSRA, revision and preservation under v3m are all at or above 90% and BSRA is above the best answer that needs
@@ -129,7 +132,10 @@ accurate than the default by Δ". Two further sentences have their own condition
   rule's own comparison: in v3m the boolean follows an inequality the model has just written, and may be no more
   than its evaluation;
 - "writing the condition is what helps" only if BSRA under v3m minus BSRA under the control format has a lower end
-  above zero (95%). Otherwise F6 is stated for "format v3m" with no claim about its ingredient.
+  above zero (95%). Otherwise F6 is stated for "format v3m" with no claim about its ingredient;
+- "format v3m is more accurate than a generic reasoning field" only if BSRA under v3m minus BSRA under v1r has a
+  lower end above zero (95%); "less accurate" if its upper end is below zero; otherwise the two are reported as not
+  distinguished, and format v3m is described as one sufficient remedy among those tried, with its cost.
 
 **H2 (F2 on real evidence).** In the sweep, "affirmed" means the probability of "true" is above one half in the
 probe with the reference numbers written. Among requirements for which the rule says "false" (T above L and not
@@ -187,7 +193,7 @@ then decided by the exact one-sided binomial bound on the number of contributing
 all on one side have probability 0.5^k under a rate of one half).
 
 **Reported without a test.** The default format's result beside the answers that need no model; the steps in free
-generation and in probes for the three formats; the five further ways of answering against v1 and v3m on the
+generation and in probes for the three formats; the four further ways of answering against v1, v3m and v1r on the
 subsample (decisions correct, unfinished and invalid answers, tokens); the cost of an answer in each way (prompt and
 generated tokens, seconds, generated tokens per correct decision); comparison b in each wording of the controlled
 set; the recognition answers (real changes recognised,
@@ -249,7 +255,7 @@ after freezing therefore stops the run; it cannot pass unnoticed.
 **Order.** For the main model: items, sweep, controlled intervals (the three confirmatory stages), then probes,
 sequential, recognition, reasoning subsample. Then, for each of the two other models, after a short run on
 development material to check that it answers in the expected form: v1 probes, controlled intervals in the
-benchmark's wording. Expected model time about 27 hours for the main model and 4 for the others, on a machine whose
+benchmark's wording. Expected model time about 30 hours for the main model and 4 for the others, on a machine whose
 speed varies; every stage resumes after an interruption, and a stored answer is reused only for
 the identical request.
 
@@ -284,8 +290,9 @@ fields come first, decoded greedily under a grammar. Work on structured output h
 lose accuracy on reasoning tasks in general, so its failure here is not by itself evidence of anything specific to
 statistics or medicine. What this run adds is what the model does instead of the rule (H2 to H4 and the
 replication), and whether two changes of format remove it. Whether the grammar, the object or the order of its
-fields is responsible is addressed only by the unconstrained answer, the free-form answer and the answer with a
-reasoning field in front on 60 items, and by the control format, all descriptive except the control contrast. The activation analyses, reasoning mode, the per-kind results
+fields is responsible is addressed by the unconstrained and free-form answers on 60 items, which are descriptive,
+and by the control format and the generic reasoning field on every item, each with the contrast defined under
+H1. The activation analyses, reasoning mode, the per-kind results
 and anything about cost are descriptive.
 
 ## 11. Development revisions and rehearsals
@@ -323,12 +330,13 @@ ruled on each point; the critics' texts are in the session record and the ruling
 `docs/literature/notes/I_completeness_check.md`; no held-out topic and no probe of the second controlled set had
 been run, and the rehearsal had not started):
 
-13. Two ways of answering were added to the reasoning subsample: a free-form explanation with reasoning mode off, no
-    grammar and no object, scored on its decision line; and the default object with a free-text reasoning field in
-    front of it (format v1r). Reason: work on structured output identifies an answer-first object under a grammar
-    as failure-prone in general and a reasoning field before the answer as its usual remedy. Without both from the
-    same model on the same items, the default format's failure could not be told from that general cost, nor format
-    v3m from the generic remedy. Neither had been run when this was written.
+13. Two comparators were added, neither of which had been run when this was written. On every item at the revised
+    version: the default object with a free-text reasoning field in front of it (format v1r), with its own contrast
+    under H1. On the reasoning subsample: a free-form explanation with reasoning mode off, no grammar and no
+    object, scored on its decision line. Reason: work on structured output identifies an answer-first object under a
+    grammar as failure-prone in general and a reasoning field before the answer as its usual remedy. Without both
+    from the same model on the same items, the default format's failure could not be told from that general cost,
+    nor format v3m from the generic remedy.
 14. The sentence licensed by H1's absolute levels was reworded from "the written conditions restore the declared
     rule" to a statement about decisions, with the caveat that the boolean may only evaluate the inequality just
     written. The criterion is unchanged.
@@ -344,7 +352,7 @@ been run, and the rehearsal had not started):
 18. The first set of controlled values is run under the four wordings only as a smoke test of the code (every 25th
     probe). Several development runs that the rehearsal or the confirmatory stages make redundant were removed from
     the queue before they started; they are listed with reasons in `runs/queue_dropped_2026-12-09.txt`.
-19. Expected model time was recounted from the number of calls: about 27 hours for the main model, not 16.
+19. Expected model time was recounted from the number of calls: about 30 hours for the main model, not 16.
 
 **Open before freezing.** The check of v3m in free generation on the 288 development items; the rehearsal and
 section 8; the number of rehearsals; the plan hash.

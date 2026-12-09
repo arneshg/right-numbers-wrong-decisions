@@ -54,6 +54,7 @@ FAVOUR = {"comparator": 0, "insufficient": 1, "intervention": 2}
 SHORT = {"intervention": "I", "comparator": "C", "insufficient": "N"}
 KEY = {"level": 0.9875, "n_boot": 20000}  # the key secondary hypotheses
 MIN_UNITS = 20
+GENERIC = "v1r"  # the default object with a free-text reasoning field in front (the generic remedy)
 RESTORE_LEVEL = 0.90
 CONTEXT_MARGIN = 0.05
 
@@ -134,7 +135,7 @@ def item_table(gen: pd.DataFrame, fmt: str, control: str, topics: pd.DataFrame) 
     w["role"] = np.where(w.ref_decision != w.prev_ref_decision, "affected", "unaffected")
     w["position"] = w.rule_order.apply(lambda r: ("first", "second", "last")[list(r).index("insufficient")])
     w["stratum_label"] = [stratum(t, p) for t, p in zip(w.truth, w.arr_point, strict=True)]
-    for name, f in (("v1", "v1"), ("F", fmt), ("K", control)):
+    for name, f in (("v1", "v1"), ("F", fmt), ("K", control), ("R", GENERIC)):
         g1 = gen[(gen.v == 1) & (gen.fmt == f)].set_index("item")
         w[f"ok_{name}"] = g1.decision_ok.reindex(w.index).fillna(False).astype(bool)
         w[f"valid_{name}"] = g1.valid.reindex(w.index).fillna(False).astype(bool)
@@ -166,6 +167,15 @@ def h1(w: pd.DataFrame) -> dict:
 def control_contrast(w: pd.DataFrame) -> dict:
     d = both(bsra_diff_ci, w, "ok_F", "ok_K")
     return {"difference": d, "condition_is_the_active_ingredient": bool(end_above(d, 0.0)), "control": both(bsra_ci, w, "ok_K")}
+
+
+def generic_contrast(w: pd.DataFrame) -> dict:
+    """The chosen format against the generic remedy (a free-text reasoning field before the default object)."""
+    d = both(bsra_diff_ci, w, "ok_F", "ok_R")
+    verdict = "more accurate than" if end_above(d, 0.0) else "less accurate than" if end_below(d, 0.0) else "not distinguished from"
+    return {"difference": d, "verdict": f"the chosen format is {verdict} the generic reasoning field", "generic": both(bsra_ci, w, "ok_R"),
+            "revision": both(rate_ci, w[w.role == "affected"], "ok_R"), "preservation": both(rate_ci, w[w.role == "unaffected"], "ok_R"),
+            "accuracy": both(rate_ci, w, "ok_R")}  # fmt: skip
 
 
 def h4(w: pd.DataFrame) -> dict:
@@ -359,7 +369,7 @@ def main() -> None:
     w = pd.DataFrame()
     if len(gen):
         w = item_table(gen, F, K, topics)
-        out["items"] = {"n": len(w), "invalid": {n: int((~w[f"valid_{n}"]).sum()) for n in ("v1", "F", "K")}}
+        out["items"] = {"n": len(w), "invalid": {n: int((~w[f"valid_{n}"]).sum()) for n in ("v1", "F", "K", "R")}}
         print(f"\n================ FREE GENERATION, FRESH, AT THE REVISED VERSION ({len(w)} items; invalid answers {out['items']['invalid']})")
         out["v1"] = report_fidelity(w, "ok_v1", "init_v1", "default format v1")
         out["F"] = report_fidelity(w, "ok_F", "init_F", f"format {F}")
@@ -391,6 +401,14 @@ def main() -> None:
         show(f"{F} minus control", cc["difference"])
         print(f"   'writing the condition' is the active ingredient (lower end above zero under both units): {'yes' if cc['condition_is_the_active_ingredient'] else 'no'}")
 
+        gc = generic_contrast(w)
+        out["generic_contrast"] = gc
+        out["R"] = {"bsra": gc["generic"], "revision": gc["revision"], "preservation": gc["preservation"], "accuracy": gc["accuracy"]}
+        print(f"\ngeneric remedy {GENERIC} (a free-text reasoning field before the default object): BSRA")
+        show("generic", gc["generic"])
+        show(f"{F} minus generic", gc["difference"])
+        print(f"   {gc['verdict']} (95% interval of the paired difference, both units)")
+
         r = h4(w)
         out["H4"] = r
         print(f"\nH4: wrong valid v1 decisions on items whose reference is 'insufficient': {r['errors']} "
@@ -407,8 +425,9 @@ def main() -> None:
         print(pd.crosstab(w.ref_decision, w.dec_v1.fillna("invalid")).to_string())
 
         print("\nby position of the requirement (decision correct, percent [n]) beside the forecast of protocol section 8:")
-        print((100 * w.groupby("stratum_label")[["ok_v1", "ok_F", "ok_K"]].mean()).round(1).assign(n=w.groupby("stratum_label").size()).to_string())
-        out["by_position"] = {k: {"n": len(g), "v1": int(g.ok_v1.sum()), "F": int(g.ok_F.sum()), "K": int(g.ok_K.sum())} for k, g in w.groupby("stratum_label")}
+        print((100 * w.groupby("stratum_label")[["ok_v1", "ok_F", "ok_K", "ok_R"]].mean()).round(1).assign(n=w.groupby("stratum_label").size()).to_string())
+        out["by_position"] = {k: {"n": len(g), "v1": int(g.ok_v1.sum()), "F": int(g.ok_F.sum()), "K": int(g.ok_K.sum()), "R": int(g.ok_R.sum())}
+                              for k, g in w.groupby("stratum_label")}  # fmt: skip
         print("by line on which 'insufficient' stands in the rule (decision correct, percent [n]):")
         print((100 * w.groupby("position")[["ok_v1", "ok_F"]].mean()).round(1).assign(n=w.groupby("position").size()).to_string())
         cells = w.groupby(["position", "role"]).size()
@@ -425,14 +444,14 @@ def main() -> None:
             print(f"   {kind:18s} v1 {int(ga.ok_v1.sum())}/{len(ga)}; {int(gu.ok_v1.sum())}/{len(gu)}   {F} {int(ga.ok_F.sum())}/{len(ga)}; {int(gu.ok_F.sum())}/{len(gu)}")
         print("steps in free generation (percent): " + "; ".join(
             f"{name}: numbers read {100 * w[f'read_ok_{n}'].mean():.1f}, a {100 * w[f'a_ok_{n}'].mean():.1f}, b {100 * w[f'b_ok_{n}'].mean():.1f}, "
-            f"decision follows own comparisons {100 * w[f'rule_consistent_{n}'].mean():.1f}" for name, n in (("v1", "v1"), (F, "F"), (K, "K"))))  # fmt: skip
+            f"decision follows own comparisons {100 * w[f'rule_consistent_{n}'].mean():.1f}" for name, n in (("v1", "v1"), (F, "F"), (K, "K"), (GENERIC, "R"))))  # fmt: skip
         first = np.where(~w.read_ok_v1, "numbers", np.where(~w.a_ok_v1, "comparison a", np.where(~w.b_ok_v1, "comparison b", np.where(~w.ok_v1, "decision", "none"))))
         out["first_failing_step_v1"] = pd.Series(first[~w.ok_v1.to_numpy()]).value_counts().to_dict()
         print("first failing step of v1, wrong items only:", out["first_failing_step_v1"])
-        out["steps"] = {name: {c: float(w[f"{c}_{n}"].mean()) for c in ("read_ok", "a_ok", "b_ok", "rule_consistent")} for name, n in (("v1", "v1"), (F, "F"), (K, "K"))}
+        out["steps"] = {name: {c: float(w[f"{c}_{n}"].mean()) for c in ("read_ok", "a_ok", "b_ok", "rule_consistent")} for name, n in (("v1", "v1"), (F, "F"), (K, "K"), (GENERIC, "R"))}
         out["confusion_v1"] = pd.crosstab(w.ref_decision, w.dec_v1.fillna("invalid")).to_dict()
         out["confusion_F"] = pd.crosstab(w.ref_decision, w.dec_F.fillna("invalid")).to_dict()
-        out["cost"] = [cost_row(label, w[f"ok_{n}"], w[f"ptok_{n}"], w[f"tok_{n}"], w[f"sec_{n}"]) for label, n in (("v1", "v1"), (F, "F"), (K, "K"))]
+        out["cost"] = [cost_row(label, w[f"ok_{n}"], w[f"ptok_{n}"], w[f"tok_{n}"], w[f"sec_{n}"]) for label, n in (("v1", "v1"), (F, "F"), (K, "K"), (GENERIC, "R"))]
         print("cost of one answer, fresh, at the revised version (descriptive; seconds depend on the machine's load):")
         print(pd.DataFrame(out["cost"]).round(1).to_string(index=False))
 
@@ -585,6 +604,8 @@ def main() -> None:
         print(f"   the same items, structured formats: v1 {fmt_ci(rate_ci(x, 'ok_v1'))} ({x.tok_v1.mean():.0f} tokens); {F} {fmt_ci(rate_ci(x, 'ok_F'))} ({x.tok_F.mean():.0f} tokens)")
         res["same items, v1"] = {"correct": rate_ci(x, "ok_v1"), "cost": cost_row("v1", x.ok_v1, x.ptok_v1, x.tok_v1, x.sec_v1)}
         res[f"same items, {F}"] = {"correct": rate_ci(x, "ok_F"), "cost": cost_row(F, x.ok_F, x.ptok_F, x.tok_F, x.sec_F)}
+        res[f"same items, {GENERIC}"] = {"correct": rate_ci(x, "ok_R"), "cost": cost_row(GENERIC, x.ok_R, x.ptok_R, x.tok_R, x.sec_R)}
+        print(f"   {GENERIC} (reasoning field first) on the same items: {fmt_ci(res[f'same items, {GENERIC}']['correct'])} ({x.tok_R.mean():.0f} tokens)")
         out["reasoning"] = res
 
     # ------------------------------------------------------------------ other models (probes only; reported)

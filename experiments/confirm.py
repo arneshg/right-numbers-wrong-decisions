@@ -8,16 +8,15 @@ Stages (each resumable; each writes runs/confirm_<split>_<stage>_<model tag>.jso
 hypotheses and are run first; the analysis refuses to run until every planned call of theirs is present.
 
     items        free generation, fresh: the default format and the chosen format at the earlier and the revised
-                 version, and the control format at the revised version
+                 version; the control format and the generic reasoning-field format at the revised version
     sweep        threshold sweep on the full evidence of every topic, rule order varied within topic
     controlled   the second set of controlled intervals and its wording arms (no clinical topic; held-out run only)
     probes       teacher-forced probes at the revised version, the three formats
     seq          sequential revision with the model's own earlier answer in context, default and chosen format
     recognition  what does the notice change? One call per scenario
     think        on a stratified subsample at the revised version: reasoning mode (greedy), reasoning mode with the
-                 model card's sampler, the unconstrained object (reasoning off, no grammar), a free-form
-                 explanation ending in a decision line (reasoning off, no grammar, no object), and the default object
-                 with a free-text reasoning field in front (under its grammar, reasoning off)
+                 model card's sampler, the unconstrained object (reasoning off, no grammar), and a free-form
+                 explanation ending in a decision line (reasoning off, no grammar, no object)
     plan         print the sample and the number of calls; with --write, store the plan and its hash
 
 The sample: one scenario for every eligible topic of the split, of one of the ten kinds with a single update. Topics
@@ -73,6 +72,7 @@ r6 = _load("r6_controlled")
 SAMPLE_SEED = "clinrevise-confirm-v1"
 KINDS10 = tuple(k for k in plans.KINDS if k not in ("chain", "reversal"))
 CONTROL_FMT = "v3mn"  # the chosen format's text and adjacency of numbers, without the written condition
+GENERIC_FMT = "v1r"  # the generic remedy of the literature on structured output: a free-text reasoning field first
 WORDING_ARMS = ("v1b", "v1c", "v1s", "neutral")
 THINK_PER_STRATUM = 12
 THINK_MAX_TOKENS = 2400  # leaves room for the longest prompt under the over-estimate below
@@ -135,7 +135,8 @@ def check_against_frozen_benchmark(items, split: str) -> str:
 
 def gen_calls(items, fmt: str) -> list[Call]:
     return (plans.calls_fresh(items, (0, 1)) + plans.calls_fresh(items, (0, 1), fmt=fmt, max_tokens=220)
-            + plans.calls_fresh(items, (1,), fmt=CONTROL_FMT, max_tokens=220))  # fmt: skip
+            + plans.calls_fresh(items, (1,), fmt=CONTROL_FMT, max_tokens=220)
+            + plans.calls_fresh(items, (1,), fmt=GENERIC_FMT, max_tokens=REASONING_FIELD_MAX_TOKENS))  # fmt: skip
 
 
 def probe_set(items, fmt: str, versions=(1,)) -> list[Probe]:
@@ -192,9 +193,9 @@ def _one(t, sc, p, stratum: str, mode: str, max_tokens: int, arm: str, fmt: str 
 
 
 def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
-    """Five answers to each sampled item: reasoning (greedy), reasoning (sampler), the same object without a grammar,
-    a free-form explanation that ends with a decision line (reasoning off), and the default object with a free-text
-    reasoning field in front of it (under its grammar, reasoning off).
+    """Four answers to each sampled item: reasoning (greedy), reasoning (sampler), the same object without a grammar,
+    and a free-form explanation that ends with a decision line (reasoning off). The structured formats, the one
+    with a generic reasoning field among them, are answered for every item in the items stage.
     """
     out = []
     for k, t, sc, p in plans.stratified_sample(items, per_stratum, v=1, seed=THINK_SEED, max_per_topic=2):
@@ -205,8 +206,7 @@ def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
         plain = _one(t, sc, p, k, "plain", PLAIN_MAX_TOKENS, "unconstrained")
         free = _one(t, sc, p, k, "free", FREE_MAX_TOKENS, "free-form explanation, reasoning off")
         free.messages = free_form(free.messages)
-        field_first = _one(t, sc, p, k, "struct", REASONING_FIELD_MAX_TOKENS, "reasoning field first", fmt="v1r")
-        out += [greedy, sampled, plain, free, field_first]
+        out += [greedy, sampled, plain, free]
     return out
 
 
@@ -280,11 +280,11 @@ def plan(topics, split: str, fmt: str, think_per_stratum: int = THINK_PER_STRATU
         "fresh": max(est_tokens(c.messages) for c in gen), "sequential": max(est_tokens(c.messages) for c in seq_ref),
         "reasoning": max((est_tokens(c.messages) for c in think), default=0), "recognition": max(est_tokens(j[1]) for j in rec),
     }  # fmt: skip
-    room = {"fresh": N_CTX - 240, "sequential": N_CTX - 240, "reasoning": N_CTX - THINK_MAX_TOKENS - 20, "recognition": N_CTX - 100}
+    room = {"fresh": N_CTX - REASONING_FIELD_MAX_TOKENS - 20, "sequential": N_CTX - 240, "reasoning": N_CTX - THINK_MAX_TOKENS - 20, "recognition": N_CTX - 100}
     too_long = {k: v for k, v in longest.items() if v > room[k]}
     patients = [(sc.scenario_id, p.pid, p.role, plans.stratum_of(sc, p, 1), p.decisions[1]) for _, sc in items for p in sc.patients]
     body = {
-        "split": split, "format": fmt, "control_format": CONTROL_FMT, "sample_seed": SAMPLE_SEED,
+        "split": split, "format": fmt, "control_format": CONTROL_FMT, "generic_format": GENERIC_FMT, "sample_seed": SAMPLE_SEED,
         "think": [think_per_stratum, THINK_MAX_TOKENS, PLAIN_MAX_TOKENS, FREE_MAX_TOKENS, REASONING_FIELD_MAX_TOKENS, THINK_SEED, SAMPLER],
         "scenarios": sorted(sc.scenario_id for _, sc in items), "stages": stages, "benchmark_sha256": bench_sha,
         "code_sha256": {f: sha_file(ROOT / f) for f in CODE_FILES},
@@ -330,7 +330,7 @@ def main() -> None:
     ap.add_argument("--think-per-stratum", type=int, default=THINK_PER_STRATUM,
                     help="rehearsal only: a smaller reasoning subsample; the held-out run uses the value fixed in this file")  # fmt: skip
     args = ap.parse_args()
-    if args.fmt in ("v1", "v1r", CONTROL_FMT) or args.fmt not in FORMATS:
+    if args.fmt in ("v1", GENERIC_FMT, CONTROL_FMT) or args.fmt not in FORMATS:
         raise SystemExit("--fmt must name a candidate format (not the default, not the control)")
     if args.split == "heldout" and args.think_per_stratum != THINK_PER_STRATUM:
         raise SystemExit("the size of the reasoning subsample is fixed for the held-out run")

@@ -2,9 +2,9 @@
  "body": {
   "benchmark_sha256": "864077aa4b1d2a2610abcedfe936be15fdbf959a0ef9986788849315943838a2",
   "code_sha256": {
-   "analysis/confirm.py": "abdec339eaefac4ddc6af05da3e6e41fd7fe01249f3e2c2994a5f1a254f75092",
+   "analysis/confirm.py": "1cfa579a473235aa7b8a6cc99537adeba36be63d06ceb173495eae5f15d3df8d",
    "analysis/r6_controlled.py": "cea5b156749b772b9eba4dacf7f6d1789d2ad2a33307d12579155ea13f3f0122",
-   "experiments/confirm.py": "e760fca3957d1ba47f320a3d714f46441e83c65898ab65efde674e043ac4c973",
+   "experiments/confirm.py": "e2550a8b73650fe5fc791fb9831216ff4a22331a230addb5cd7e99a2cf3c16cb",
    "experiments/r2_sweep.py": "e1d933d9c65044eb543da5b9bdd8f3449cfe28171c57d7e501e8d671eb17176f",
    "experiments/r5_recognition.py": "28d60c808d7a4ada498b404560a1d52b3573854a37363e59e9feb9358577d879",
    "experiments/r6_controlled.py": "6de4ab0fea32b916ed5d96380c6792343a5989a175b9e7d6df864c77f8323669",
@@ -28,6 +28,7 @@
   },
   "control_format": "v3mn",
   "format": "v3m",
+  "generic_format": "v1r",
   "model": {
    "file": "medgemma-2-E4B-it-Q4_K_M.gguf",
    "n_ctx": 4096,
@@ -76,8 +77,8 @@
   "split": "dev",
   "stages": {
    "items": {
-    "n": 720,
-    "requests": "6e3e6aa7271b14f294d472c925408e6af4c3463a1e7a4fd27c6a378e90c6df0a"
+    "n": 864,
+    "requests": "63e111cd4b0ce842622cfca28bf92fdf8063e3cbca4958b669907b9bef86a7b2"
    },
    "probes": {
     "n": 1296,
@@ -96,8 +97,8 @@
     "requests": "d5fc953cf612ba4368f24f185072a9d2115ac74551e45121b6ebd2087abb6997"
    },
    "think": {
-    "n": 50,
-    "requests": "8fb8807fc076eb6b244262093ba781abc39d68f2f0e823cd5d2664a5ad8944e8"
+    "n": 40,
+    "requests": "6f3f8e426f2ea11a04930fd088ebe87f6a92a0300a113617ea2e4eb57c4530cd"
    }
   },
   "think": [
@@ -116,12 +117,12 @@
   ]
  },
  "calls": {
-  "items": 720,
+  "items": 864,
   "probes": 1296,
   "recognition": 36,
   "seq": 288,
   "sweep": 2370,
-  "think": 50
+  "think": 40
  },
  "clusters": 30,
  "format": "v3m",
@@ -139,7 +140,7 @@
  },
  "longest_prompt_estimated_tokens": {
   "fresh": 1409,
-  "reasoning": 1276,
+  "reasoning": 1246,
   "recognition": 834,
   "sequential": 2832
  },
@@ -154,13 +155,13 @@
   "unaffected": 101
  },
  "room": {
-  "fresh": 3856,
+  "fresh": 3796,
   "reasoning": 1676,
   "recognition": 3996,
   "sequential": 3856
  },
  "scenarios": 36,
- "sha256": "bc85dd4495cc15d3d4ab1c5b2b0c780cfb5491ec77fb70d2714dd8e9274fae50",
+ "sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4",
  "split": "dev",
  "strata_at_revised_version": {
   "A": 14,
