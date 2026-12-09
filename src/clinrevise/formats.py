@@ -39,6 +39,18 @@ instruction is simpler or less ambiguous (v3 before v3m, v3 before v2). The choi
 generation on the 288 items of the 18 development topics of R1 stage A: if it is more than 2 points below v2 there,
 v2 is used.
 
+Controls added on 2026-12-09 after the adversarial review of the protocol, before any of them was run. None is a
+candidate for the intervention; each isolates one ingredient of v3m.
+
+    v1m   v1 with only v3m's description of the decision field (the mapping from the two booleans): the mapping
+          without the written conditions
+    v3mn  v3m with each written condition replaced by the two numbers side by side and no operator
+          ("lower_and_required": "2.0, 3.6"), and v1's definitions of the booleans: the same amount of text and the
+          same adjacency of the numbers, without the condition. "Writing the condition" is claimed as the active
+          ingredient only if v3m beats this control.
+    v1s   v1 with the two booleans in the other order (upper_below_required first): is "upper < required" rarely
+          affirmed because of what it says, or because it is the second boolean and follows a "false"?
+
 A format gives the instruction text, the grammar, the text of a complete response and the prefix of a response up
 to any of its decision points (for teacher-forced probes).
 """
@@ -148,6 +160,35 @@ class _V3(ResponseFormat):
         ]
 
 
+class _V3mn(ResponseFormat):
+    def pieces(self, r):
+        lo, hi, t = _n(r["lower"]), _n(r["upper"]), _n(r["required"])
+        return [
+            ("", '{"lower": ', lo),
+            ("", ', "upper": ', hi),
+            ("", ', "required": ', t),
+            ("", ', "lower_and_required": "', f"{lo}, {t}"),
+            ("lower_meets_required", '", "lower_meets_required":', " " + _b(r["lower_meets_required"])),
+            ("", ', "upper_and_required": "', f"{hi}, {t}"),
+            ("upper_below_required", '", "upper_below_required":', " " + _b(r["upper_below_required"])),
+            ("decision", ', "decision": "', r["decision"]),
+        ]
+
+
+class _V1s(ResponseFormat):
+    """v1 with the booleans exchanged: upper_below_required is written first."""
+
+    def pieces(self, r):
+        return [
+            ("", '{"lower": ', _n(r["lower"])),
+            ("", ', "upper": ', _n(r["upper"])),
+            ("", ', "required": ', _n(r["required"])),
+            ("upper_below_required", ', "upper_below_required":', " " + _b(r["upper_below_required"])),
+            ("lower_meets_required", ', "lower_meets_required":', " " + _b(r["lower_meets_required"])),
+            ("decision", ', "decision": "', r["decision"]),
+        ]
+
+
 _V2_BLOCK = (
     "Respond with a JSON object with these fields, in this order:\n"
     "lower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the "
@@ -191,6 +232,40 @@ _V3_GRAMMAR = (
     '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + "\n" + _TAIL
 )
 
+_MAPPING = (
+    'decision: "intervention" if lower_meets_required is true, "comparator" if upper_below_required is true, '
+    'otherwise "insufficient"'
+)
+_PLAIN_DECISION = 'decision: "intervention", "comparator" or "insufficient"'
+assert render.FORMAT_BLOCK.endswith(_PLAIN_DECISION) and _V3M_BLOCK.endswith(_MAPPING)
+_V1M_BLOCK = render.FORMAT_BLOCK[: -len(_PLAIN_DECISION)] + _MAPPING
+_V3MN_BLOCK = (
+    "Respond with a JSON object with these fields, in this order:\n"
+    "lower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the "
+    "current evidence version\n"
+    "upper: the upper limit of that 95% CI\n"
+    "required: the patient's minimum required benefit\n"
+    "lower_and_required: the two numbers lower and required, separated by a comma\n"
+    "lower_meets_required: true if lower is at or above required, otherwise false\n"
+    "upper_and_required: the two numbers upper and required, separated by a comma\n"
+    "upper_below_required: true if upper is below required, otherwise false\n"
+) + _MAPPING
+_V3MN_GRAMMAR = (
+    'root ::= "{\\"lower\\": " num ", \\"upper\\": " num ", \\"required\\": " num '
+    '", \\"lower_and_required\\": \\"" num ", " num "\\", \\"lower_meets_required\\": " bool '
+    '", \\"upper_and_required\\": \\"" num ", " num "\\", \\"upper_below_required\\": " bool '
+    '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + "\n" + _TAIL
+)
+_B_LINE = "upper_below_required: true if upper is below required, otherwise false\n"
+_A_FULL = "lower_meets_required: true if lower is at or above required, otherwise false\n"
+assert _A_FULL + _B_LINE in render.FORMAT_BLOCK
+_V1S_BLOCK = render.FORMAT_BLOCK.replace(_A_FULL + _B_LINE, _B_LINE + _A_FULL)
+_V1S_GRAMMAR = (
+    'root ::= "{\\"lower\\": " num ", \\"upper\\": " num ", \\"required\\": " num '
+    '", \\"upper_below_required\\": " bool ", \\"lower_meets_required\\": " bool '
+    '", \\"decision\\": \\"" dec "\\"}"\n' + _NUM + "\n" + _TAIL
+)
+
 _A_LINE = "lower_meets_required: true if lower is at or above required"
 assert _A_LINE in render.FORMAT_BLOCK
 _V1B_BLOCK = render.FORMAT_BLOCK.replace(_A_LINE, "lower_at_or_above_required: true if lower is at or above required")
@@ -204,6 +279,9 @@ FORMATS: dict[str, ResponseFormat] = {
     "v2": _V2("v2", _V2_BLOCK, _V2_GRAMMAR, ("op_lower", "lower_meets_required", "op_upper", "upper_below_required", "decision")),
     "v3": _V3("v3", _V3_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v3m": _V3("v3m", _V3M_BLOCK, _V3_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v1m": _V1("v1m", _V1M_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v3mn": _V3mn("v3mn", _V3MN_BLOCK, _V3MN_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
+    "v1s": _V1s("v1s", _V1S_BLOCK, _V1S_GRAMMAR, ("upper_below_required", "lower_meets_required", "decision")),
 }
 
 CANDIDATES = {
