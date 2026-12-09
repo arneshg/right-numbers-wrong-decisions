@@ -1,0 +1,30 @@
+held-out plan computed now: 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803
+   scenarios 158, patients 632, calls {'items': 3792, 'sweep': 9834, 'probes': 5688, 'seq': 1264, 'recognition': 158, 'think': 240, 'controlled': 18825}
+   longest prompts (estimated tokens) {'fresh': 1554, 'sequential': 3119, 'reasoning': 1419, 'recognition': 989, 'probes': 1591}; room {'fresh': 3796, 'sequential': 3856, 'reasoning': 1676, 'recognition': 3996, 'probes': 4076}; too long: none
+the same plan in a fresh process (PYTHONHASHSEED=1): 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803 (the two processes agree)
+stored plan file: 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803 (the same)
+protocol frozen: True; plan named in the protocol: 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803
+   the run would start
+requests rebuilt for the searches: items 3792, sweep 9834, probes 5688, seq 1264, recognition 158, think 240, controlled 18825; every stage has the request digest the plan holds
+lines searched for: 159 descriptions of held-out topics (157 distinct texts; 158 occur in the planned prompts), 4 longest ASCII stretches, 52 rows of the second controlled set; checked against 3964 distinct lines of development prompts and 163 of the first controlled set
+   none of them occurs in the development material
+searched: 96 files, 321.8 MB, under runs/, results/
+request keys of reserved material, computed offline: 149964 (identity = SHA-256 of the weights|server build; builds: the plan's b12774-171527522; no other is named in the files)
+   medgemma2-e4b-q4km, build b12774-171527522: requests of the plan 32707 (rendering of probes 1896, rendering of sweep 3278, rendering of controlled 8175, chat of items 3792, chat of think 240, chat of seq 1264, chat of recognition 158, chat of seq with another earlier answer 13904); other requests for the same material: chat 0, rendering 17281
+   gemma4-e4b-udq4kxl, build b12774-171527522: requests of the plan 2057 (rendering of probes 632, rendering of controlled 1425); other requests for the same material: chat 19358, rendering 28573
+   medgemma2-e4b-udq4kxl, build b12774-171527522: requests of the plan 2057 (rendering of probes 632, rendering of controlled 1425); other requests for the same material: chat 19358, rendering 28573
+cache files (lines that begin {"key": ...): 4, with 42016 records
+   runs/cache/gemma4-e4b-udq4kxl.jsonl: 1810 records, 0 with a reserved key
+   runs/cache/medgemma2-e4b-q4km.jsonl: 32270 records, 0 with a reserved key
+   runs/cache/medgemma2-e4b-q4km_confirm_dev.jsonl: 6126 records, 0 with a reserved key
+   runs/cache/medgemma2-e4b-udq4kxl.jsonl: 1810 records, 0 with a reserved key
+"key" fields in result rows: 29602 in 29 files, 0 of them reserved
+self-test on development material: keys of the development plan's requests found in the files: rendering of probes 432 of 432, rendering of sweep 790 of 790, chat of items 864 of 864, chat of think 40 of 224, chat of seq 221 of 288, chat of recognition 36 of 36, chat of seq with another earlier answer 66 of 3168
+   development twins of the lines found in the files: 36 of 36 topic descriptions, 50 of 50 rows of the first controlled set
+files under runs/, results/ with reserved material where it must not be: none
+held-out output and cache files: none
+git HEAD 55fe44d41e23090d8cc042d2f401c5d0fca6d35a; hashed files (29) with uncommitted changes: none
+the lock reads the protocol as frozen under plan 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803
+files of the queue (3) with uncommitted changes: none
+FREEZE CHECK: PASS
+rc=0

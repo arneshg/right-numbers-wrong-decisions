@@ -982,3 +982,48 @@ material only; the gate refuses a file that holds a reserved row.
 form. What they answer has not been looked at: the rows are not analysed before the confirmatory run is complete,
 and then as development material beside the held-out probes. In the frozen queue the same two lines find their
 rows present and make no new call; the gate then runs the held-out probes.
+
+### FREEZE of the confirmatory protocol (2026-12-09, 21:45)
+
+**The freeze.** Commit `55fe44d41e23090d8cc042d2f401c5d0fca6d35a` (2026-12-09 21:45:07, pushed to
+`research/evidence-revision`) holds `docs/PROTOCOL.md` with the status paragraph "FROZEN on 2026-12-09" and
+`benchmark/confirm_plan_heldout.json`. Plan SHA-256
+`473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803`. The code and inputs the plan hashes are those of
+commit `9aa797d`; the analysis file has SHA-256 `8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8`.
+The 48 hours for the start and the 7 days for completeness count from the freeze commit.
+
+**The check.** `scripts/freeze_check.py --fmt v3m --strict` at 21:46 on the frozen tree ended "FREEZE CHECK: PASS"
+(its output, without the list of files not searched, is `verification/freeze_check_2026-12-09.txt`):
+
+* the plan computed in two processes with different hash seeds, the stored plan and the plan named in the protocol
+  are the same hash, and the lock reads the protocol as frozen under it;
+* every stage rebuilt for the search has the request digest the plan holds;
+* 149,964 cache keys of reserved requests (the plan's requests for the three registered models, and the same
+  material under the other models' identities) were tested against 42,016 records in 4 cache files and 29,602 keys
+  in 29 result files: none is present;
+* 159 descriptions of held-out topics and 52 rows of the second controlled set, none of which occurs in any
+  development prompt, were searched for in 96 text files under `runs/` and `results/` (321.8 MB): none is present;
+  the same search finds the development twins of these lines (36 of 36 topics, 50 of 50 rows), so it can find them;
+* no held-out output file and no held-out cache file exists;
+* the 29 hashed files and the 3 files of the queue are committed as they stand.
+
+**The model files**, hashed with `shasum -a 256` at 18:12 (and again by a reviewer at 20:52):
+`medgemma-2-E4B-it-Q4_K_M.gguf` `dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f`;
+`medgemma-2-E4B-it-UD-Q4_K_XL.gguf` `a197e29718b3195847f858c85063a519758ecaf4a1e4ecf549843c05c2b4e551`;
+`gemma-4-E4B-it-UD-Q4_K_XL.gguf` `3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80`. All three are the
+registered values. The confirmatory script hashes the file again at every held-out start.
+
+**Not bound by the hash, recorded here.** Python 3.12.13 with the 57 distributions listed in
+`verification/environment_2026-12-09.txt` (numpy 2.5.5, pandas 3.1.2, scipy 1.18.1, requests 2.34.2); llama.cpp
+1.1.0 from Homebrew, pinned today against an upgrade (server build `b12774-171527522`); the server's default
+sampler settings as read from `/props` (R7b). Free disk at the freeze 6.3 GB, after removing the activation arrays
+under `runs/acts/` (1.0 GB, not committed, rebuilt by `tools/actx` and `mech/`; their analyses are R8 to R8c and the
+tables they produced are kept).
+
+**What is frozen and what is not.** Frozen: the protocol, the 23 code files and 3 input files in the plan, the
+benchmark file, the requests. Not frozen: this ledger, the manuscript, figures, the demonstration, the queue
+runner, the freeze check, and anything under `mech/` and `tools/`. No value of the second controlled set and no
+held-out topic is given to the activation tool before the confirmatory analysis has been run.
+
+**The run.** `runs/queue_heldout.txt` (commit `9aa797d`) is installed as `runs/queue.txt` and started with
+`scripts/queue_runner.sh` after this entry is committed. Its log is `runs/queue.log`.
