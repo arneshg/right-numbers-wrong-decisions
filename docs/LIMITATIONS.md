@@ -70,7 +70,16 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
   too narrow. The ledger states the denominator beside each number.
 - **Controlled intervals are the author's numbers.** The functional form of the first comparison was found on one
   set of hand-chosen values and is checked on a second set fixed before it was run. That is a replication on other
-  numbers by the same author in the same wording, not an independent confirmation.
+  numbers by the same author in the same wording, not an independent confirmation. Before that replication the same
+  form had been seen three times on development material: on real evidence, on the first controlled set, and on a
+  factorial grid of 1,344 controlled intervals built for the activation analysis (93.9% of its prompts are answered
+  as "lower limit above zero and requirement below the point estimate"). The third look came after the
+  replication's conditions were written and did not change them.
+- **Criteria were tightened after the rehearsal was seen.** A review of the protocol after the rehearsal led to
+  stricter or more exactly defined criteria (a fixed order for the further sentences of the primary hypothesis,
+  exact rules where a rate is 0% or 100%, the revision-in-context hypothesis judged on the primary endpoint and
+  only on a complete stage). None was loosened and no held-out output existed, but they were written by someone who
+  had seen the development numbers.
 - **Activation analyses are descriptive.** Reading a variable from the residual stream shows that the information
   is available at a position, not that the model computes or uses it. Interventions touch one position.
 

@@ -250,7 +250,8 @@ def main() -> None:
     ap.add_argument("--tag", default="medgemma2-e4b-q4km")
     ap.add_argument("--displays", nargs="+", default=list(DISPLAYS), choices=DISPLAYS)
     ap.add_argument("--name", default="r6_controlled")
-    ap.add_argument("--design", default="d1", choices=sorted(DESIGNS), help="d1: the values of R6; d2: the second set, for the confirmatory stage")
+    ap.add_argument("--design", default="d1", choices=["d1"],
+                    help="d1: the values of R6. The second set (d2) is reserved: it is run through experiments/confirm.py only, under the frozen plan")  # fmt: skip
     ap.add_argument("--wording", default="v1", choices=WORDINGS, help="another wording of the full display (give the run its own --name)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and two prompts; do not contact the model")
     ap.add_argument("--every", type=int, default=1, help="development smoke runs of the first design: every K-th probe only (give the run its own --name)")

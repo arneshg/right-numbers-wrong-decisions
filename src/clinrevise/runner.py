@@ -165,15 +165,15 @@ def load_results(path: str | Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     p = Path(path)
     if p.exists():
-        with open(p, encoding="utf-8") as fh:
+        with open(p, encoding="utf-8", errors="replace") as fh:  # a write cut inside a character must not stop a resume
             for line in fh:
                 line = line.strip()
                 if line:
                     try:
                         r = json.loads(line)
                     except json.JSONDecodeError:
-                        continue
-                    out[r["call_id"]] = r
+                        continue  # a torn line: the call is run again
+                    out.setdefault(r["call_id"], r)  # the first row of an id is kept, as in the analysis
     return out
 
 
@@ -198,8 +198,8 @@ def _refuse_stale(out_path: Path, stale: list[str]) -> None:
     if stale:
         raise RuntimeError(
             f"{len(stale)} rows of {out_path.name} were produced by a different request from the one now defined under "
-            f"the same id (first: {stale[0]}). A result is never reused for another prompt, token limit or model: "
-            "write to a new file (--name) or remove the old rows."
+            f"the same id (first: {stale[0]}). A result is never reused for another prompt, token limit or model, and "
+            "nothing is overwritten: the stage stops here."
         )
 
 
@@ -221,13 +221,18 @@ def _execute(server: LlamaServer, c: Call) -> dict:
 
 
 def run_calls(server: LlamaServer, calls: Iterable[Call], out_path: str | Path, *,
-              progress: Callable[[str], None] | None = print, every: int = 25) -> dict[str, dict]:  # fmt: skip
-    """Execute every call not yet in ``out_path``; return all results keyed by call id."""
+              progress: Callable[[str], None] | None = print, every: int = 25, plan_hash: str | None = None) -> dict[str, dict]:  # fmt: skip
+    """Execute every call not yet in ``out_path``; return all results keyed by call id.
+
+    Reserved material (lock.py) is refused unless ``plan_hash`` is the hash named in the frozen protocol. A call that
+    cannot be completed, or whose prompt and answer reach the context size, raises: no row is written for it and the
+    stage stops there (FRAMEWORK.md section 5).
+    """
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     calls = list(calls)
     if any(lock.reserved(c.meta) for c in calls):
-        lock.require_frozen("a held-out or second-set call")
+        lock.require_frozen("a held-out or second-set call", plan_hash)
     done = load_results(out_path)
     _refuse_stale(out_path, [c.call_id for c in calls
                              if c.call_id in done and done[c.call_id].get("key") != server.chat_key(c.messages, **_chat_kwargs(c))])  # fmt: skip
@@ -271,13 +276,16 @@ class Probe:
 
 
 def run_probes(server: LlamaServer, probes: Iterable[Probe], out_path: str | Path, *,
-               progress: Callable[[str], None] | None = print, every: int = 100) -> dict[str, dict]:  # fmt: skip
-    """Next-token probabilities after a teacher-forced response prefix. One token is generated per probe."""
+               progress: Callable[[str], None] | None = print, every: int = 100, plan_hash: str | None = None) -> dict[str, dict]:  # fmt: skip
+    """Next-token probabilities after a teacher-forced response prefix. One token is generated per probe.
+
+    Reserved material is refused unless ``plan_hash`` is the hash named in the frozen protocol.
+    """
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     probes = list(probes)
     if any(lock.reserved(p.meta) for p in probes):
-        lock.require_frozen("a held-out or second-set probe")
+        lock.require_frozen("a held-out or second-set probe", plan_hash)
     done = {r["call_id"]: r for r in load_results(out_path).values()}
     _refuse_stale(out_path, [p.probe_id for p in probes
                              if p.probe_id in done and done[p.probe_id].get("key") != server.first_token_key(p.messages, N_PROBS, p.prefill)])  # fmt: skip

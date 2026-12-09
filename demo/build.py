@@ -206,8 +206,7 @@ def main() -> None:
         sys.path.insert(0, str(ROOT / "src"))
         from clinrevise import lock
 
-        if not lock.is_frozen():
-            raise SystemExit("held-out outputs do not exist before the protocol is frozen")
+        lock.require_reported("a page built from held-out outputs")  # not before the analysis of a complete run
     runs = ROOT / "runs"
     items = [Path(p) for p in args.items] if args.items else [runs / f"confirm_{args.split}_items_{args.tag}.jsonl"]
     sweep = Path(args.sweep) if args.sweep else runs / f"confirm_{args.split}_sweep_{args.tag}.jsonl"

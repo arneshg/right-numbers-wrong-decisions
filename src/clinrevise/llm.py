@@ -145,7 +145,10 @@ class Cache:
 
 
 class LlamaServer:
-    def __init__(self, base_url: str, identity: ModelIdentity, cache: Cache | None = None, timeout: float = 1800.0):
+    # One read may take long: a reasoning answer at its token limit needs minutes at normal speed and has needed over
+    # an hour when the machine was under memory pressure. The governor of the queue stops a server that stays paused,
+    # so a long limit costs nothing.
+    def __init__(self, base_url: str, identity: ModelIdentity, cache: Cache | None = None, timeout: float = 14400.0):
         self.base = base_url.rstrip("/")
         self.identity = identity
         self.cache = cache

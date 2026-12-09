@@ -21,7 +21,9 @@ the layout of this repository's run files, so the existing analysis reads it:
     python analysis/r6_controlled.py medgemma2-e4b-bf16 r6_controlled d1
 
 Needs about 18 GB of GPU memory at bfloat16 (or two smaller GPUs with --device-map auto). The second set of
-controlled values (--design d2) is refused until docs/PROTOCOL.md is frozen, like everywhere else in this project.
+controlled values (--design d2) is reserved for the confirmatory run: this script refuses it until the confirmatory
+analysis has been run on a complete run (results/confirm_heldout_summary_medgemma2-e4b-q4km.json says so). After
+that it is a replication on other weights, outside the protocol, and is to be labelled exploratory.
 
 Not in this script: free generation, the benchmark items, the larger checkpoint. Ask for them once this runs.
 """
@@ -119,7 +121,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, default=0, help="only the first N probes (a trial run)")
     args = ap.parse_args()
     if args.design == "d2":
-        lock.require_frozen("the second set of controlled intervals")
+        lock.require_reported("the second set of controlled intervals on other weights")
 
     import torch
     from transformers import AutoTokenizer

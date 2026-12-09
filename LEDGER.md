@@ -696,3 +696,126 @@ from R2: median absolute difference 2.6e-7, 99th percentile 0.011, largest 0.019
 790. All activations finite.
 
 **What this is.** The input of the read-out and patching analyses, which are descriptive. No result yet.
+
+### R8a — what the model answers on the factorial grid, and layer-wise read-outs (2026-12-09)
+
+**What ran.** `mech/decode_controlled.py` on the activations of R8 (the factorial grid of 1,344 controlled
+intervals; activations extracted at 15:21). Output `results/mech_decode_controlled_medgemma2-e4b-q4km.txt`,
+`results/mech_decode_controlled_a.csv` and `.json`. No model call beyond R8.
+
+**The model's answers on the grid.** This is a third look at the form of the first comparison on development
+material, after R2 and R6, and it came after the replication criteria of the protocol were written (protocol draft
+2, 08:00). The model answers "true" in 462 of the 1,344 prompts: in 89.6% of those with a lower limit above zero
+and the requirement below the point estimate, in 8.9% of those with a lower limit above zero and the requirement at
+or above the point estimate, and in none with a lower limit at or below zero. Its answer equals "lower limit above
+zero and requirement below the point estimate" in 93.9% of the prompts and the stated rule in 74.6%. The grid uses
+values in the style of the first controlled set. No value of the second set was used.
+
+**Read-outs.** For every layer, a logistic regression on 64 principal components of the last-token residual, trained
+with one lower limit left out and tested on it. Lower limit above zero: accuracy 1.00 at every layer. The rule's own
+comparison (requirement at or below the lower limit) among the prompts the model answers "true", at the two
+requirements either side of the unseen lower limit (196 cells): 0.51 at layers 0 and 6, 0.71 at layer 12, 0.94 at
+layer 14, 1.00 at layers 16 and 24, 0.95 at layer 41. The same read-out on shuffled labels: 0.47 to 0.58 (AUROC).
+
+**Reading.** From the middle of the network on, the position at which the model writes "true" carries, in linearly
+readable form, whether the rule's comparison holds, and the answer does not follow it. A read-out shows that the
+information is available at a position. It does not show that the model computes or uses it, and both numbers of
+the comparison stand in the model's own answer a few tokens earlier. One 4-bit conversion; descriptive; no test.
+
+### Review of protocol draft 3, the code and the rehearsal output before the freeze (2026-12-09)
+
+**What was done.** Three reviewers worked independently, each with the protocol, the code and the rehearsal's files
+and no model: one on the statistics (it recomputed the rehearsal's numbers from the raw rows without the analysis
+code), one on the agreement of text and code (with dry runs of the analysis in a scratch copy, rehearsal rows
+standing in for held-out rows), one on the integrity of the freeze (what the plan hash binds, what the lock stops,
+whether reserved material had reached a model). 50 findings: 1 blocking, 34 to be fixed, 15 notes. A second pass
+that was to verify each finding independently did not run (the session's usage limit), so the author checked each
+against the code and ruled. Their reports are in the session record.
+
+**What they confirmed.** Every number of the rehearsal report recomputed from the raw rows without the analysis
+code, with no disagreement. The bootstrap functions agree to the last digit with an independent row-level
+implementation fed the same draws. The held-out sample and every count of the protocol reproduce from the frozen
+benchmark file. No reserved material has reached a model: no held-out or second-set request key is in any cache,
+none is in a run file, and the activation tool's prompt files hold development topics and first-set-style grids
+only. Requests repeated in two development runs gave identical probabilities to six decimals and identical text.
+
+**What changed** is listed in protocol section 12, items 20 to 33. The blocking finding: hypothesis H5 was judged
+on the sequential stage, which the completeness rule did not cover, so a stage that had stopped part-way would have
+been scored as failures. One finding concerns this ledger: R8 said "no result yet" although the model's answers on
+the factorial grid had been read; they are now in R8a, and the protocol says that the grid was a third look at the
+form of the first comparison.
+
+**No model call was needed for the changes**, with one exception recorded as R7b below. No held-out topic and no
+probe of the second controlled set had been run when they were made.
+
+### R7b — the sampled reasoning arm with min-p set to zero (2026-12-09)
+
+**Why.** The review found that the sampled reasoning arm set temperature 1.0, top-p 0.95, top-k 64 and a seed and
+left every other sampler setting to the server. Read from the server's `/props` on 2026-12-09: this build's default
+min-p is 0.05 (its defaults for temperature, top-k and top-p are those of the model card; the other samplers in its
+chain are neutral: typical-p 1.0, repeat penalty 1.0, presence and frequency penalties 0, DRY off, XTC probability
+0, top-n-sigma off). The model card's sampler has no min-p. The confirmatory request now sets min-p to 0
+(`experiments/confirm.py`, `SAMPLER`). This is the only change to a request since the rehearsal; the stage digests
+of the development plan are otherwise identical to the stored ones (items, sweep, probes, sequential, recognition).
+
+**What ran.** `experiments/r7b_sampler_check.py`: the ten sampled reasoning calls of the rehearsal's subsample with
+the new request, 18:08 to 18:17, about 52 s per call. File `runs/r7b_sampler_minp0_medgemma2-e4b-q4km.jsonl`. The
+rehearsal's rows were not touched. Development topics only.
+
+**Result.** Decisions correct 10 of 10, as in the rehearsal with min-p 0.05. The answer object after the reasoning
+is the same text in all ten. The reasoning differs: 740 new tokens on average against 899; none unfinished.
+
+**Reading.** The change makes the arm what the protocol calls it. On these ten items it changed no decision.
+
+### Dry run of the held-out analysis on stand-in rows (2026-12-09)
+
+**What ran.** `scripts/dry_run_copy.py` builds a scratch copy of the project in which the rehearsal's rows stand in
+for held-out rows, the second controlled set has the real design values with synthetic probabilities, and a plan
+and a frozen status paragraph exist inside the copy only. `analysis/confirm.py --split heldout --fmt v3m` was run in
+that copy, with the analysis file as it is frozen, in these states. No model call; nothing reserved was sent
+anywhere.
+
+| State of the copy | What the analysis did |
+|---|---|
+| Complete | Ran to the end: frozen state confirmed, H1 to H5, the second set with all five wordings, both displays and the decision step, probes by position, recognition, subsample |
+| Another model, complete, synthetic rows with the development pattern | Reported its two stages; verdict "same pattern" |
+| Another model, second set following the stated rule, probes unchanged | Verdict "no conclusion" |
+| Another model, 32 probes missing | "INCOMPLETE"; verdict "no conclusion" |
+| Main model, one sweep row missing | "NOT EVALUABLE", nothing reported; the same when the other model's report is asked for |
+| Sequential stage, 20 answers of v3m missing | H5 "NOT EVALUABLE: 20 of 144 calls are missing"; everything else evaluated |
+| Sequential file absent | H5 "NOT EVALUABLE: the sequential stage has no rows" |
+| Format v3 given in place of v3m | Stopped: "the formats given are not the plan's" |
+| `--control-model` with the main model's tag; another tag without it | Stopped, both |
+| Analysis file edited after the freeze | Stopped: "analysis/confirm.py is not the file the plan hashed"; with `--amended` it ran under the heading "amended analysis, not the frozen one" |
+| Topic table edited | Stopped: "benchmark/topics.jsonl is not the file the plan hashed" |
+
+**What this shows.** The branches of the analysis that the rehearsal cannot reach run, and the refusals refuse. It
+shows nothing about the model.
+
+### R7, addendum — every analysis of the rehearsal's outputs (2026-12-09)
+
+The rehearsal's model calls were made once (R7). Its outputs were analysed six times, each time with the whole
+analysis file after a change to it. Entry R7 says "run once"; that was true when it was written, at the first run.
+
+| Run | Time | SHA-256 of `analysis/confirm.py` | What had changed in the file |
+|---|---|---|---|
+| 1 | 15:35 | `b509b594…` (commit `9c96b83`) | Since the rehearsal's plan (`1cfa579a…`, commit `4e5c171`): three descriptive tables, the counts behind H2, UTF-8 reading, a sample without both roles |
+| 2 | 15:43 | `0de312d9…` (commit `5155057`) | The report of the controlled stage became a function; label for other models. Summary identical to run 1 |
+| 3 | 16:19 | `bb3b05a0…` (not committed) | After the statistics review: exact rules for every criterion, the fixed order of H1's sentences, H5 on BSRA and only on a complete stage, the pattern of another model, the extra blocks of the controlled stage |
+| 4 | 18:01 | `5f6c5aab…` (not committed) | After the two other reviews: the frozen-state check, robust reading, the first failing step and cost for every format, how each exact rule decided |
+| 5 | 18:17 | `48e473f3…` (not committed) | No output file read before the frozen-state check; candidate mass printed under H3 |
+| 6 | 18:19 | `0ac29830…` | Blank lines skipped in two input files. Report identical to run 5 except the line with the file's hash |
+
+Every number of R7 and of protocol section 8 is the same in all six. What differs between run 2 and run 6 in the
+verdicts on the development sample: the sentence "under format v3m the decisions follow the stated rule" is no
+longer licensed (v3m is 144 of 144, but 20 clusters hold an affected item and the exact rule at 90% needs 36), and
+the second condition of H5 is not met (no item differs between the conditions, but 30 clusters cannot bound a 5%
+share at 0.625%; 99 are needed). Both are consequences of the sample's size, stated in the protocol; the held-out
+sample has 75 clusters with an affected item and 101 in all.
+
+Archived: `results/confirm_dev_report_medgemma2-e4b-q4km.txt` (SHA-256 `4e4659c8…`) and
+`results/confirm_dev_summary_medgemma2-e4b-q4km.json` (`b5e27f43…`), both from run 6. Additions to the report since
+run 2 that carry a number not in R7: first failing step of each wrong answer, v3mn 27 at comparison b and 1 at the
+numbers, v1r 25 at comparison b, 11 at the decision and 4 at comparison a; revision and preservation of v3mn 76.7
+and 82.2, of v1r 67.4 and 74.3; generation seconds per answer (median) 5.4 for v1, 8.4 for v3m, 8.6 for v3mn, 12.5
+for v1r.

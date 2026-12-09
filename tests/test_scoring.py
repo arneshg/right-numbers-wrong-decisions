@@ -270,13 +270,51 @@ def test_reserved_material_is_locked_until_the_protocol_is_frozen(tmp_path, monk
     run_calls(srv, [dev], tmp_path / "c.jsonl", progress=None)  # development material is never locked
     assert srv.n == 1
     h = "ab" * 32
-    proto.write_text(f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n")
+    # the words of a frozen status line quoted elsewhere in the document, or a mark without a hash, open nothing
+    proto.write_text(f"# Protocol\n\nStatus: **DRAFT.** When frozen the line will read: Status: **FROZEN** on a date; plan sha256 `{h}`.\n\n"
+                     f"Section 9 quotes it again:\n\nStatus: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n")  # fmt: skip
+    assert not lock.is_frozen() and lock.frozen_plan_hash() is None
+    proto.write_text("Status: **FROZEN** on 2026-12-10.\n")
+    assert not lock.is_frozen()
+    with pytest.raises(SystemExit, match="locked"):
+        run_calls(srv, [held], tmp_path / "a.jsonl", progress=None, plan_hash=h)
+    assert srv.n == 1
+    # frozen: the status paragraph begins with the mark and names the hash, wherever the paragraph is wrapped
+    proto.write_text(f"# Protocol\n\nStatus: **FROZEN** on 2026-12-10; plan sha256\n`{h}`. More words of the same paragraph.\n\nText.\n")
     assert lock.is_frozen() and lock.frozen_plan_hash() == h
     lock.require_frozen("x", h)
     with pytest.raises(SystemExit, match="not the plan named"):
         lock.require_frozen("x", "cd" * 32)
-    run_calls(srv, [held], tmp_path / "a.jsonl", progress=None)
+    # reserved material needs the plan hash even after the freeze: no other script may send it
+    with pytest.raises(SystemExit, match="experiments/confirm.py only"):
+        run_calls(srv, [held], tmp_path / "a.jsonl", progress=None)
+    with pytest.raises(SystemExit, match="experiments/confirm.py only"):
+        run_probes(srv, [Probe("p1", [{"role": "user", "content": "q"}], "", {"true": " true"}, {"design": "d2"})], tmp_path / "b.jsonl", progress=None)
+    with pytest.raises(SystemExit, match="not the plan named"):
+        run_calls(srv, [held], tmp_path / "a.jsonl", progress=None, plan_hash="cd" * 32)
+    assert srv.n == 1
+    run_calls(srv, [held], tmp_path / "a.jsonl", progress=None, plan_hash=h)
     assert srv.n == 2
+    # work outside the plan on reserved material waits for the analysis of a complete run
+    summary = tmp_path / "summary.json"
+    monkeypatch.setattr(lock, "SUMMARY", summary)
+    monkeypatch.setattr(lock, "ROOT", tmp_path)
+    with pytest.raises(SystemExit, match="waits until"):
+        lock.require_reported("a replication")
+    summary.write_text('{"complete": false}')
+    with pytest.raises(SystemExit, match="waits until"):
+        lock.require_reported("a replication")
+    summary.write_text('{"complete": true}')
+    lock.require_reported("a replication")
+
+
+def test_results_file_keeps_the_first_row_of_an_id_and_skips_a_torn_line(tmp_path):
+    from clinrevise.runner import load_results
+
+    f = tmp_path / "r.jsonl"
+    f.write_bytes(b'{"call_id": "a", "x": 1}\n{"call_id": "a", "x": 2}\n{"call_id": "b", "x": {"y": 1}\n{"call_id": "c", "x": "\xe2\x89')
+    got = load_results(f)
+    assert set(got) == {"a"} and got["a"]["x"] == 1
 
 
 def test_modes_and_sampler_change_the_request_but_not_the_default():

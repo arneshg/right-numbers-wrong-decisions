@@ -152,7 +152,7 @@ def read_table(path: Path) -> pd.DataFrame:
 
 def analyse() -> None:
     out = {}
-    for kind in ("gate", "point", "control"):
+    for kind in ("gate", "point", "control", "control_third"):  # control_third: every third pair of the control set
         path = ACTS / f"patch_{kind}.tsv"
         if not path.exists():
             continue

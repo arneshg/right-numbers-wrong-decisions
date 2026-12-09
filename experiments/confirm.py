@@ -4,8 +4,9 @@ for the single run on held-out topics.
     python experiments/confirm.py --split dev --fmt v3m --stage plan
     python experiments/confirm.py --split dev --fmt v3m --stage items sweep probes seq recognition think
 
-Stages (each resumable; each writes runs/confirm_<split>_<stage>_<model tag>.jsonl). The first three carry the
-hypotheses and are run first; the analysis refuses to run until every planned call of theirs is present.
+Stages (each resumable; each writes runs/confirm_<split>_<stage>_<model tag>.jsonl). The first three carry H1 to H4
+and the replication and are run first; the analysis evaluates nothing until every planned call of theirs is present.
+H5 is carried by the sequential stage and is evaluated only if that stage is complete as well.
 
     items        free generation, fresh: the default format and the chosen format at the earlier and the revised
                  version; the control format and the generic reasoning-field format at the revised version
@@ -26,10 +27,14 @@ it has. All four patients of the scenario are used.
 What freezing binds. The plan hash covers, for every stage, every complete request that does not depend on a model
 output (messages, text written into the response, grammar, token limit, decoding), the sequential requests built
 with reference answers in place of the model's own, the SHA-256 of every source file that builds a prompt or
-analyses a result, and the SHA-256 of the frozen benchmark file, against which the sampled scenarios are checked.
-Held-out topics and the second set of controlled intervals are refused unless docs/PROTOCOL.md is marked frozen and
-names this hash, and unless the server reports the build and the context size named in the plan. The held-out run
-uses a cache file of its own.
+analyses a result, of the frozen benchmark file against which the sampled scenarios are checked, and of three
+further inputs: the topic table (the units of every interval), the development scenarios (on which the
+evidence-blind answer of H5 is fitted) and the script that starts the server (its flags). Held-out topics and the
+second set of controlled intervals are refused unless docs/PROTOCOL.md is marked frozen and names this hash, unless
+the model file has the registered SHA-256 (the file is hashed at the start of every held-out invocation), and
+unless the server reports the build and the context size named in the plan. The held-out run uses a cache file of
+its own. A model other than the main one receives the default format's probes and the second controlled set in the
+benchmark's wording only; any other request for it is refused here.
 
 Nothing here looks at a model output to decide what to run, with one exception stated in the protocol: the
 sequential stage needs the model's own earlier answer, and an item whose earlier answer is invalid has no sequential
@@ -53,7 +58,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from clinrevise import conditions, lock, plans, render  # noqa: E402
 from clinrevise.formats import CANDIDATES, FORMATS, free_form, with_format  # noqa: E402
-from clinrevise.llm import KNOWN_MODELS, Cache, LlamaServer, open_append  # noqa: E402
+from clinrevise.llm import KNOWN_MODELS, Cache, LlamaServer, open_append, sha256_file  # noqa: E402
 from clinrevise.runner import N_PROBS, Call, Probe, _chat_kwargs, load_results, run_calls, run_probes  # noqa: E402
 from clinrevise.topics import eligible_topics  # noqa: E402
 
@@ -80,10 +85,19 @@ PLAIN_MAX_TOKENS = 400
 FREE_MAX_TOKENS = 500
 REASONING_FIELD_MAX_TOKENS = 280
 THINK_SEED = 20261210
-SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 64, "seed": 20261210}  # the model card's recommended sampler
+# The model card's recommended sampler: temperature 1.0, top-p 0.95, top-k 64 and nothing else. This build of the
+# server adds a min-p of 0.05 by default (read from /props on 2026-12-09), so it is set to zero in the request; the
+# other samplers in the server's chain are neutral at their defaults (recorded with every run in the run-info file).
+SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 64, "seed": 20261210, "extra": {"min_p": 0.0}}
+MAIN_MODEL = "medgemma-2-E4B-it-Q4_K_M.gguf"
+MAIN_TAG = KNOWN_MODELS[MAIN_MODEL][1]
 SERVER_BUILD = "b12774-171527522"
 N_CTX = 4096
-CHARS_PER_TOKEN = 2.6  # the smallest ratio among 288 development prompts is 2.79 (median 3.08): 2.6 over-estimates every length
+# Characters per token, for a length bound without a tokenizer. Smallest ratios seen in the rehearsal: 2.77 (fresh),
+# 2.76 (sequential), 2.58 (recognition; median over all prompts 3.08). The bound therefore over-estimates the fresh,
+# sequential and reasoning prompts, which are the ones with limited room; a recognition prompt can exceed its
+# estimate by a few tokens, against room of about 4,000 for prompts of about 800.
+CHARS_PER_TOKEN = 2.6
 CONFIRMATORY = ("items", "sweep", "controlled")
 STAGES = (*CONFIRMATORY, "probes", "seq", "recognition", "think")
 CODE_FILES = (
@@ -91,6 +105,9 @@ CODE_FILES = (
     "experiments/confirm.py", "experiments/r2_sweep.py", "experiments/r5_recognition.py", "experiments/r6_controlled.py",
     "analysis/confirm.py", "analysis/r6_controlled.py",
 )  # fmt: skip
+# Inputs that are not code but decide a result: the units of inference of every interval, the training table of the
+# evidence-blind answer of H5, and the server's flags.
+INPUT_FILES = ("benchmark/topics.jsonl", "benchmark/scenarios_dev.jsonl", "scripts/serve.sh")
 
 
 def sha_file(path: Path) -> str:
@@ -194,8 +211,8 @@ def _one(t, sc, p, stratum: str, mode: str, max_tokens: int, arm: str, fmt: str 
 
 def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
     """Four answers to each sampled item: reasoning (greedy), reasoning (sampler), the same object without a grammar,
-    and a free-form explanation that ends with a decision line (reasoning off). The structured formats, the one
-    with a generic reasoning field among them, are answered for every item in the items stage.
+    and a free-form explanation that ends with a decision line (reasoning off). The structured formats, the one with
+    a generic reasoning field among them, are answered for every item in the items stage.
     """
     out = []
     for k, t, sc, p in plans.stratified_sample(items, per_stratum, v=1, seed=THINK_SEED, max_per_topic=2):
@@ -213,9 +230,9 @@ def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
 def controlled_probes(v1_only: bool = False) -> list[Probe]:
     """The second set of controlled intervals.
 
-    Main model: the benchmark's wording with and without the point estimate (all three steps), and the four wording
-    arms (the two comparisons; the decision step is not probed in the arms). Control models: the benchmark's wording
-    with the point estimate only.
+    Main model: the benchmark's wording with and without the point estimate (all three steps), and the four wording arms
+    (the two comparisons; the decision step is not probed in the arms). Control models: the benchmark's wording with the
+    point estimate only.
     """
     if v1_only:
         return r6.build(["full"], "d2")
@@ -245,9 +262,9 @@ def n_chars(messages: list[dict]) -> int:
     return sum(len(m["content"]) for m in messages)
 
 
-def est_tokens(messages: list[dict]) -> int:
-    """An upper estimate of the prompt length without a tokenizer."""
-    return int(n_chars(messages) / CHARS_PER_TOKEN) + 1
+def est_tokens(messages: list[dict], prefill: str = "") -> int:
+    """An estimate of the prompt length without a tokenizer (see CHARS_PER_TOKEN for what it bounds)."""
+    return int((n_chars(messages) + len(prefill)) / CHARS_PER_TOKEN) + 1
 
 
 def reference_earlier(f: str, sc, p) -> list[str]:
@@ -272,24 +289,30 @@ def plan(topics, split: str, fmt: str, think_per_stratum: int = THINK_PER_STRATU
         "recognition": {"n": len(rec), "requests": digest((j[0], {"messages": j[1], "max_tokens": 80, "grammar": r5.GRAMMAR}) for j in rec)},
         "think": {"n": len(think), "requests": digest((c.call_id, call_body(c)) for c in think)},
     }
+    ctl = controlled_probes() if split == "heldout" else []
     if split == "heldout":
-        ctl = controlled_probes()
         stages["controlled"] = {"n": len(ctl), "requests": digest((p.probe_id, probe_body(p)) for p in ctl)}
-    # length check without a tokenizer: characters over a ratio lower than any development prompt's
+    # length check without a tokenizer: characters over a ratio below that of the prompts with limited room
     longest = {
         "fresh": max(est_tokens(c.messages) for c in gen), "sequential": max(est_tokens(c.messages) for c in seq_ref),
         "reasoning": max((est_tokens(c.messages) for c in think), default=0), "recognition": max(est_tokens(j[1]) for j in rec),
+        "probes": max(est_tokens(p.messages, p.prefill) for p in [*probes, *sweep, *ctl]),
     }  # fmt: skip
-    room = {"fresh": N_CTX - REASONING_FIELD_MAX_TOKENS - 20, "sequential": N_CTX - 240, "reasoning": N_CTX - THINK_MAX_TOKENS - 20, "recognition": N_CTX - 100}
+    room = {"fresh": N_CTX - REASONING_FIELD_MAX_TOKENS - 20, "sequential": N_CTX - 240, "reasoning": N_CTX - THINK_MAX_TOKENS - 20, "recognition": N_CTX - 100,
+            "probes": N_CTX - 20}  # fmt: skip
     too_long = {k: v for k, v in longest.items() if v > room[k]}
     patients = [(sc.scenario_id, p.pid, p.role, plans.stratum_of(sc, p, 1), p.decisions[1]) for _, sc in items for p in sc.patients]
+    others = {name: {"sha256": sha, "tag": tag} for name, (sha, tag) in sorted(KNOWN_MODELS.items()) if name != MAIN_MODEL}
     body = {
         "split": split, "format": fmt, "control_format": CONTROL_FMT, "generic_format": GENERIC_FMT, "sample_seed": SAMPLE_SEED,
         "think": [think_per_stratum, THINK_MAX_TOKENS, PLAIN_MAX_TOKENS, FREE_MAX_TOKENS, REASONING_FIELD_MAX_TOKENS, THINK_SEED, SAMPLER],
         "scenarios": sorted(sc.scenario_id for _, sc in items), "stages": stages, "benchmark_sha256": bench_sha,
         "code_sha256": {f: sha_file(ROOT / f) for f in CODE_FILES},
-        "model": {"file": "medgemma-2-E4B-it-Q4_K_M.gguf", "sha256": KNOWN_MODELS["medgemma-2-E4B-it-Q4_K_M.gguf"][0],
-                  "server_build": SERVER_BUILD, "n_ctx": N_CTX},  # fmt: skip
+        "inputs_sha256": {f: sha_file(ROOT / f) for f in INPUT_FILES},
+        "model": {"file": MAIN_MODEL, "sha256": KNOWN_MODELS[MAIN_MODEL][0], "tag": MAIN_TAG, "server_build": SERVER_BUILD, "n_ctx": N_CTX},
+        "other_models": others,
+        # what a model other than the main one receives: a subset of the requests above, under its own identity
+        "other_model_calls": {"probes": len(probe_set(items, "v1")), "controlled": len(controlled_probes(True)) if split == "heldout" else 0},
     }
     short = lambda d: str(d).replace("Decision.", "").replace("FAVOUR_", "").replace("_EVIDENCE", "").lower()  # noqa: E731
     return {
@@ -307,13 +330,30 @@ def plan(topics, split: str, fmt: str, think_per_stratum: int = THINK_PER_STRATU
     }  # fmt: skip
 
 
-def log_start(split: str, tag: str, stage: str, digest_: str) -> None:
+def server_settings(server: LlamaServer) -> dict:
+    """What the server reports about itself: its default sampler settings and a hash of the chat template. Recorded with
+    every stage; a request sets every sampler value that matters to it, so this is a record, not a condition.
+    """
+    try:
+        props = server.session.get(server.base + "/props", timeout=30).json()
+    except Exception as e:  # noqa: BLE001 - a record only
+        return {"error": str(e)}
+    g = props.get("default_generation_settings", {})
+    g = g.get("params", g)
+    keep = ("temperature", "top_k", "top_p", "min_p", "typical_p", "top_n_sigma", "xtc_probability", "dry_multiplier", "repeat_penalty", "presence_penalty",
+            "frequency_penalty", "dynatemp_range", "mirostat", "samplers")  # fmt: skip
+    return {"default_sampler": {k: g.get(k) for k in keep}, "chat_template_sha256": hashlib.sha256(str(props.get("chat_template", "")).encode()).hexdigest(),
+            "model_path": props.get("model_path"), "build_info": props.get("build_info"), "total_slots": props.get("total_slots")}  # fmt: skip
+
+
+def log_start(split: str, tag: str, stage: str, digest_: str, settings: dict | None = None, model_sha256: str | None = None) -> None:
     try:
         head = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True, timeout=20).stdout.strip()
     except Exception:  # noqa: BLE001 - the commit is a convenience in this log, not a condition of the run
         head = "unknown"
     with open_append(ROOT / "runs" / f"confirm_{split}_runinfo_{tag}.jsonl") as fh:
-        fh.write(json.dumps({"stage": stage, "plan_sha256": digest_, "git_head": head, "started": time.strftime("%Y-%m-%d %H:%M:%S")}) + "\n")
+        fh.write(json.dumps({"stage": stage, "plan_sha256": digest_, "git_head": head, "started": time.strftime("%Y-%m-%d %H:%M:%S"),
+                             "model_file_sha256": model_sha256, "server": settings}) + "\n")  # fmt: skip
 
 
 def main() -> None:
@@ -334,6 +374,16 @@ def main() -> None:
         raise SystemExit("--fmt must name a candidate format (not the default, not the control)")
     if args.split == "heldout" and args.think_per_stratum != THINK_PER_STRATUM:
         raise SystemExit("the size of the reasoning subsample is fixed for the held-out run")
+    name = Path(args.model).name
+    if name not in KNOWN_MODELS or KNOWN_MODELS[name][1] != args.tag:
+        raise SystemExit(f"{name} with tag {args.tag!r} is not a registered model (llm.KNOWN_MODELS)")
+    staged = [s for s in args.stage if s != "plan"]
+    if args.split == "heldout" and staged:  # what each model may receive of the reserved material
+        if args.tag == MAIN_TAG and args.v1_only:
+            raise SystemExit("--v1-only is for the two other models; the main model runs the stages as planned")
+        if args.tag != MAIN_TAG and (not args.v1_only or not set(staged) <= {"probes", "controlled"}):
+            raise SystemExit("a model other than the main one receives the default format's probes and the second controlled set in the benchmark's "
+                             "wording only: --v1-only --stage probes controlled")  # fmt: skip
 
     topics = eligible_topics()
     pl = plan(topics, args.split, args.fmt, args.think_per_stratum)
@@ -351,32 +401,40 @@ def main() -> None:
     if "controlled" in run and args.split != "heldout":
         raise SystemExit("the second set of controlled intervals has no development version: it is run once, with the "
                          "held-out stages, after the protocol is frozen")  # fmt: skip
+    plan_hash = model_sha = None
     if args.split == "heldout":
-        lock.require_frozen("the held-out stages", pl["sha256"])
+        plan_hash = pl["sha256"]
+        lock.require_frozen("the held-out stages", plan_hash)
+        model_sha = sha256_file(args.model)  # the bytes of the weights, not only the file's name
+        if model_sha != KNOWN_MODELS[name][0]:
+            raise SystemExit(f"{args.model} has SHA-256 {model_sha[:16]}..., not the registered {KNOWN_MODELS[name][0][:16]}... Nothing is run.")
 
-    name = Path(args.model).name
     cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}_confirm_{args.split}.jsonl")
     server = LlamaServer.connect(f"http://127.0.0.1:{args.port}", args.model, args.tag, cache, sha256=KNOWN_MODELS[name][0])
     if server.identity.server_build != SERVER_BUILD or server.identity.n_ctx != N_CTX:
         raise SystemExit(f"the server reports build {server.identity.server_build!r} and context {server.identity.n_ctx}; "
                          f"the plan names {SERVER_BUILD!r} and {N_CTX}")  # fmt: skip
     print("model:", json.dumps(server.identity.__dict__), "| plan", pl["sha256"][:16], flush=True)
+    settings = server_settings(server)
     items = sample_items(topics, args.split)
     path = lambda stage: ROOT / "runs" / f"confirm_{args.split}_{stage}_{args.tag}.jsonl"  # noqa: E731
 
     for stage in [s for s in STAGES if s in run]:  # always in the fixed order, the confirmatory stages first
         print(f"=== stage {stage}", flush=True)
-        log_start(args.split, args.tag, stage, pl["sha256"])
+        log_start(args.split, args.tag, stage, pl["sha256"], settings, model_sha)
         if stage == "items":
-            run_calls(server, gen_calls(items, args.fmt), path("items"))
+            run_calls(server, gen_calls(items, args.fmt), path("items"), plan_hash=plan_hash)
         elif stage == "sweep":
-            run_probes(server, r2.build([t for t in topics if t.split == args.split], ["clinical_full"], True, "stratum"), path("sweep"))
+            run_probes(server, r2.build([t for t in topics if t.split == args.split], ["clinical_full"], True, "stratum"), path("sweep"), plan_hash=plan_hash)
         elif stage == "controlled":
-            run_probes(server, controlled_probes(args.v1_only), ROOT / "runs" / f"confirm_controlled_{args.tag}.jsonl")
+            run_probes(server, controlled_probes(args.v1_only), ROOT / "runs" / f"confirm_controlled_{args.tag}.jsonl", plan_hash=plan_hash)
         elif stage == "probes":
-            run_probes(server, all_probes(items, args.fmt, args.v1_only), path("probes"))
+            run_probes(server, all_probes(items, args.fmt, args.v1_only), path("probes"), plan_hash=plan_hash)
         elif stage == "seq":
             fresh = load_results(path("items"))
+            need = {c.call_id for c in gen_calls(items, args.fmt)}
+            if not need <= set(fresh):  # an earlier answer that is not there yet must not be taken for an invalid one
+                raise SystemExit(f"the sequential stage needs the complete items stage: {len(need & set(fresh))} of {len(need)} rows are present")
 
             def own(f: str, sc, p, fresh=fresh) -> list[str] | None:
                 r = fresh.get(f"{sc.scenario_id}|{p.pid}|fresh|v0|L1|named|struct" + ("" if f == "v1" else f"|{f}"))
@@ -384,11 +442,15 @@ def main() -> None:
 
             calls = seq_calls(items, args.fmt, own)
             print(f"sequential calls {len(calls)} of at most {2 * pl['patients']}", flush=True)
-            run_calls(server, calls, path("seq"))
+            run_calls(server, calls, path("seq"), plan_hash=plan_hash)
         elif stage == "recognition":
             out = path("recognition")
             done = load_results(out)
-            jobs = sorted((j for j in recognition_jobs(items) if j[0] not in done), key=lambda j: j[1][1]["content"])
+            every = recognition_jobs(items)
+            stale = [j[0] for j in every if j[0] in done and done[j[0]].get("key") != server.chat_key(j[1], max_tokens=80, extra={"grammar": r5.GRAMMAR})]
+            if stale:
+                raise SystemExit(f"{len(stale)} recognition rows were produced by another request than the one now defined (first: {stale[0]}); nothing is overwritten")
+            jobs = sorted((j for j in every if j[0] not in done), key=lambda j: j[1][1]["content"])
             with open_append(out) as fh:
                 for cid, msgs, row in jobs:
                     r = server.chat(msgs, max_tokens=80, extra={"grammar": r5.GRAMMAR})
@@ -396,7 +458,7 @@ def main() -> None:
                         o = json.loads(r["content"])
                     except json.JSONDecodeError:
                         o = None
-                    row = {"call_id": cid, **row, "resp": o, "valid": o is not None, "content": r["content"],
+                    row = {"call_id": cid, "model": server.identity.tag, **row, "resp": o, "valid": o is not None, "content": r["content"],
                            "changes_ok": bool(o) and o["changes_evidence"] == row["truth"]["changes_evidence"],
                            "kind_ok": bool(o) and o["kind"] == row["truth"]["kind"],
                            "prompt_tokens": (r.get("usage") or {}).get("prompt_tokens"), "gen_tokens": (r.get("usage") or {}).get("completion_tokens"),
@@ -405,7 +467,7 @@ def main() -> None:
                     fh.flush()
             print(f"recognition calls run {len(jobs)}", flush=True)
         elif stage == "think":
-            run_calls(server, think_calls(items, args.think_per_stratum), path("think"), every=5)
+            run_calls(server, think_calls(items, args.think_per_stratum), path("think"), every=5, plan_hash=plan_hash)
     print("done", flush=True)
 
 

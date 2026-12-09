@@ -14,7 +14,11 @@ three orders of the rule's lines.
 Series are selected by the interval itself, not by the label stored with a probe: the experiment stores an interval
 that belongs to two series once (L = 1, P = 5, U = 13 is in both `point` and `upper`).
 
-    python analysis/r6_controlled.py [model tag] [run name = r6_controlled] [design = d1]
+    python analysis/r6_controlled.py [model tag] [run name = r6_controlled] [design = d1] [wording = v1]
+
+The change point used here (an interpolated crossing of one half) is the one of the development entry R6. The
+confirmatory replication uses another, defined for every curve shape (the area under the curve; analysis/confirm.py,
+protocol section 6). On the confirmatory file this script is descriptive only.
 
 Prints tables and writes results/r6_controlled_summary_<tag>.json.
 """
@@ -41,14 +45,25 @@ _spec.loader.exec_module(_exp)
 TAG = sys.argv[1] if len(sys.argv) > 1 else "medgemma2-e4b-q4km"
 NAME = sys.argv[2] if len(sys.argv) > 2 else "r6_controlled"
 DESIGN = sys.argv[3] if len(sys.argv) > 3 else "d1"
+WORDING = sys.argv[4] if len(sys.argv) > 4 else "v1"
 SERIES = _exp.DESIGNS[DESIGN]["series"]
 
 BY = {"point": "point", "upper": "upper", "gate": "lower"}
 
 
 def load(tag: str, name: str = "r6_controlled") -> pd.DataFrame:
-    rows = [json.loads(x) for x in open(ROOT / "runs" / f"{name}_{tag}.jsonl") if x.strip().endswith("}")]
+    rows = []
+    with open(ROOT / "runs" / f"{name}_{tag}.jsonl", encoding="utf-8", errors="replace") as fh:
+        for x in fh:
+            try:
+                rows.append(json.loads(x))
+            except json.JSONDecodeError:
+                continue  # a torn line
     d = pd.DataFrame(rows)
+    # A file may hold several wordings of the prompt (the confirmatory file does). The tables below are for one
+    # wording, the benchmark's; rows of another wording are never pooled with it.
+    if "wording" in d:
+        d = d[d["wording"].fillna("v1") == WORDING].copy()
     d["p_true"] = d["p"].apply(lambda q: q.get("true", np.nan))
     d["says"] = d["p_true"] > 0.5
     return d
