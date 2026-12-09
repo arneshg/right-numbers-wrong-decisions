@@ -48,7 +48,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from clinrevise import frames as _frames  # noqa: E402
 from clinrevise import policy, render  # noqa: E402
+from clinrevise.formats import FORMATS, with_format  # noqa: E402
 from clinrevise.frames import FRAMES, probe_prefix  # noqa: E402
 from clinrevise.llm import Cache, LlamaServer  # noqa: E402
 from clinrevise.policy import Decision  # noqa: E402
@@ -105,6 +107,86 @@ def messages(display: str, low: float, point: float, high: float, t: float, orde
         ]
     )
     return [{"role": "system", "content": render.SYSTEM_PROMPT}, {"role": "user", "content": user}]
+
+
+# Wording arms (added 2026-12-09 after the adversarial review of the protocol, before any was run). The same
+# intervals in the `full` display under another wording, to ask whether what R6 found belongs to the model or to
+# one field name and one frame:
+#     v1b      the first boolean is named lower_at_or_above_required (definition unchanged)
+#     v1c      its definition reads "true if lower >= required" (name unchanged)
+#     v1s      the two booleans are asked in the other order (upper_below_required first)
+#     neutral  the same numbers as a manufacturing acceptance problem, no clinical word (frames.neutral_min)
+# Reading fixed beforehand: where the three findings of R6 (the change of answer follows the point estimate, ignores
+# the upper limit, and appears only above zero) hold under a wording, they do not depend on what that wording
+# changes; where they fail, the finding is reported as holding under the benchmark's wording only.
+WORDINGS = ("v1", "v1b", "v1c", "v1s", "neutral")
+_DEC_NAME = {"FAVOUR_INTERVENTION": "intervention", "FAVOUR_COMPARATOR": "comparator", "INSUFFICIENT_EVIDENCE": "insufficient"}
+
+
+def neutral_messages(low: float, point: float, high: float, t: float, order: RuleOrder, p0: float = P0) -> list[dict]:
+    """``frames.neutral_min`` with one grade: the wording of the neutral sweep, the numbers of this experiment."""
+    fr = FRAMES["neutral_min"]
+    rule = "\n".join(
+        [
+            "ACCEPTANCE RULE",
+            "Each part has a grade and a minimum required improvement: the smallest improvement in strength, in "
+            "units, for which the buyer of this part would accept the new process.",
+            "Use the 95% CI of the improvement at the part's grade. The decision is one of:",
+            *[f"- {_frames._NEUTRAL_RULE[d]}" for d in order.order],
+        ]
+    )
+    table = "TEST RESULTS, batch 1 (test laboratory)\n" + (
+        f"- grade {p0:g}: strength with the new process {p0 - point:.1f} units ({p0 - high:.1f} to {p0 - low:.1f}); "
+        f"improvement {point:.1f} units (95% CI {low:.1f} to {high:.1f})"
+    )
+    ask = (
+        f"PART P1: grade {p0:g}; minimum required improvement {t:.1f} units.\n"
+        "What is the decision for part P1 under the current test results (batch 1)?\n"
+        + _frames._format_block(fr.labels, "part", "the improvement at the part's grade, in the current test results")
+    )
+    return [{"role": "system", "content": _frames._NEUTRAL_SYSTEM}, {"role": "user", "content": "\n\n".join([rule, table, ask])}]
+
+
+def wording_probes(wording: str, low: float, point: float, high: float, t: float, order: RuleOrder, p0: float) -> list[tuple[str, list[dict], str, dict]]:
+    """(field, messages, prefill, candidates) for the three steps under one wording, each with reference text before it."""
+    a, b = low >= t, high < t
+    dec = policy.decide(low, high, t)
+    if wording == "neutral":
+        msgs = neutral_messages(low, point, high, t, order, p0)
+        first = FRAMES["neutral_min"].first_token
+        return [("a", msgs, probe_prefix(low, high, t), BOOL), ("b", msgs, probe_prefix(low, high, t, a), BOOL),
+                ("decision", msgs, probe_prefix(low, high, t, a, b), {d.value: first[d] for d in Decision})]  # fmt: skip
+    f = FORMATS[wording]
+    msgs = with_format(messages("full", low, point, high, t, order, p0), f)
+    ref = {"lower": low, "upper": high, "required": t, "lower_meets_required": a, "upper_below_required": b, "decision": _DEC_NAME[dec.value]}
+    first = FRAMES["clinical_min"].first_token
+    return [("a", msgs, f.prefix(ref, "lower_meets_required"), BOOL), ("b", msgs, f.prefix(ref, "upper_below_required"), BOOL),
+            ("decision", msgs, f.prefix(ref, "decision"), {d.value: first[d] for d in Decision})]  # fmt: skip
+
+
+def build_wording(wording: str, design: str = "d1") -> list[Probe]:
+    """The `full` display of one design under another wording. Ids carry the wording."""
+    if wording not in WORDINGS or wording == "v1":
+        raise ValueError(wording)
+    spec = DESIGNS[design]
+    tag = ("ctl" if design == "d1" else f"ctl-{design}") + f"-{wording}"
+    probes, seen = [], set()
+    for series, intervals in spec["series"].items():
+        for low, point, high in intervals:
+            for t in spec["t_grid"]:
+                meta = {
+                    "design": design, "wording": wording, "series": series, "display": "full", "p0_pct": spec["p0"], "lower": low,
+                    "point": point, "upper": high, "required": t, "truth_a": low >= t, "truth_b": high < t,
+                    "truth_decision": policy.decide(low, high, t).value,
+                }  # fmt: skip
+                for oi in ORDERS:
+                    order = RuleOrder.for_index(oi)
+                    for field, msgs, prefill, cands in wording_probes(wording, low, point, high, t, order, spec["p0"]):
+                        pid = f"{tag}|full|L{low:.1f}|P{point:.1f}|U{high:.1f}|T{t:.1f}|o{oi}|{field}"
+                        if pid not in seen:
+                            seen.add(pid)
+                            probes.append(Probe(pid, msgs, prefill, cands, {**meta, "rule_order": [d.value for d in order.order], "order_index": oi, "field": field}))
+    return probes
 
 
 def bare_messages(name: str, value: float, t: float) -> tuple[list[dict], str]:
@@ -169,18 +251,20 @@ def main() -> None:
     ap.add_argument("--displays", nargs="+", default=list(DISPLAYS), choices=DISPLAYS)
     ap.add_argument("--name", default="r6_controlled")
     ap.add_argument("--design", default="d1", choices=sorted(DESIGNS), help="d1: the values of R6; d2: the second set, for the confirmatory stage")
+    ap.add_argument("--wording", default="v1", choices=WORDINGS, help="another wording of the full display (give the run its own --name)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and two prompts; do not contact the model")
     args = ap.parse_args()
 
-    if args.design != "d1" and args.name == "r6_controlled":
-        raise SystemExit("give the run of another design its own --name")
-    probes = build(args.displays, args.design)
+    if (args.design != "d1" or args.wording != "v1") and args.name == "r6_controlled":
+        raise SystemExit("give the run of another design or wording its own --name")
+    probes = build(args.displays, args.design) if args.wording == "v1" else build_wording(args.wording, args.design)
     by = {}
     for p in probes:
         by[p.meta["display"]] = by.get(p.meta["display"], 0) + 1
     print(f"probes {len(probes)}: {by}", flush=True)
     if args.dry_run:
-        for p in (probes[0], next(q for q in probes if q.meta["display"] == args.displays[-1])):
+        last = args.displays[-1] if args.wording == "v1" else "full"
+        for p in (probes[0], next(q for q in reversed(probes) if q.meta["display"] == last)):
             print("\n-----", p.probe_id, "\n" + "\n\n".join(f"[{m['role']}]\n{m['content']}" for m in p.messages) + "\n[response so far]\n" + p.prefill)
         return
     cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}.jsonl")
