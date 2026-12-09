@@ -1,5 +1,7 @@
 {
  "model": "medgemma2-e4b-q4km",
+ "run": "r6_controlled",
+ "design": "d1",
  "probes": 6666,
  "full": {
   "point": {

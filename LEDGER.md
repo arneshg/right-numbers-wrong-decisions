@@ -433,3 +433,79 @@ ordering two decimals in one token is within its ability, negative numbers and n
   goes with the errors towards "true".
 * Not shown: why the names have this effect. The wording controls v1b and v1c (queued) vary the name and the
   definition of the field inside the benchmark prompt.
+
+### R1 stage A — the default format in free generation (2026-12-09)
+
+**Items.** The 18 first development topics (15 clusters), kinds `withdraw_hi` and `add_new`, both versions, fresh
+prompts, default format under its grammar, greedy: 288 answers. File `runs/r1_dev_medgemma2-e4b-q4km.jsonl`;
+analysis `analysis/r1_generation.py`. Median 4.3 s and 53 new tokens per answer.
+
+**Question.** R1 measured each step with reference text written before it. Does the model, writing the whole
+derivation itself, fail where the probes said it would?
+
+**Result.** No invalid answer. Numbers read correctly in 284 of 288; comparison a correct in 92.0%, comparison b in
+62.2%; the decision follows the model's own two comparisons in 288 of 288; decision correct 54.2%.
+
+| Position of the requirement (reference decision) | Decision correct | Probe chain on the same topics' design (R1) |
+|---|---|---|
+| A between lower limit and point estimate, lower limit > 0 (insufficient) | 1 of 24 | 10.2% |
+| B the same, lower limit ≤ 0 (insufficient) | 14 of 14 | 100% |
+| C above the upper limit (comparator) | 12 of 121 | 9.3% |
+| D between point estimate and upper limit (insufficient) | 107 of 107 | 98.5% |
+| E at or below the lower limit (intervention) | 22 of 22 | 100% |
+
+At the revised version (59 affected, 85 unaffected items): revision 44.1 (30.6 to 60.8), preservation 51.8 (38.0
+to 62.5), BSRA 47.9 (39.0 to 56.8). With a correct earlier answer (86 items): revision 6 of 39, preservation 42 of
+47, BSRA 52.4 (46.1 to 59.7); 20 of the 26 correct answers on affected items follow a wrong earlier answer. Answers
+that need no model, on the same items: never change 50.0, always "comparator" 50.0, always "insufficient" 40.5,
+always "intervention" 9.5.
+
+**Errors.** 132 wrong decisions in the 288 answers. On items whose reference is "insufficient": 23, all answered
+"intervention". On items whose reference is "comparator": 109, all answered "insufficient". None on "intervention"
+items. The four misread answers are one topic (T104), where the model wrote the point estimate (7.1) as the lower
+limit (0.2).
+
+**What this does and does not show.**
+
+* Shown, on development topics: the probe findings hold in free generation, in the same two positions and with the
+  same magnitudes; the derivation is internally consistent every time, so the wrong decisions are wrong comparisons
+  faithfully followed. The default format at a revised version is not distinguishable from "never change" or from a
+  constant answer.
+* Not shown: anything about a model that has its earlier answer in context (stages B and R), other kinds of update,
+  or held-out topics.
+* On the direction of errors: an error on a "comparator" item can only lean one way, so only the 23 errors on
+  "insufficient" items speak to direction. All 23 go to the intervention.
+
+### R4 continued — development revisions 2 and 3 (2026-12-09)
+
+**Changes.** v3 writes each condition of the rule with the numbers filled in and the operator fixed
+(`"lower_condition": "8.0 >= 9.5"`), then its boolean. v3m is v3 with the decision field described as a function of
+the two booleans. Their criteria and the rule for choosing a format were committed before either was run (`ae6f27c`).
+Probes on the 576 items of R1; files `runs/r4_v3_probes_…jsonl`, `runs/r4_v3m_probes_…jsonl`; analysis
+`analysis/r4_probes.py`.
+
+| Step, everything before it written correctly | v1 | v2 | v3 | v3m |
+|---|---|---|---|---|
+| a: lower ≥ required | 91.8 | 100 | 100 | 100 |
+| b: upper < required | 61.1 | 100 | 100 | 100 |
+| decision | 78.5 | 99.1 | 98.1 (96.3 to 99.5) | 100 |
+| every step correct (v2 also counts its written operators) | 53.0 (48.1 to 56.9) | 97.4 (95.9 to 98.8) | 98.1 (96.3 to 99.5) | 100 (576 of 576) |
+| BSRA at the revised version, probe chain | 46.6 | 96.8 | 97.8 (95.6 to 99.5) | 100 |
+
+Both meet their criteria. In v3 the two booleans are right on every item, the 49 of stratum A included (v2's
+operator was wrong on 7 of them); its 11 remaining errors are at the decision step, 10 of them "insufficient" where
+both written comparisons imply "comparator", all under orders of the rule in which "insufficient" is not the first
+line. v3m, which spells out the mapping, has none.
+
+**Choice, by the rule fixed beforehand.** The format with the highest share of items with every step correct is
+v3m; v3 is 1.9 points below, more than the half point within which the simpler format would be preferred. v3m goes
+to the check in free generation on the 288 items of stage A (it is replaced by v2 if more than 2 points below it
+there).
+
+**What this does and does not show.**
+
+* Shown, on development items, by probes: with the condition written, the comparison is evaluated correctly every
+  time; with the mapping spelled out, the decision follows.
+* Not shown: free generation (in progress); that the written condition, and not the extra text or the two numbers
+  side by side, is what matters (control format v3mn, queued); that the mapping alone would not suffice (v1m,
+  queued); anything on held-out topics. 576 of 576 on the items that guided the design is an upper estimate.
