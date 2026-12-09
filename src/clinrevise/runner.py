@@ -34,6 +34,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import lock
 from .llm import LlamaServer, open_append
 
 __all__ = ["Call", "Probe", "implied_decision", "load_results", "run_calls", "run_probes", "score_struct"]
@@ -132,9 +133,12 @@ class Call:
     messages: list[dict]
     truth: dict  # reference structured response at the version asked about
     meta: dict = field(default_factory=dict)
-    mode: str = "struct"  # struct (schema-constrained derivation) | think (free reasoning, then the same object)
+    # struct: derivation under the format's grammar | think: reasoning on, free text, the last object is scored
+    # plain: reasoning off and no grammar (the model's unconstrained answer), the last object is scored
+    mode: str = "struct"
     max_tokens: int = 160
     fmt: str = "v1"  # response format, see formats.py
+    sampler: dict | None = None  # None = greedy; otherwise temperature, top_p, top_k and seed, as given
 
     def sort_key(self) -> str:
         return "\x1e".join(m["content"] for m in self.messages)
@@ -161,10 +165,16 @@ def _chat_kwargs(c: Call) -> dict:
     if c.mode == "struct":
         from .formats import FORMATS  # local import: formats depends on render only
 
-        return {"enable_thinking": False, "max_tokens": c.max_tokens, "extra": {"grammar": FORMATS[c.fmt].grammar}}
-    if c.mode == "think":
-        return {"enable_thinking": True, "max_tokens": c.max_tokens}
-    raise ValueError(f"unknown mode {c.mode!r}")
+        kw = {"enable_thinking": False, "max_tokens": c.max_tokens, "extra": {"grammar": FORMATS[c.fmt].grammar}}
+    elif c.mode == "think":
+        kw = {"enable_thinking": True, "max_tokens": c.max_tokens}
+    elif c.mode == "plain":
+        kw = {"enable_thinking": False, "max_tokens": c.max_tokens}
+    else:
+        raise ValueError(f"unknown mode {c.mode!r}")
+    if c.sampler:
+        kw.update(c.sampler)  # the default (no sampler) leaves the request, and so its key, exactly as before
+    return kw
 
 
 def _refuse_stale(out_path: Path, stale: list[str]) -> None:
@@ -179,7 +189,7 @@ def _refuse_stale(out_path: Path, stale: list[str]) -> None:
 def _execute(server: LlamaServer, c: Call) -> dict:
     r = server.chat(c.messages, **_chat_kwargs(c))
     text = r["content"].strip()
-    if c.mode == "think":  # the object is the last {...} block of the answer
+    if c.mode in ("think", "plain"):  # the object is the last {...} block of the answer
         i, j = text.rfind("{"), text.rfind("}")
         text = text[i : j + 1] if 0 <= i < j else text
     s = score_struct(text, c.truth, c.meta["v"], c.meta["stratum"], c.meta["tables"])
@@ -199,6 +209,8 @@ def run_calls(server: LlamaServer, calls: Iterable[Call], out_path: str | Path, 
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     calls = list(calls)
+    if any(lock.reserved(c.meta) for c in calls):
+        lock.require_frozen("a held-out or second-set call")
     done = load_results(out_path)
     _refuse_stale(out_path, [c.call_id for c in calls
                              if c.call_id in done and done[c.call_id].get("key") != server.chat_key(c.messages, **_chat_kwargs(c))])  # fmt: skip
@@ -247,6 +259,8 @@ def run_probes(server: LlamaServer, probes: Iterable[Probe], out_path: str | Pat
     out_path = Path(out_path)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     probes = list(probes)
+    if any(lock.reserved(p.meta) for p in probes):
+        lock.require_frozen("a held-out or second-set probe")
     done = {r["call_id"]: r for r in load_results(out_path).values()}
     _refuse_stale(out_path, [p.probe_id for p in probes
                              if p.probe_id in done and done[p.probe_id].get("key") != server.first_token_key(p.messages, N_PROBS, p.prefill)])  # fmt: skip

@@ -42,7 +42,7 @@ def main() -> None:
     ap.add_argument("--tag", default="medgemma2-e4b-q4km")
     ap.add_argument("--frame", default="clinical_full")
     ap.add_argument("--field", default="a", choices=["a", "b", "decision"])
-    ap.add_argument("--split", default="dev")
+    ap.add_argument("--split", default="dev", choices=["dev"], help="development topics only: held-out prompts never reach the activation tool")
     args = ap.parse_args()
 
     cache = Cache(ROOT / "runs" / "cache" / f"{args.tag}.jsonl")

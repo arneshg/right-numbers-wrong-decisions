@@ -245,3 +245,46 @@ def test_role_at_each_step_of_a_chain():
                 assert m["role_step"] == want
                 seen.add((m["role"], m["role_step"]))
     assert ("affected", "unaffected") in seen  # the two labels really do differ somewhere
+
+
+def test_reserved_material_is_locked_until_the_protocol_is_frozen(tmp_path, monkeypatch):
+    import pytest
+
+    from clinrevise import lock
+    from clinrevise.runner import Probe, run_calls, run_probes
+
+    proto = tmp_path / "PROTOCOL.md"
+    proto.write_text("Status: **DRAFT, not frozen.**\n")
+    monkeypatch.setattr(lock, "PROTOCOL", proto)
+    srv = _StubServer(_resp())
+    held = Call("h1", [{"role": "user", "content": "q"}], TRUTH_V1, {"v": 1, "stratum": 1, "tables": TABLES, "split": "heldout"})
+    with pytest.raises(SystemExit, match="locked"):
+        run_calls(srv, [held], tmp_path / "a.jsonl", progress=None)
+    with pytest.raises(SystemExit, match="locked"):
+        run_probes(srv, [Probe("p1", [{"role": "user", "content": "q"}], "", {"true": " true"}, {"design": "d2"})], tmp_path / "b.jsonl", progress=None)
+    assert srv.n == 0 and not lock.is_frozen() and lock.frozen_plan_hash() is None
+    dev = Call("d1", [{"role": "user", "content": "q"}], TRUTH_V1, {"v": 1, "stratum": 1, "tables": TABLES, "split": "dev"})
+    run_calls(srv, [dev], tmp_path / "c.jsonl", progress=None)  # development material is never locked
+    assert srv.n == 1
+    h = "ab" * 32
+    proto.write_text(f"Status: **FROZEN** on 2026-12-10; plan sha256 `{h}`.\n")
+    assert lock.is_frozen() and lock.frozen_plan_hash() == h
+    lock.require_frozen("x", h)
+    with pytest.raises(SystemExit, match="not the plan named"):
+        lock.require_frozen("x", "cd" * 32)
+    run_calls(srv, [held], tmp_path / "a.jsonl", progress=None)
+    assert srv.n == 2
+
+
+def test_modes_and_sampler_change_the_request_but_not_the_default():
+    from clinrevise.runner import _chat_kwargs
+
+    msgs = [{"role": "user", "content": "q"}]
+    base = Call("x", msgs, TRUTH_V1, {})
+    assert set(_chat_kwargs(base)) == {"enable_thinking", "max_tokens", "extra"}  # greedy default: no sampler fields
+    think = Call("x", msgs, TRUTH_V1, {}, mode="think", max_tokens=2500)
+    sampled = Call("x", msgs, TRUTH_V1, {}, mode="think", max_tokens=2500, sampler={"temperature": 1.0, "top_p": 0.95, "top_k": 64, "seed": 1})
+    plain = Call("x", msgs, TRUTH_V1, {}, mode="plain", max_tokens=400)
+    srv = _StubServer(_resp())
+    keys = {srv.chat_key(msgs, **_chat_kwargs(c)) for c in (base, think, sampled, plain)}
+    assert len(keys) == 4 and _chat_kwargs(plain) == {"enable_thinking": False, "max_tokens": 400}
