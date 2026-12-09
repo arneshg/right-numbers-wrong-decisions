@@ -7,9 +7,11 @@ This directory holds a benchmark built from real meta-analytic evidence, a deter
 independently in R, a harness that runs MedGemma 2 locally and records every step of its derivation, and the record
 of what was found. Everything was run on one laptop with no paid service.
 
-**Status (2026-12-09).** Development is complete enough to state findings on 36 development topics and on controlled
-prompts. The confirmatory protocol is in its third draft and not yet frozen; no held-out topic has been shown to a
-model. Nothing below is a confirmed result yet.
+**Status (2026-12-09, 22:00).** Development is complete: findings on 36 development topics and on controlled prompts
+are below. The confirmatory protocol was frozen at 21:45 (`docs/PROTOCOL.md`; commit `55fe44d`, plan
+`473ab47de7cb92ea…`) after two rounds of adversarial review, and the held-out run started at 21:47
+(`runs/queue.log`). It takes about a day on this machine. Until its analysis has run, nothing below is a confirmed
+result, and no held-out output is opened.
 
 ## What has been found on development material
 
