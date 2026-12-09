@@ -165,3 +165,31 @@ def test_controlled_replication_passes_only_for_the_pattern_found():
     assert not no_gate["met"] and not no_gate["conditions"]["gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise"]
     never = an.controlled(_controlled(lambda low, p, u, t: low > 0), SERIES)
     assert not never["met"] and never["point_series"]["never_falls"] == 15
+
+
+def test_controlled_report_on_the_rows_of_the_first_set():
+    """The reporting code for the controlled stage, run on real rows: the first set of controlled intervals (ledger
+    R6), whose four numbers and whose counts for comparison b are in the ledger. The rehearsal has no controlled stage,
+    so this is the only run of that code before the held-out outputs exist.
+    """
+    root = ROOT
+    path = root / "runs" / "r6_controlled_medgemma2-e4b-q4km.jsonl"
+    if not path.exists():
+        pytest.skip("the first set's run file is not present")
+    spec = importlib.util.spec_from_file_location("r6_experiment_t", root / "experiments" / "r6_controlled.py")
+    r6 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r6)
+    out: dict = {}
+    an.report_controlled(an.read(path), r6.DESIGNS["d1"]["series"], out, "FIRST SET")
+    r = out["controlled_v1"]
+    assert r["met"] and all(r["conditions"].values())
+    assert all(0.9 <= v <= 1.1 for v in r["point_series"]["slope_by_order"].values())
+    assert all(abs(v) <= 0.05 for v in r["upper_series"]["slope_by_order"].values())
+    assert r["comparison_b"]["affirmed_where_true"] == [18, 510] and r["comparison_b"]["affirmed_where_false"][0] == 0
+    # a wording arm without the decision step and with only part of its probes must not break the report
+    arm = root / "runs" / "r6_wording_neutral_smoke_medgemma2-e4b-q4km.jsonl"
+    if arm.exists():
+        d = an.read(arm)
+        out2: dict = {}
+        an.report_controlled(d[d.field != "decision"], r6.DESIGNS["d1"]["series"], out2, "FIRST SET, ONE ARM, EVERY 25TH PROBE")
+        assert "controlled_neutral" in out2 and "comparison_b" in out2["controlled_neutral"]

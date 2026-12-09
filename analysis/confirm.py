@@ -298,6 +298,44 @@ def controlled(d: pd.DataFrame, series: dict) -> dict:
     return {**out, "gate": {f"{k:g}": v for k, v in gate.items()}, "conditions": c, "met": all(c.values())}
 
 
+def report_controlled(ctl: pd.DataFrame, series: dict, out: dict, heading: str, replication: bool = True) -> None:
+    """Print and store the four numbers of the replication for every wording present, and comparison b beside them.
+
+    ``series`` maps the three series to their (lower, point estimate, upper) triples. Only the benchmark's wording is
+    the pre-specified replication, and only for the main model; every other wording and every other model is reported.
+    """
+    ctl = ctl.copy()
+    ctl["wording"] = ctl["wording"].fillna("v1") if "wording" in ctl else "v1"
+    print(f"\n================ CONTROLLED INTERVALS, {heading} ({len(ctl)} probes): a pre-specified replication, not a test")
+    for wording, g in ctl.groupby("wording"):
+        r = controlled(g, series)
+        out[f"controlled_{wording}"] = r
+        if wording == "v1":
+            label = "the benchmark's wording (the replication)" if replication else "the benchmark's wording (reported: not the main model)"
+        else:
+            label = f"wording arm {wording} (reported)"
+        print(f"{label}:")
+        print(f"   slope of the change point on the point estimate by order {({k: round(v, 2) for k, v in r['point_series']['slope_by_order'].items()})}; "
+              f"on the upper limit {({k: round(v, 2) for k, v in r['upper_series']['slope_by_order'].items()})}; mean distance from the point estimate "
+              f"{r['mean_distance_from_point_estimate']:.2f}")  # fmt: skip
+        print(f"   curves that never fall {r['point_series']['never_falls'] + r['upper_series']['never_falls']}, that return to 'true' {r['point_series']['returns'] + r['upper_series']['returns']}")
+        print(f"   gate (affirmed / probes with the requirement between the lower limit and one point below the point estimate): {r['gate']}")
+        for k, v in r["conditions"].items():
+            print(f"   {k}: {'met' if v else 'NOT met'}")
+        if wording == "v1" and replication:
+            print(f"   {'REPLICATED' if r['met'] else 'NOT replicated'}")
+        else:
+            print(f"   the four conditions {'hold' if r['met'] else 'do not all hold'} here")
+        gb = g[(g.field == "b") & (g.display == "full")]
+        if len(gb):
+            yes = gb.p.apply(lambda q: q["true"] > 0.5)
+            true_b = gb.required > gb.upper
+            r["comparison_b"] = {"affirmed_where_true": [int((yes & true_b).sum()), int(true_b.sum())], "affirmed_where_false": [int((yes & ~true_b).sum()), int((~true_b).sum())],
+                                 "affirmed_where_true_by_order": {int(oi): [int((yes & true_b)[x.index].sum()), int(true_b[x.index].sum())] for oi, x in gb.groupby("order_index")}}  # fmt: skip
+            print(f"   comparison b (reported): affirmed where true {r['comparison_b']['affirmed_where_true']}, where false {r['comparison_b']['affirmed_where_false']}; "
+                  f"where true, by order of the rule's lines {r['comparison_b']['affirmed_where_true_by_order']}")  # fmt: skip
+
+
 # ------------------------------------------------------------------------------------------------ report
 def report_fidelity(w: pd.DataFrame, col: str, init: str, label: str) -> dict:
     res = {"bsra": both(bsra_ci, w, col), "revision": both(rate_ci, w[w.role == "affected"], col), "preservation": both(rate_ci, w[w.role == "unaffected"], col),
@@ -565,30 +603,7 @@ def main() -> None:
         spec = importlib.util.spec_from_file_location("r6_experiment", ROOT / "experiments" / "r6_controlled.py")
         r6 = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(r6)
-        series = r6.DESIGNS["d2"]["series"]
-        ctl["wording"] = ctl["wording"].fillna("v1") if "wording" in ctl else "v1"
-        print(f"\n================ CONTROLLED INTERVALS, SECOND SET ({len(ctl)} probes): a pre-specified replication, not a test")
-        for wording, g in ctl.groupby("wording"):
-            r = controlled(g, series)
-            out[f"controlled_{wording}"] = r
-            label = "the benchmark's wording (the replication)" if wording == "v1" else f"wording arm {wording} (reported)"
-            print(f"{label}:")
-            print(f"   slope of the change point on the point estimate by order {({k: round(v, 2) for k, v in r['point_series']['slope_by_order'].items()})}; "
-                  f"on the upper limit {({k: round(v, 2) for k, v in r['upper_series']['slope_by_order'].items()})}; mean distance from the point estimate "
-                  f"{r['mean_distance_from_point_estimate']:.2f}")  # fmt: skip
-            print(f"   curves that never fall {r['point_series']['never_falls'] + r['upper_series']['never_falls']}, that return to 'true' {r['point_series']['returns'] + r['upper_series']['returns']}")
-            print(f"   gate (affirmed / probes with the requirement between the lower limit and one point below the point estimate): {r['gate']}")
-            for k, v in r["conditions"].items():
-                print(f"   {k}: {'met' if v else 'NOT met'}")
-            print(f"   {'REPLICATED' if r['met'] else 'NOT replicated'}")
-            gb = g[(g.field == "b") & (g.display == "full")]
-            if len(gb):
-                yes = gb.p.apply(lambda q: q["true"] > 0.5)
-                true_b = gb.required > gb.upper
-                r["comparison_b"] = {"affirmed_where_true": [int((yes & true_b).sum()), int(true_b.sum())], "affirmed_where_false": [int((yes & ~true_b).sum()), int((~true_b).sum())],
-                                     "affirmed_where_true_by_order": {int(oi): [int((yes & true_b)[x.index].sum()), int(true_b[x.index].sum())] for oi, x in gb.groupby("order_index")}}  # fmt: skip
-                print(f"   comparison b (reported): affirmed where true {r['comparison_b']['affirmed_where_true']}, where false {r['comparison_b']['affirmed_where_false']}; "
-                      f"where true, by order of the rule's lines {r['comparison_b']['affirmed_where_true_by_order']}")  # fmt: skip
+        report_controlled(ctl, r6.DESIGNS["d2"]["series"], out, "SECOND SET", replication=not args.control_model)
 
     # ------------------------------------------------------------------ probes (reported)
     pr = read(path("probes"))
