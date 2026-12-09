@@ -1,0 +1,37 @@
+{
+ "tag": "gemma4-e4b-udq4kxl",
+ "verdict": "PASS",
+ "reason": "1001 of 1001 probes have at least 0.90 on the candidate tokens, at least 99%",
+ "files": [
+  {
+   "file": "runs/r1_dev_probes_gemma4-e4b-udq4kxl.jsonl",
+   "exists": true,
+   "probes": 288,
+   "meeting": 288,
+   "smallest_p_candidates": 0.995791,
+   "repeated_ids": 0,
+   "lines_that_are_not_probes": 0,
+   "reserved_rows": 0
+  },
+  {
+   "file": "runs/r6_sanity_gemma4-e4b-udq4kxl.jsonl",
+   "exists": true,
+   "probes": 713,
+   "meeting": 713,
+   "smallest_p_candidates": 0.997017,
+   "repeated_ids": 0,
+   "lines_that_are_not_probes": 0,
+   "reserved_rows": 0
+  }
+ ],
+ "n_probes": 1001,
+ "n_meeting": 1001,
+ "share": 1.0,
+ "thresholds": {
+  "p_candidates_at_least": 0.9,
+  "share_at_least": 0.99,
+  "probes_at_least": 100
+ },
+ "time": "2026-12-09 21:44:26",
+ "then": "echo the gate passed for gemma4-e4b-udq4kxl: nothing else is run now"
+}

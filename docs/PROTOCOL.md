@@ -1,11 +1,12 @@
 # Confirmatory protocol
 
-Status: **DRAFT 4, not frozen.** No held-out topic and no probe of the second set of controlled values has been
-shown to a model. The document becomes binding when this paragraph begins with the frozen mark and names the hash
-of the plan printed by `experiments/confirm.py --split heldout --stage plan` (the exact form is in section 9).
-Until then both run loops of the harness refuse held-out topics and the second controlled set
-(`src/clinrevise/lock.py`), and afterwards they accept them only from the confirmatory script under that plan.
-Section 12 lists every change since the first draft, with the reviews that caused them.
+Status: **FROZEN** on 2026-12-09; plan sha256 `473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803`.
+This document is binding from the commit that contains this paragraph. No held-out topic and no probe of the
+second set of controlled values had been shown to a model before it. The plan is the one printed by
+`experiments/confirm.py --split heldout --stage plan` and stored as `benchmark/confirm_plan_heldout.json`. From
+here on both run loops of the harness accept held-out topics and the second controlled set only from the
+confirmatory script under this plan (`src/clinrevise/lock.py`). Section 12 lists every change since the first
+draft, with the reviews that caused them.
 
 Everything so far was done on 36 development topics (30 evidence clusters) and on controlled prompts with no
 clinical topic. The record is `LEDGER.md`.
@@ -338,21 +339,21 @@ patients at the revised version, of whom 43 have a decision that changes; ledger
 is `results/confirm_dev_report_medgemma2-e4b-q4km.txt`). Intervals are by evidence cluster; with 30 clusters they are
 too narrow.
 
-| Quantity                                                               | On development topics                                                                                                                                                         |
-| ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Decision correct by position, v1                                       | A 3 of 14, B 9 of 9, C 1 of 47, D 62 of 62, E 12 of 12                                                                                                                        |
-| Decision correct by position, v3m                                      | 144 of 144                                                                                                                                                                    |
-| BSRA, v1                                                               | 61.8 (52.8 to 70.0); best answer that needs no model 59.4 (always "insufficient")                                                                                             |
-| H1: BSRA, v3m minus v1 | 38.2 (30.0 to 47.2); v3m 144 of 144, but 20 clusters hold an affected item, fewer than the 36 a 90% level needs: not decided there |
-| Control format v3mn, BSRA; v3m minus v3mn                              | 79.5 (68.7 to 87.8); 20.5 (12.2 to 31.3)                                                                                                                                      |
-| Generic reasoning field v1r, BSRA; v3m minus v1r                       | 70.8 (61.6 to 79.0); 29.2 (21.0 to 38.4)                                                                                                                                      |
-| H2: `p_in`, `p_out`, `p_gate` (not testable here: 11 clusters)         | 119 of 136 (87.5%), 31 of 99 (31.3%), 1 of 116 (0.9%)                                                                                                                         |
-| H3: comparison b affirmed where true (98.75% interval)                 | 12.8 (5.9 to 20.1); by line of "insufficient": first 30 of 80, second 0 of 75, last 0 of 80                                                                                   |
-| H4: errors of v1 on "insufficient" items (not testable here: under 30) | 11, all "intervention"                                                                                                                                                        |
-| H5: sequential, v3m | 144 of 144; no item differs from fresh; evidence-blind answer 56.9 (leaving one cluster out); 30 clusters are fewer than the 99 the margin needs: (ii) not decided there |
-| Sequential, v1 (reported) | BSRA 66.1 (58.2 to 73.5); sequential minus fresh: BSRA +4.3 (0.5 to 11.1), decisions correct over all items +4.2 (0.7 to 9.6) |
-| Recognition                                                            | 30 of 30 changes and 6 of 6 controls recognised; kind 36 of 36                                                                                                                |
-| Ten-item subsample, decision correct (new tokens)                      | reasoning greedy 9 (784), reasoning sampled 10 (899), object without grammar 6 (71), free-form 8 (204), v1r 8 (118), v1 6 (52), v3m 10 (84)                                   |
+| Quantity                                                               | On development topics                                                                                                                                                    |
+| ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Decision correct by position, v1                                       | A 3 of 14, B 9 of 9, C 1 of 47, D 62 of 62, E 12 of 12                                                                                                                   |
+| Decision correct by position, v3m                                      | 144 of 144                                                                                                                                                               |
+| BSRA, v1                                                               | 61.8 (52.8 to 70.0); best answer that needs no model 59.4 (always "insufficient")                                                                                        |
+| H1: BSRA, v3m minus v1                                                 | 38.2 (30.0 to 47.2); v3m 144 of 144, but 20 clusters hold an affected item, fewer than the 36 a 90% level needs: not decided there                                       |
+| Control format v3mn, BSRA; v3m minus v3mn                              | 79.5 (68.7 to 87.8); 20.5 (12.2 to 31.3)                                                                                                                                 |
+| Generic reasoning field v1r, BSRA; v3m minus v1r                       | 70.8 (61.6 to 79.0); 29.2 (21.0 to 38.4)                                                                                                                                 |
+| H2: `p_in`, `p_out`, `p_gate` (not testable here: 11 clusters)         | 119 of 136 (87.5%), 31 of 99 (31.3%), 1 of 116 (0.9%)                                                                                                                    |
+| H3: comparison b affirmed where true (98.75% interval)                 | 12.8 (5.9 to 20.1); by line of "insufficient": first 30 of 80, second 0 of 75, last 0 of 80                                                                              |
+| H4: errors of v1 on "insufficient" items (not testable here: under 30) | 11, all "intervention"                                                                                                                                                   |
+| H5: sequential, v3m                                                    | 144 of 144; no item differs from fresh; evidence-blind answer 56.9 (leaving one cluster out); 30 clusters are fewer than the 99 the margin needs: (ii) not decided there |
+| Sequential, v1 (reported)                                              | BSRA 66.1 (58.2 to 73.5); sequential minus fresh: BSRA +4.3 (0.5 to 11.1), decisions correct over all items +4.2 (0.7 to 9.6)                                            |
+| Recognition                                                            | 30 of 30 changes and 6 of 6 controls recognised; kind 36 of 36                                                                                                           |
+| Ten-item subsample, decision correct (new tokens)                      | reasoning greedy 9 (784), reasoning sampled 10 (899), object without grammar 6 (71), free-form 8 (204), v1r 8 (118), v1 6 (52), v3m 10 (84)                              |
 
 Intervals in this table are 95% unless marked. Three things are stated so that the held-out result can be read
 against them. First, every by-position forecast held in the rehearsal, and v1's BSRA of 61.8 lies inside what the

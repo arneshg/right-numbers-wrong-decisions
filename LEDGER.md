@@ -958,3 +958,27 @@ of the rehearsal started again through the runner (20:48), which made no new cal
 stored rows under the key of its request (five lines were added to the rehearsal's run-info file by this); the
 confirmatory script's refusals for another model, for `--v1-only` with the main model, for a tag that does not
 belong to the model file, and at the lock.
+
+### The two other models on development material, before the freeze (2026-12-09)
+
+**Why.** Neither of the two other models had ever been run through this harness on this machine. In the frozen
+queue their first contact with the server build, the start script and the probe requests would have come about
+thirty hours into the run, when no hashed file can be changed. The second check asked for the contact to be made
+before the freeze.
+
+**What ran.** The two development lines of each model's block of `runs/queue_heldout.txt`, through the queue runner
+with a temporary queue, 21:10 to 21:44: `experiments/r1_dev.py --stages P --n-topics 6 --kinds withdraw_hi add_new`
+(288 probes) and `experiments/r6_controlled.py --displays full --every 5 --name r6_sanity` (713 probes of the first
+controlled set), then `scripts/control_gate.py` with a command that does nothing. Files
+`runs/r1_dev_probes_<tag>.jsonl`, `runs/r6_sanity_<tag>.jsonl`, `results/control_gate_<tag>.json`. Development
+material only; the gate refuses a file that holds a reserved row.
+
+| Model | Probes with at least 0.90 on the candidate tokens | Smallest such probability | Gate |
+|---|---|---|---|
+| `medgemma-2-E4B-it-UD-Q4_K_XL.gguf` (`medgemma2-e4b-udq4kxl`) | 1,001 of 1,001 | 0.9984 | PASS |
+| `gemma-4-E4B-it-UD-Q4_K_XL.gguf` (`gemma4-e4b-udq4kxl`) | 1,001 of 1,001 | 0.9958 | PASS |
+
+**What this is.** A check that both models load under the frozen start script and answer the probes in the expected
+form. What they answer has not been looked at: the rows are not analysed before the confirmatory run is complete,
+and then as development material beside the held-out probes. In the frozen queue the same two lines find their
+rows present and make no new call; the gate then runs the held-out probes.
