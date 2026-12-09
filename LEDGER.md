@@ -1027,3 +1027,22 @@ held-out topic is given to the activation tool before the confirmatory analysis 
 
 **The run.** `runs/queue_heldout.txt` (commit `9aa797d`) is installed as `runs/queue.txt` and started with
 `scripts/queue_runner.sh` after this entry is committed. Its log is `runs/queue.log`.
+
+### The confirmatory run: start (2026-12-09, 21:47)
+
+**Start.** `runs/queue_heldout.txt` was installed as `runs/queue.txt` and `scripts/queue_runner.sh` started at
+21:47:17, two minutes after the freeze commit. Server ready at 21:47:29 (`medgemma-2-E4B-it-Q4_K_M.gguf`, build
+`b12774-171527522`, context 4,096). First step: `experiments/confirm.py --split heldout --fmt v3m --stage items`,
+which computed plan `473ab47de7cb92ea…`, passed the lock, hashed the model file (`dd1faa93…da6f`) and began at
+21:48:14 (run-info file `runs/confirm_heldout_runinfo_medgemma2-e4b-q4km.jsonl`).
+
+**What was looked at, and what was not.** To see that the run writes rows, the author read from the first 12 rows
+of the items file, at 21:49: the number of rows and the fields format, version, split, valid, cached, finish
+reason, generated tokens, seconds and request key (12 of 12 valid, none from a cache, 51 to 117 new tokens, 2.6 to
+6.8 s per call). No decision, no comparison and no correctness field was read. From here on the run is watched
+through the progress lines of `runs/queue.log` and the number of rows in each file, and no held-out output is
+opened before the analysis line of the queue has run.
+
+**Expected.** About 30 hours for the main model and 4 for the two others, then the three analysis lines with no
+model loaded. The machine has to stay awake and on power for that time; the runner holds off idle sleep but cannot
+prevent the sleep that closing the lid causes.
