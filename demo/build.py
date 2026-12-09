@@ -210,7 +210,9 @@ def main() -> None:
     runs = ROOT / "runs"
     items = [Path(p) for p in args.items] if args.items else [runs / f"confirm_{args.split}_items_{args.tag}.jsonl"]
     sweep = Path(args.sweep) if args.sweep else runs / f"confirm_{args.split}_sweep_{args.tag}.jsonl"
-    ctl = Path(args.controlled) if args.controlled else next((p for p in (runs / f"confirm_controlled_{args.tag}.jsonl", runs / f"r6_controlled_{args.tag}.jsonl") if p.exists()), runs / "none")
+    # the second set of controlled intervals is a held-out output: a development page shows the first set only
+    candidates = (runs / f"confirm_controlled_{args.tag}.jsonl", runs / f"r6_controlled_{args.tag}.jsonl") if args.split == "heldout" else (runs / f"r6_controlled_{args.tag}.jsonl",)
+    ctl = Path(args.controlled) if args.controlled else next((p for p in candidates if p.exists()), runs / "none")
     scenarios, totals = build_scenarios(args.split, items, args.fmt, args.control_fmt, sweep if sweep.exists() else None)
     if not scenarios:
         raise SystemExit("no scenario has a complete set of recorded answers in the files given")

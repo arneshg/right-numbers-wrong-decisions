@@ -18,13 +18,13 @@ Answers that need no model, BSRA: never change 50.0; always comparator 31.9; alw
 |  | Quantity | Estimate (95% or 98.75% interval as the criterion states) | Criterion | Verdict |
 | --- | --- | --- | --- | --- |
 | H1 (primary) | BSRA, v3m minus v1 | 38.2 (30.0 to 47.2); by review 38.2 (29.0 to 47.4) | lower end above 0 (95%) | met |
-| H1, absolute levels | BSRA, revision and preservation under v3m | 100.0; 100.0; 100.0 | all lower ends at or above 90% and BSRA above 59.4 | met |
-| H1, ingredient | BSRA, v3m minus v3mn | 20.5 (12.2 to 31.3); by review 20.5 (12.2 to 30.0) | lower end above 0 (95%) | met |
-| H1, generic remedy | BSRA, v3m minus v1r | 29.2 (21.0 to 38.4); by review 29.2 (20.2 to 38.8) | lower end above 0 (95%) | the chosen format is more accurate than the generic reasoning field |
-| H2 | p_in; p_out; p_gate (counts) | 119 of 136; 31 of 99; 1 of 116 | see protocol | not tested: fewer than 20 units with a lower limit above zero |
-| H3 | comparison b affirmed where true | 12.8 (5.9 to 20.1); by review 12.8 (6.7 to 19.4) | upper end below 50% (98.75%) | met |
+| H1, sentence 1: more accurate than a generic reasoning field | BSRA, v3m minus v1r | 29.2 (21.0 to 38.4); by review 29.2 (20.2 to 38.8) | lower end above 0 (95%) | criterion met; licensed (the chosen format is more accurate than the generic reasoning field) |
+| H1, sentence 2: writing the condition is what helps | BSRA, v3m minus v3mn | 20.5 (12.2 to 31.3); by review 20.5 (12.2 to 30.0) | lower end above 0 (95%) | criterion met; licensed |
+| H1, sentence 3: more than 90% of decisions follow the rule, in each role | BSRA; revision; preservation under v3m | 100.0; 100.0; 100.0 | all lower ends above 90% and BSRA above 59.4; revision: fewer than 36 units hold such an item under one of the two units of inference: not decided; preservation: fewer than 36 units hold such an item under one of the two units of inference: not decided; bsra: both components at exactly 100%: decided by them; bsra above the best answer that needs no model: BSRA is exactly 100%; exact bound 0.594^20 = 3e-05 by cluster, 0.594^23 = 6.4e-06 by review, needed at most 0.025 | criterion not met; not licensed |
+| H2 | p_in; p_out; p_gate (counts) | 119 of 136; 31 of 99; 1 of 116 | see protocol | not tested: fewer than 20 units in one of the three groups of requirements |
+| H3 | comparison b affirmed where true | 12.8 (5.9 to 20.1); by review 12.8 (6.7 to 19.4) | upper end below 50% (98.75%); upper end of the interval 20.08 by cluster, 19.37 by review, needed below 50.00 | met |
 | H4 | errors of v1 on 'insufficient' items answered 'intervention' | 11 of 11 | share above 50% (98.75%); at least 30 errors | not tested (fewer than 30 such errors) |
-| H5 | sequential v3m: BSRA; sequential minus fresh | 100.0; 0.0 | BSRA above 56.9 and difference above -5 points (98.75%) | met |
+| H5 | sequential v3m: BSRA; sequential minus fresh (BSRA) | 100.0; 0.0 | (i) BSRA above 56.9: all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625; (ii) a loss of 5 points or more excluded: 30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided (98.75%) | not met ((i) met; (ii) not met) |
 
 ## Decision correct by where the requirement lies
 
@@ -47,17 +47,33 @@ L, P, U: lower limit, point estimate and upper limit of the interval; T: the pat
 | sequential, earlier answer in context | v1 | 30 of 43 | 13 | 0 | 63 of 101 | 0 | 38 |
 | sequential, earlier answer in context | v3m | 43 of 43 | 0 | 0 | 101 of 101 | 0 | 0 |
 
+## First failing step of each wrong answer
+
+| Format | Wrong answers | no valid answer | numbers | comparison a | comparison b | decision |
+| --- | --- | --- | --- | --- | --- | --- |
+| v1 | 57 | 0 | 0 | 11 | 46 | 0 |
+| v3m | 0 | 0 | 0 | 0 | 0 | 0 |
+| v3mn | 28 | 0 | 1 | 0 | 27 | 0 |
+| v1r | 40 | 0 | 0 | 4 | 25 | 11 |
+
+## Sequential condition against fresh (differences are sequential minus fresh, paired)
+
+| Format | BSRA, sequential | BSRA | Revision | Preservation | Decisions correct, all items | Items that differ |
+| --- | --- | --- | --- | --- | --- | --- |
+| v3m (H5) | 100.0 | 0.0 | 0.0 | 0.0 | 0.0 | 0 |
+| v1 (reported) | 66.1 (58.2 to 73.5) | 4.3 (0.5 to 11.1) | 4.7 (0.0 to 15.4) | 4.0 (0.9 to 8.2) | 4.2 (0.7 to 9.6) | 8 |
+
 ## Ways of answering on the subsample
 
-| Way of answering | Decision correct | Unfinished | Invalid | New tokens, mean | Seconds, median |
-| --- | --- | --- | --- | --- | --- |
-| free-form explanation, reasoning off | 8 of 10 | 0 | 0 | 204 | 22.0 |
-| reasoning | 9 of 10 | 0 | 0 | 784 | 78.5 |
-| reasoning, model card sampler | 10 of 10 | 0 | 0 | 899 | 84.0 |
-| unconstrained | 6 of 10 | 0 | 0 | 71 | 12.0 |
-| same items, v1 | 6 of 10 |  |  | 52 | 5.8 |
-| same items, v3m | 10 of 10 |  |  | 84 | 8.6 |
-| same items, v1r | 8 of 10 |  |  | 118 | 12.0 |
+| Way of answering | Decision correct | Unfinished | Invalid | New tokens, mean | Seconds to write the answer, median | New tokens per correct decision |
+| --- | --- | --- | --- | --- | --- | --- |
+| free-form explanation, reasoning off | 8 of 10 | 0 | 0 | 204 | 21.5 | 256 |
+| reasoning | 9 of 10 | 0 | 0 | 784 | 73.1 | 872 |
+| reasoning, model card sampler | 10 of 10 | 0 | 0 | 899 | 83.9 | 899 |
+| unconstrained | 6 of 10 | 0 | 0 | 71 | 6.3 | 118 |
+| same items, v1 | 6 of 10 |  |  | 52 | 5.3 | 87 |
+| same items, v3m | 10 of 10 |  |  | 84 | 7.8 | 84 |
+| same items, v1r | 8 of 10 |  |  | 118 | 11.1 | 148 |
 
 ## Probes at the revised version: percent correct (mean probability of the reference token)
 
