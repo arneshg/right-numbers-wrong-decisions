@@ -1358,6 +1358,12 @@
     }
 
     // ------------------------------------------------------------------ totals
+    function wayName(way) {
+      const base = { v1: "default format", [F]: "each condition written", v3mn: "numbers side by side", v1r: "reasoning field first" };
+      const [fmt, cond] = way.split(", ");
+      const name = base[fmt] || fmt;
+      return cond === "sequential" ? `${name}, earlier answer in context` : cond ? `${name}, ${cond}` : name;
+    }
     function interval(r) {
       return r ? `${pct(r[0])} (${pct(r[1])} to ${pct(r[2])})` : "";
     }
@@ -1468,11 +1474,7 @@
       if (S && S.cost)
         for (const c of S.cost)
           rows.push([
-            c.way === "v1"
-              ? "default format"
-              : c.way === F
-                ? "each condition written"
-                : c.way.replace("v1", "default format").replace(F, "each condition written"),
+            wayName(c.way),
             c.answers,
             Math.round(c.generated_tokens_mean),
             fmt1(c.seconds_median),
