@@ -446,7 +446,7 @@ derivation itself, fail where the probes said it would?
 **Result.** No invalid answer. Numbers read correctly in 284 of 288; comparison a correct in 92.0%, comparison b in
 62.2%; the decision follows the model's own two comparisons in 288 of 288; decision correct 54.2%.
 
-| Position of the requirement (reference decision) | Decision correct | Probe chain on the same topics' design (R1) |
+| Position of the requirement (reference decision) | Decision correct, free generation, 18 topics | Probe chain, all 36 topics (R1) |
 |---|---|---|
 | A between lower limit and point estimate, lower limit > 0 (insufficient) | 1 of 24 | 10.2% |
 | B the same, lower limit ≤ 0 (insufficient) | 14 of 14 | 100% |
