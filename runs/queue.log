@@ -324,3 +324,26 @@ fresh     0    0.979   1.0  0.993           1.0           1.0            0.993  
 development topics 18, scenarios 36, patient items 144
 model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
 stage A: fresh derivations, format v3m
+  25/288 calls (25 live, 11.2 s per live call, 4.7 min elapsed, about 49 min left)
+  50/288 calls (50 live, 10.9 s per live call, 9.1 min elapsed, about 43 min left)
+  75/288 calls (75 live, 11.5 s per live call, 14.4 min elapsed, about 41 min left)
+  100/288 calls (100 live, 11.9 s per live call, 19.8 min elapsed, about 37 min left)
+  125/288 calls (125 live, 12.0 s per live call, 24.9 min elapsed, about 33 min left)
+  150/288 calls (150 live, 12.1 s per live call, 30.3 min elapsed, about 28 min left)
+  175/288 calls (175 live, 12.0 s per live call, 35.1 min elapsed, about 23 min left)
+  200/288 calls (200 live, 12.1 s per live call, 40.4 min elapsed, about 18 min left)
+  225/288 calls (225 live, 12.4 s per live call, 46.4 min elapsed, about 13 min left)
+  250/288 calls (250 live, 12.3 s per live call, 51.2 min elapsed, about 8 min left)
+  275/288 calls (275 live, 12.3 s per live call, 56.6 min elapsed, about 3 min left)
+  288/288 calls (288 live, 12.3 s per live call, 59.0 min elapsed, about 0 min left)
+
+rows 288; invalid 0; live calls 288; cache hits 0
+live calls: median wall 12.1 s; generated tokens median 85
+             read_ok  a_ok   b_ok  a_consistent  b_consistent  rule_consistent  decision_ok    n
+condition v                                                                                     
+fresh     0    0.979   1.0  0.993           1.0           1.0              1.0        0.993  144
+          1    0.979   1.0  0.993           1.0           1.0              1.0        0.993  144
+=== [2026-12-09 09:33:31] END rc=0 ../.venv/bin/python experiments/r1_dev.py --stages A --n-topics 18 --kinds withdraw_hi add_new --fmt v3m --name r1_dev_v3m
+=== [2026-12-09 09:33:31] START ../.venv/bin/python experiments/confirm.py --split dev --fmt v3m --think-per-stratum 2 --stage items sweep probes seq recognition think
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096} | plan eb73af1bc82ec196
+=== stage items

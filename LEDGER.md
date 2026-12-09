@@ -509,3 +509,59 @@ there).
 * Not shown: free generation (in progress); that the written condition, and not the extra text or the two numbers
   side by side, is what matters (control format v3mn, queued); that the mapping alone would not suffice (v1m,
   queued); anything on held-out topics. 576 of 576 on the items that guided the design is an upper estimate.
+
+### R4, check in free generation — formats v2 and v3m on the items of R1 stage A (2026-12-09)
+
+**Items.** The 288 answers of R1 stage A again (18 development topics, 15 clusters, kinds `withdraw_hi` and
+`add_new`, both versions, fresh prompts, greedy, each format under its own grammar). Files
+`runs/r1_dev_v2_medgemma2-e4b-q4km.jsonl`, `runs/r1_dev_v3m_medgemma2-e4b-q4km.jsonl`; analyses
+`analysis/r1_generation.py r1_dev_v2` and `r1_dev_v3m` (rates and intervals) and `analysis/r4_generation_check.py`
+(every count below, and the listed answers).
+
+**Question and rule, fixed beforehand** (`src/clinrevise/formats.py`, commit `ae6f27c`). v3m was chosen on probes.
+It is replaced by v2 if, in free generation on these 288 items, it is more than 2 points below v2.
+
+| | v1 (R1 stage A) | v2 | v3m |
+|---|---|---|---|
+| Decision correct | 156 of 288 (54.2%) | 284 of 288 (98.6%) | 286 of 288 (99.3%) |
+| Numbers read correctly | 284 | 282 | 282 |
+| Decision follows the model's own comparisons | 288 | 285 | 288 |
+| At the revised version: revision | 44.1 (30.6 to 60.8) | 98.3 (94.3 to 100) | 100 (59 of 59) |
+| preservation | 51.8 (38.0 to 62.5) | 98.8 (96.1 to 100) | 98.8 (95.8 to 100) |
+| BSRA | 47.9 (39.0 to 56.8) | 98.6 (96.2 to 100) | 99.4 (97.9 to 100) |
+| New tokens per answer, mean | 52 | 88 | 84 |
+
+Answers that need no model, on the same items: never change 50.0, always "comparator" 50.0, always "insufficient"
+40.5, always "intervention" 9.5. By position of the requirement, decision correct: A (between lower limit and point
+estimate, lower limit above zero) v1 1 of 24, v2 21 of 24, v3m 24 of 24; B 14, 13 and 12 of 14; C (above the upper
+limit) 12, 121 and 121 of 121; D 107 of 107 and E 22 of 22 in all three.
+
+**Result of the check.** v3m is 0.7 points above v2, so v3m stays the format under test.
+
+**The errors that remain.**
+
+* v3m, 2 wrong decisions, both a misreading: topic T49, patient P3, at both versions, where the model copies the
+  interval of another baseline-risk row (−0.5 to 2.8 in place of −1.4 to 7.9) and then applies the rule correctly
+  to the numbers it copied. Four more answers misread a number without changing the decision (topic T104: the point
+  estimate 7.1 written as the lower limit 0.2). The same six answers are misread in v2 and the T104 ones in v1: the
+  misreadings belong to the two topics, not to a format.
+* v2, 4 wrong decisions: the T49 misreading at the earlier version, and three answers that write both comparisons
+  correctly as false and then decide "intervention" (items whose reference is "insufficient", all with
+  "insufficient" as the first line of the rule). v3m, which describes the decision as a function of the two
+  booleans, has none of these.
+* In v2 the model wrote a comparison that is false as arithmetic, the rule's own operator with the numbers filled
+  in, in 10 answers (for example "1.7 >= 14.9"), and followed it with the correct boolean in every one. That is the
+  reading of R4 on which v3 was built. (An eleventh answer is flagged for its operator only because it misread the
+  numbers: T49.)
+
+**What this does and does not show.**
+
+* Shown, on development topics, in free generation: with the comparison written before each boolean the failures of
+  the default format disappear in the two positions where they occur, and what remains is misreading of the
+  evidence on two topics. v3m is not worse than v2 and costs four tokens fewer.
+* Not shown: anything on held-out topics; that the written condition is the needed ingredient (the control format
+  v3mn and the generic reasoning field v1r are in the rehearsal and in the confirmatory run); what happens with the
+  earlier evidence and answer in context. These 18 topics are among those on which the formats were designed, and
+  288 items from 15 clusters give intervals that are too narrow.
+* Seconds per answer are not compared: the three runs were made under different loads on the machine (medians 4.4,
+  10.7 and 11.9 s).

@@ -1,4 +1,3 @@
-../.venv/bin/python experiments/confirm.py --split dev --fmt v3m --think-per-stratum 2 --stage items sweep probes seq recognition think
 ../.venv/bin/python experiments/r6_controlled.py --wording v1s --every 25 --name r6_wording_v1s_smoke
 ../.venv/bin/python experiments/r6_controlled.py --wording neutral --every 25 --name r6_wording_neutral_smoke
 ../.venv/bin/python experiments/r6_controlled.py --wording v1b --every 25 --name r6_wording_v1b_smoke

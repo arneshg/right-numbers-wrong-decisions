@@ -50,7 +50,10 @@ def main() -> None:
     S = json.loads((ROOT / "results" / f"confirm_{args.split}_summary_{args.tag}.json").read_text())
     F = args.fmt
     style.apply()
-    ways = [("v1", "Default format", style.BLUE), ("F", "Each condition written", style.ORANGE), ("K", "Numbers side by side", style.AQUA)]
+    # three hues in the validated order; the fourth series takes neutral ink and its own marker, so that no two
+    # series are told apart by hue alone
+    ways = [("v1", "Default format", style.BLUE, "o"), ("F", "Each condition written", style.ORANGE, "o"), ("K", "Numbers side by side", style.AQUA, "o"),
+            ("R", "Reasoning field first", style.INK_2, "D")]  # fmt: skip
     rows = []
 
     fig, axes = plt.subplots(1, 3, figsize=(12.4, 4.1), gridspec_kw={"width_ratios": [1.0, 1.05, 1.15], "wspace": 0.42})
@@ -63,13 +66,14 @@ def main() -> None:
         ha, dx = ("right", -2.5) if v[1] > 0.8 else ("left", 2.5)
         ax.text(100 * v[1] + dx, 100 * v[0], label, fontsize=7.5, color=style.INK_2, ha=ha, va="center")
         rows.append({"panel": "A", "way": label, "preservation": 100 * v[1], "revision": 100 * v[0]})
-    for key, label, color in ways:
+    for key, label, color, marker in ways:
         if key not in S:
             continue
         rev, pres = S[key]["revision"][UNIT], S[key]["preservation"][UNIT]
         ax.plot([100 * pres[1], 100 * pres[2]], [100 * rev[0]] * 2, color=color, linewidth=1.2, alpha=0.6, zorder=3)
         ax.plot([100 * pres[0]] * 2, [100 * rev[1], 100 * rev[2]], color=color, linewidth=1.2, alpha=0.6, zorder=3)
-        ax.plot([100 * pres[0]], [100 * rev[0]], marker="o", markersize=8, linestyle="none", markerfacecolor=color, markeredgecolor=style.SURFACE, markeredgewidth=1.6, zorder=4)
+        ax.plot([100 * pres[0]], [100 * rev[0]], marker=marker, markersize=8 if marker == "o" else 6.5, linestyle="none", markerfacecolor=color, markeredgecolor=style.SURFACE,
+                markeredgewidth=1.6, zorder=4)  # fmt: skip
         ha, dx = ("right", -4) if pres[0] > 0.6 else ("left", 4)
         ax.text(100 * pres[0] + dx, 100 * rev[0] - 5.5, label, fontsize=8, color=style.INK, ha=ha, va="top")
         rows.append({"panel": "A", "way": label, "preservation": 100 * pres[0], "preservation_low": 100 * pres[1], "preservation_high": 100 * pres[2],
@@ -90,10 +94,12 @@ def main() -> None:
     for i, k in enumerate(keys):
         y = len(keys) - 1 - i
         ax.hlines(y, 0, 100, color=style.GRID, linewidth=0.8, zorder=1)
-        for key, label, color in ways:
+        for key, label, color, marker in ways:
+            if key not in pos[k]:
+                continue
             n, c = pos[k]["n"], pos[k][key]
-            ax.plot([100 * c / n], [y], marker="o", markersize=8, linestyle="none", markerfacecolor=color, markeredgecolor=style.SURFACE, markeredgewidth=1.6, zorder=4,
-                    label=label if i == 0 else None)  # fmt: skip
+            ax.plot([100 * c / n], [y], marker=marker, markersize=8 if marker == "o" else 6.5, linestyle="none", markerfacecolor=color, markeredgecolor=style.SURFACE,
+                    markeredgewidth=1.6, zorder=4, label=label if i == 0 else None)  # fmt: skip
             rows.append({"panel": "B", "position": k, "way": label, "correct": c, "n": n})
     ax.set_yticks(range(len(keys)))
     ax.set_yticklabels([f"{POSITIONS[k]}\nrule: {SHOULD[k]} (n = {pos[k]['n']})" for k in reversed(keys)], fontsize=7.5, linespacing=1.3)
@@ -102,14 +108,14 @@ def main() -> None:
     ax.set_xticks([0, 25, 50, 75, 100])
     ax.grid(False)
     ax.set_xlabel("Decision correct (%)")
-    ax.set_title("By where the requirement lies", pad=26)
-    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=3, fontsize=7.5, handlelength=0.8, columnspacing=1.0, borderaxespad=0.1, handletextpad=0.3)
-    axes[0].set_title("Revision against preservation", pad=26)
+    ax.set_title("By where the requirement lies", pad=38)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, fontsize=7.5, handlelength=0.8, columnspacing=1.0, borderaxespad=0.1, handletextpad=0.3)
+    axes[0].set_title("Revision against preservation", pad=38)
 
     # ---------------------------------------------------------------- C: accuracy against tokens, subsample
     ax = axes[2]
     arms = S.get("reasoning", {})
-    names = {"same items, v1": "default format", f"same items, {F}": "each condition written", "reasoning field first": "reasoning field first",
+    names = {"same items, v1": "default format", f"same items, {F}": "each condition written", "same items, v1r": "reasoning field first",
              "free-form explanation, reasoning off": "free-form answer", "unconstrained": "same object, no grammar", "reasoning": "reasoning mode, greedy",
              "reasoning, model card sampler": "reasoning mode, sampled"}  # fmt: skip
     pts = []
@@ -143,7 +149,7 @@ def main() -> None:
     ax.set_xlabel("New tokens per answer (mean, log scale)")
     ax.set_ylabel("Decision correct (%)")
     n_sub = pts[0][5] if pts else 0
-    ax.set_title(f"What a correct answer costs ({n_sub} items)", pad=26)
+    ax.set_title(f"What a correct answer costs ({n_sub} items)", pad=38)
 
     kind = "held-out topics, protocol frozen before the run" if args.split == "heldout" else "development topics (not a confirmed result)"
     n_items = S.get("items", {}).get("n", "?")

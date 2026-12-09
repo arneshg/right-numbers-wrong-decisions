@@ -1,0 +1,74 @@
+{
+ "model": "medgemma2-e4b-q4km",
+ "run": "r1_dev_v3m",
+ "rows": 288,
+ "fresh": {
+  "n": 144,
+  "revision": [
+   1.0,
+   1.0,
+   1.0
+  ],
+  "preservation": [
+   0.9882352941176471,
+   0.9577464788732394,
+   1.0
+  ],
+  "bsra": [
+   0.9941176470588236,
+   0.9788732394366197,
+   1.0
+  ],
+  "conditional": {
+   "n": 143,
+   "revision": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "preservation": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "bsra": [
+    1.0,
+    1.0,
+    1.0
+   ]
+  },
+  "from_wrong_start": {
+   "affected_correct": 0,
+   "affected_n": 0,
+   "unaffected_corrected": 0,
+   "unaffected_n": 1
+  },
+  "reference_lines": {
+   "never change": [
+    0.0,
+    1.0,
+    0.5
+   ],
+   "always comparator": [
+    0.576271186440678,
+    0.4235294117647059,
+    0.49990029910269196
+   ],
+   "always insufficient": [
+    0.3050847457627119,
+    0.5058823529411764,
+    0.4054835493519442
+   ],
+   "always intervention": [
+    0.11864406779661017,
+    0.07058823529411765,
+    0.0946161515453639
+   ]
+  },
+  "errors": {
+   "n": 1,
+   "towards_intervention": 0,
+   "away": 1
+  }
+ }
+}
