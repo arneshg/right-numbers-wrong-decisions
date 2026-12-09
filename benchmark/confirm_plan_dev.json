@@ -96,12 +96,12 @@
     "requests": "d5fc953cf612ba4368f24f185072a9d2115ac74551e45121b6ebd2087abb6997"
    },
    "think": {
-    "n": 60,
-    "requests": "bb5d1b98ebc6dd4281bbab24b1cc92e0655e7b508fed50289b3d40ca3fa2f5e0"
+    "n": 30,
+    "requests": "36ffb2a9a046802e20f22d87b1b71c4cd3a33c290a4f16f71c80b86c7d01f2a3"
    }
   },
   "think": [
-   4,
+   2,
    2400,
    400,
    20261210,
@@ -119,7 +119,7 @@
   "recognition": 36,
   "seq": 288,
   "sweep": 2370,
-  "think": 60
+  "think": 30
  },
  "clusters": 30,
  "format": "v3m",
@@ -137,7 +137,7 @@
  },
  "longest_prompt_estimated_tokens": {
   "fresh": 1409,
-  "reasoning": 1285,
+  "reasoning": 1246,
   "recognition": 834,
   "sequential": 2832
  },
@@ -158,7 +158,7 @@
   "sequential": 3856
  },
  "scenarios": 36,
- "sha256": "78781f921a463b0d0dd9b1ae6993b83b71c9449edace067d8e66d576c04a9eae",
+ "sha256": "fb7bc0867666edc52924e7edb750f40bf914b31ecb956de8dfedd1344778a1d9",
  "split": "dev",
  "strata_at_revised_version": {
   "A": 14,
