@@ -56,6 +56,17 @@ differently from the original BF16 weights and should be validated separately". 
 loaded here, so the findings of this project are findings about this 4-bit conversion of MedGemma 2 E4B. Whether
 they hold at full precision is an open question that needs a machine with at least 24 GB of memory.
 
+### The two other model files (probes only)
+
+| File | SHA-256 (verified after download) | Repository and revision | Role |
+| --- | --- | --- | --- |
+| `gemma-4-E4B-it-UD-Q4_K_XL.gguf`, 5,126 MB | `3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80` | `unsloth/gemma-4-E4B-it-GGUF`, `bfc15c382204943c3a8fff0c750b94ae2364d7a3` | The base model MedGemma 2 E4B was tuned from, for the question whether a finding is specific to the medical tuning |
+| `medgemma-2-E4B-it-UD-Q4_K_XL.gguf`, 5,126 MB | `a197e29718b3195847f858c85063a519758ecaf4a1e4ecf549843c05c2b4e551` | `unsloth/medgemma-2-E4B-it-GGUF`, `2b6419abdd5464520b48c3e62415c9f18e5dd2c2` | A second 4-bit conversion of the main model, by the same recipe as the base model's file, so that the base-model comparison is not also a comparison of conversion recipes |
+
+Both are community conversions; neither is run in free generation. `src/clinrevise/llm.py` holds the three hashes
+and refuses to store results of one file under the identity of another. Comparing the two conversions of the
+medical model shows whether a finding depends on one conversion file; it cannot show what full precision would do.
+
 ### Licence
 
 MedGemma is governed by the Health AI Developer Foundations Terms of Use
