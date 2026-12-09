@@ -1,195 +1,308 @@
 # Confirmatory protocol
 
-Status: **DRAFT, not frozen.** No held-out topic has been shown to a model. This document becomes binding when its
-status line reads frozen and it names the hash of the plan printed by `experiments/confirm.py --split heldout
---stage plan`; that script refuses held-out topics until then. Section 12 lists what is still open.
+Status: **DRAFT 2, not frozen.** No held-out topic and no probe of the second set of controlled values has been
+shown to a model. The document becomes binding when this line reads frozen and names the hash of the plan printed
+by `experiments/confirm.py --split heldout --stage plan`. Until then both run loops of the harness refuse held-out
+topics and the second controlled set (`src/clinrevise/lock.py`). Section 12 lists what changed after an adversarial
+review of the first draft and what is still open.
 
-Everything up to here was done on 36 development topics (30 evidence clusters) and on controlled prompts with no
+Everything so far was done on 36 development topics (30 evidence clusters) and on controlled prompts with no
 clinical topic. The record is `LEDGER.md`.
 
 ## 1. What development found, and what is to be confirmed
 
-A frozen model (MedGemma 2 E4B, 4-bit) is given the evidence for a clinical question as a pooled estimate with a
-95% interval, converted to an absolute risk reduction at the patient's baseline risk, and a rule: favour the
-intervention if the lower limit L of that interval is at or above the patient's minimum required benefit T, favour
-the comparator if the upper limit U is below T, otherwise the evidence is insufficient. The model answers with a
-structured derivation: the three numbers, the two comparisons `a = [L ≥ T]` and `b = [U < T]`, and the decision.
+A frozen model (MedGemma 2 E4B, one 4-bit conversion) is given the evidence for a clinical question as a pooled
+estimate with a 95% interval, converted to an absolute risk reduction at the patient's baseline risk, and a rule:
+favour the intervention if the lower limit L of that interval is at or above the patient's minimum required benefit
+T, favour the comparator if the upper limit U is below T, otherwise the evidence is insufficient. The model answers
+with a structured derivation: the three numbers, the comparisons `a = [L ≥ T]` and `b = [U < T]`, the decision.
 
-|     | Finding on development material                                                                                                                                                                                                                        | Ledger                    |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| F1  | The numbers are read correctly; the decision follows from the model's own two comparisons; the comparisons are wrong                                                                                                                                   | R0d, R3                   |
-| F2  | With correct numbers written, comparison a is answered as "L is above zero and T is below the point estimate P", not as declared. In controlled intervals the change of answer follows P one for one, ignores U, and appears only when L is above zero | R1, R2, R6                |
-| F3  | Comparison b is almost never affirmed, at any distance of T above U, and a "comparator" decision depends on the order of the rule's lines                                                                                                              | R1, R2, R6                |
-| F4  | Every error leans towards the intervention. At a revised version the model's fresh answer scores no better than answers that need no model                                                                                                             | R1 (with its corrections) |
-| F5  | With reasoning switched on the model applies the rule, at 16 times the tokens                                                                                                                                                                          | R3                        |
-| F6  | Writing each condition of the rule with the numbers filled in, immediately before its boolean, removes most of the failure at under twice the tokens                                                                                                   | R4                        |
+|     | Finding on development material                                                                                                                                                                                                       | Ledger              | In this run               |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------------------------- |
+| F1  | The numbers are read correctly and the decision follows from the model's own comparisons; the comparisons are wrong                                                                                                                   | R0d, R1 stage A, R3 | reported                  |
+| F2  | With correct numbers written, comparison a is answered as "L is above zero and T is below the point estimate P". In controlled intervals the change of answer follows P one for one, ignores U, and appears only when L is above zero | R1, R2, R6          | H2 and the replication    |
+| F3  | Comparison b is almost never affirmed, at any distance of T above U, although out of context the same comparison is answered correctly                                                                                                | R1, R2, R6, R6b     | H3                        |
+| F4  | Where an error can go either way, it goes towards the intervention                                                                                                                                                                    | R1 stage A          | H4                        |
+| F5  | With reasoning switched on the model applies the rule, at 16 times the tokens                                                                                                                                                         | R3                  | reported                  |
+| F6  | Writing each condition of the rule with the numbers filled in, before its boolean, removes most of the failure at under twice the tokens                                                                                              | R4                  | H1 and the control format |
+| F7  | (not yet measured) what the earlier evidence and the model's own earlier answer do when they are in the context                                                                                                                       |                     | H5                        |
 
-The confirmatory run tests F2, F4 and F6 on evidence the model and the author have not used, and F2 again on a
-second set of controlled values. F1, F3 and F5 are measured on the same material and reported, without a
-hypothesis test.
+All statements are about this conversion of this model, this rule and this family of prompts.
 
 ## 2. Materials
 
 - **Model.** `medgemma-2-E4B-it-Q4_K_M.gguf`, SHA-256 `dd1faa93…da6f`, weights frozen, run locally with llama.cpp
-  build `b12774-171527522`, context 4,096 tokens, greedy decoding for every scored output (`docs/MODEL.md`).
-  Control model for probes only: `gemma-4-E4B-it-UD-Q4_K_XL.gguf`, SHA-256 `3cf61de1…df80`.
+  build `b12774-171527522`, context 4,096 tokens (`docs/MODEL.md`). Every scored structured answer is decoded
+  greedily under a grammar with reasoning off.
+- **Other models, probes only.** A second conversion of the same model, `medgemma-2-E4B-it-UD-Q4_K_XL.gguf`
+  (`a197e297…e551`), and the base model in that same recipe, `gemma-4-E4B-it-UD-Q4_K_XL.gguf` (`3cf61de1…df80`).
+  Permitted readings, fixed now: the same pattern in the second conversion means it is not a property of one
+  conversion file; the same pattern in the base model means it is not specific to medical tuning; a different
+  pattern in the base model, with the two conversions of the medical model agreeing, is attributed to the tuning; in
+  any other case no conclusion is drawn. Nothing here can exclude 4-bit conversion in general as a cause.
 - **Benchmark.** ClinRevise v0.1 (`benchmark/MANIFEST.json`): 159 held-out topics in 101 evidence clusters, from 157
   source reviews. Reference numbers recomputed independently in R (`verification/scenarios_vs_r.json`).
-- **Level.** L1 only: the absolute effects at three baseline risks are displayed. No result is reported at L2 or L3.
-- **Response formats** (`src/clinrevise/formats.py`). The default is v1. The format under test, written F* below,
-  is chosen from v2, v3 and v3m by the rule written in that file before v3 and v3m were run: **[to be entered when
-  the development runs of v3 and v3m are complete; section 12]**.
+- **Level.** L1 only: the absolute effects at three baseline risks are displayed.
+- **Formats** (`src/clinrevise/formats.py`). Default: v1. Under test: **v3m**, chosen by the rule written in that
+  file before v3 and v3m were run (every step correct on the 576 development items: v2 97.4%, v3 98.1%, v3m 100%;
+  the check in free generation is in section 8). Control: **v3mn**, v3m with each written condition replaced by the
+  two numbers side by side, and the default's definitions of the booleans.
 
 ## 3. Sample
 
-Fixed by `experiments/confirm.py`; the plan it prints is stored in `benchmark/confirm_plan_heldout.json` and its
-hash is entered in the status line when this protocol is frozen.
+Fixed by `experiments/confirm.py`; the plan it prints is stored as `benchmark/confirm_plan_heldout.json`.
 
-- **Items.** One scenario for every held-out topic, of one of the ten kinds with a single update (`add_new`,
-  `withdraw_hi`, `withdraw_lo`, `uncertainty`, `correct`, `dedup`, `criteria_rct`, `criteria_rob`,
-  `irrelevant_admin`, `irrelevant_other`). Topics are taken in the order of a keyed hash and each receives the kind
-  given least often so far among those it has. All four patients of the scenario are used. Result: 158 scenarios
-  (15 or 16 of each kind), 632 patients, of whom 202 have a reference decision that changes at the update.
-  Scenarios with several updates (`chain`, `reversal`) are not part of this run: a conversation holding more than
-  two versions of an evidence table does not fit the context that this machine's memory allows.
-- **Sweep.** Every held-out topic, full evidence, three baseline risks, the requirement placed at up to 13 positions
-  relative to the interval (`experiments/r2_sweep.py`), the three baseline-risk rows of a topic under three
-  different orders of the rule's lines: 9,834 probes.
-- **Reasoning subsample.** 60 of the items at the revised version, 12 from each of the five positions of the
-  requirement (`plans.STRATA`), drawn with a fixed seed, at most two per topic and position.
-- **Controlled intervals, second set.** The design of R6 with every number changed (`DESIGNS["d2"]` in
-  `experiments/r6_controlled.py`, fixed in commit `aff86bc` before it was run): baseline risk
-  40%, requirements ending in .7. 7,425 probes. No clinical topic.
+- **Items.** One scenario for each held-out topic that has one, of one of the ten kinds with a single update
+  (`add_new`, `withdraw_hi`, `withdraw_lo`, `uncertainty`, `correct`, `dedup`, `criteria_rct`, `criteria_rob`,
+  `irrelevant_admin`, `irrelevant_other`). Topics are taken in the order of a keyed hash (seed
+  `clinrevise-confirm-v1`) and each receives the kind given least often so far among those it has. All four
+  patients are used: 158 scenarios (15 or 16 of each kind), 632 patients, of whom 202 have a reference decision that
+  changes at the update. Reference decisions at the revised version: 340 insufficient, 229 comparator, 63
+  intervention. Scenarios with several updates are not part of this run: a conversation holding more than two
+  versions of an evidence table does not fit the context this machine's memory allows.
+- **Sweep.** Every held-out topic, full evidence, three baseline risks, the requirement at up to 13 positions
+  relative to the interval, the three baseline-risk rows of a topic under three different orders of the rule's
+  lines: 9,834 probes.
+- **Reasoning subsample.** 60 items at the revised version, 12 from each of the five positions of the requirement
+  (`plans.STRATA`), seed 20261210, at most two per topic and position.
+- **Controlled intervals, second set.** The design of R6 with every number changed (`DESIGNS["d2"]`, fixed in commit
+  `aff86bc` before any probe of it): baseline risk 40%, requirements ending in .7. In the benchmark's wording with
+  and without the point estimate (7,425 probes), and in four wording arms (4,275 each): the first boolean renamed,
+  its definition rewritten with ">=", the two booleans in the other order, and a manufacturing frame with no
+  clinical word.
 
-Counting labels in the held-out plan (how many items change, where requirements lie) used the benchmark's reference
-values only. No model output on a held-out topic exists.
+The label counts above were read from the benchmark's reference values when the plan was printed; no model output
+on a held-out topic exists. The seed, the ten kinds, the sizes and the criteria below do not change from here on;
+any change before freezing is listed with its date and reason in section 12.
 
 ## 4. Conditions
 
-| Condition      | What the model sees                                                                         | Calls     |
-| -------------- | ------------------------------------------------------------------------------------------- | --------- |
-| Fresh, v1      | The current evidence, the rule, one patient; earlier and revised version separately         | 1,264     |
-| Fresh, F*      | The same, asking for format F*                                                              | 1,264     |
-| Sequential, v1 | Earlier evidence, the model's own v1 answer, the update notice, the revised evidence        | up to 632 |
-| Sequential, F* | The same in format F*                                                                       | up to 632 |
-| Recognition    | Study table and update notice: what kind of change, which studies, does the evidence change | 158       |
-| Reasoning      | Fresh at the revised version with thinking on, at most 2,500 new tokens                     | 60        |
-| Probes         | Fresh at the revised version, reference text written up to each step, both formats          | 3,792     |
+| Condition              | What the model sees                                                                                                                                                                                                                                       | Calls       |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| Fresh, v1              | The evidence of one version, the rule, one patient; earlier and revised version separately                                                                                                                                                                | 1,264       |
+| Fresh, v3m             | The same, asking for format v3m                                                                                                                                                                                                                           | 1,264       |
+| Fresh, control         | The same at the revised version, asking for format v3mn                                                                                                                                                                                                   | 632         |
+| Sequential, v1 and v3m | Earlier evidence, the model's own earlier answer, the update notice, the revised evidence                                                                                                                                                                 | up to 1,264 |
+| Recognition            | Study table and update notice: what kind of change, which studies, does the evidence change                                                                                                                                                               | 158         |
+| Reasoning subsample    | Fresh at the revised version, three ways: reasoning on, greedy, at most 2,400 new tokens; reasoning on with the model card's sampler (temperature 1.0, top-p 0.95, top-k 64, seed 20261210); reasoning off and no grammar, greedy, at most 400 new tokens | 180         |
+| Probes                 | Fresh at the revised version, reference text written up to each step, the three formats                                                                                                                                                                   | 5,688       |
 
 A sequential call exists only where the model's earlier answer is a valid object; an item without one counts as
-wrong in the sequential condition. The control model receives the sweep, the v1 probes and the second set of
-controlled intervals.
-
-**Selective revision** is evaluated without further calls. For each scenario the recognition answer decides: if the
-model says the evidence does not change, each patient keeps the model's fresh F* decision at the earlier version;
-otherwise the fresh F* decision at the revised version is used. Its cost is the recognition call plus the
-recomputations it triggers.
+wrong in the sequential condition. The two other models receive the sweep, the v1 probes and the second controlled
+set in the benchmark's wording.
 
 ## 5. Endpoints
 
 - **Primary endpoint.** Balanced selective revision accuracy at the revised version, `BSRA = ½ (Rev + Pres)`
-  (`docs/FRAMEWORK.md` section 5), in free generation, fresh condition. An item is correct if the decision in the
-  model's answer equals the reference decision; an invalid answer is wrong.
+  (`docs/FRAMEWORK.md` section 5), free generation, fresh condition. An item is correct if the decision in the
+  answer equals the reference decision; an invalid answer is wrong. In the fresh condition the model sees one
+  version of the evidence, so this endpoint measures recomputation from the current evidence on the patients whose
+  decision should change and on those whose decision should not. It is also given as plain accuracy and by position
+  of the requirement.
 - **Reported with it, always.** Revision and preservation separately; the conditional result (items whose earlier
-  answer by the same format was correct) with the counts of right-from-a-wrong-start and of corrections; the scores
-  of answers that need no model on the same items (never change, each constant, and for sequential conditions the
-  most frequent revised decision for each kind of update and earlier decision, fitted on development items).
+  answer in the same format was correct), with and without the two control kinds, and the counts of answers right
+  from a wrong start and of corrections; the scores of answers that need no model on the same items.
 - **Step measures.** In free generation: numbers read correctly, each comparison correct, decision consistent with
-  the model's own comparisons. In probes: each step correct given reference text before it.
+  the model's own comparisons, first failing step of each wrong answer. In probes: each step correct given
+  reference text before it, and the mean probability of the reference token (the expected accuracy if the model
+  were sampled at temperature 1).
 
-## 6. Hypotheses and what counts as confirmation
+## 6. Hypotheses, criteria, and the sentence each licenses
 
-One primary hypothesis and three key secondary hypotheses. Each has a criterion fixed here. A hypothesis that does
-not meet its criterion is reported as not confirmed, with its estimate and interval.
+Every criterion is one-sided and is judged on observed values under both units of inference (section 7). H1 is
+judged at 2.5%, the end of a 95% interval. H2 to H5 are judged at 0.625% each, the end of a 98.75% interval from
+20,000 resamples. The nominal chance of any false confirmation is at most 5%; nominal levels are approximate for
+percentile intervals on about fifty units (about 1% in place of 0.625% in simulation). A hypothesis whose criterion
+is not met is reported as not confirmed, in the same table and the same summary sentence as those that are.
 
-**H1 (primary; F6).** On the 632 items, fresh condition, free generation, BSRA under F* is higher than under v1.
-Estimand: the paired difference of BSRA between the two formats on the same items. Criterion: the lower end of its
-95% interval is above zero with evidence clusters as the unit and with source reviews as the unit. The statement
-"the written conditions restore the rule" is made only if that lower end is above 10 points; between 0 and 10 the
-result is reported as an effect smaller than development indicated.
+**H1 (primary; F6).** On the 632 items, fresh condition, the paired difference of BSRA, v3m minus v1, has a lower
+end above zero. Licensed: "on held-out topics, in prompts showing one version of the evidence, format v3m is more
+accurate than the default by Δ". Two further sentences have their own conditions:
 
-**H2 (F2, real evidence).** In the sweep, among thresholds where L is above zero and the rule says "false" for
-comparison a (T above L and not above U), the model affirms a more often when T is at or below the point estimate
-than when it is above it, and does so in the majority of the former. Estimands: `p_in`, the share affirmed with
-L < T ≤ P; `p_out`, the share affirmed with P < T ≤ U. Criterion: the lower end of the interval of `p_in − p_out` is
-above zero and the lower end of the interval of `p_in` is above one half, under both units.
+- "the written conditions restore the declared rule" only if, in addition, the lower ends of the 95% intervals of
+  BSRA, revision and preservation under v3m are all at or above 90% and BSRA is above the best answer that needs no
+  model on the same items;
+- "writing the condition is what helps" only if BSRA under v3m minus BSRA under the control format has a lower end
+  above zero (95%). Otherwise F6 is stated for "format v3m" with no claim about its ingredient.
 
-**H3 (F4).** Among wrong valid decisions of v1 in the fresh condition at the revised version, more than half lean
-further towards the intervention than the reference (comparator < insufficient < intervention). Criterion: the
-lower end of the interval of that share is above one half, under both units. If v1 makes fewer than 30 such errors
-the hypothesis is not tested and the count is reported.
+**H2 (F2 on real evidence).** In the sweep, "affirmed" means the probability of "true" is above one half in the
+probe with the reference numbers written. Among requirements for which the rule says "false" (T above L and not
+above U): `p_in` is the share affirmed with L above zero and T at or below P; `p_out` the share with L above zero
+and T above P; `p_gate` the share with L at or below zero and T at or below P. Criterion: the lower end of `p_in`
+is above one half, the upper end of `p_out` is below one half, and the lower end of `p_in − p_gate` is above zero.
+Licensed: "in intervals that exclude zero, comparison a is wrongly affirmed for most requirements between the lower
+limit and the point estimate, for fewer than half of those above it, and more often than in intervals that include
+zero". H2 cannot tell the point estimate from a fixed position inside the interval; that part of F2 rests on the
+replication below.
 
-**H4 (F2, controlled values).** With the second set of values, display with the point estimate: (i) the slope of
-the change point on the point estimate is at least 0.8 under each of the three orders of the rule's lines; (ii) the
-absolute slope on the upper limit is at most 0.2 under each; (iii) of the thresholds between L and P, at least 90%
-are affirmed for every L above zero and at most 10% for every L at or below zero. These are exact probabilities
-with no sampling; the criterion is met or not.
+**H3 (F3).** In the sweep, with the correct comparison a written, the share of requirements above the upper limit
+at which comparison b is affirmed has an upper end below one half. Licensed: "comparison b is affirmed for fewer
+than half of the requirements that lie above the upper limit". The share is also given for each position of the
+"insufficient" line in the rule.
 
-The three key secondary hypotheses are judged at 98.75% intervals (0.05 divided by 4, with H1) so that the four
-statements together carry at most a 5% chance of a false confirmation; H1 is judged at 95% as the single primary
-test. Intervals for H2 and H3 use 20,000 resamples.
+**H4 (F4).** Among the default format's wrong valid decisions, fresh, at the revised version, on items whose
+reference decision is "insufficient" (the only items on which an error can go either way), the share answered
+"intervention" has a lower end above one half. Not tested with fewer than 30 such errors. Licensed: "where the
+default format errs on an item whose evidence is insufficient, it errs towards the intervention". Errors on items
+whose reference is "comparator" are reported separately as failures to affirm comparison b and are not called a
+lean.
 
-**Measured and reported without a test:** accuracy of the two comparisons and of the decision step in probes, both
-formats (F1, F3); the model's fresh v1 result beside the model-free answers; sequential against fresh, for each
-format (the paired difference is the effect of having the earlier evidence and the model's own earlier answer in
-the context); selective revision against full recomputation in F* (BSRA and tokens); reasoning mode against v1 and
-F* on the subsample (correct decisions, unfinished answers, tokens); the control model on the sweep, the v1 probes
-and the controlled intervals; every result by kind of update, by order of the rule's lines, and standardised to an
-equal mix of orders.
+**H5 (F7, revision in context).** In the sequential condition under v3m: (i) the lower end of BSRA is above the
+BSRA of an answer that uses only the kind of update and the earlier reference decision (the most frequent revised
+decision for each such pair in all development scenarios of the ten kinds, applied to the same held-out items);
+(ii) the paired difference in decisions correct, sequential minus fresh, has a lower end above −5 points. Licensed:
+"with the earlier evidence, its own earlier answer and the update notice in context, the model in format v3m uses
+the revised evidence and is not disturbed by that history by more than 5 points". The same two quantities are
+reported for v1 without a test.
+
+**Replication (F2 in controlled intervals).** Second set of values, benchmark's wording, display with the point
+estimate. Exact probabilities, no sampling: this is a pre-specified replication on numbers chosen by the author, not
+a statistical test. The change point of a curve is L plus the area under the probability of "true" over the swept
+requirements above L (trapezoid rule, with the probability at L taken as that at the first requirement above L);
+for an answer that steps from "true" to "false" at one requirement it is that requirement, and it is defined for
+every shape. Replicated only if all four hold:
+
+1. the slope of the change point on P is at least 0.8 under each of the three orders of the rule's lines, with all
+   five values of P, and no curve of that series is still "true" at the largest requirement;
+2. the absolute slope of the change point on U is at most 0.2 under each order;
+3. over the 15 curves of the series in which P varies, the mean absolute distance of the change point from P is at
+   most 1.5 points;
+4. in the series in which L varies, orders pooled, among requirements with L < T ≤ P − 1: for every L above zero all
+   probes but at most one are affirmed, and for every L at or below zero at most one is.
+
+On the first set these are 0.95 to 1.06, 0.01 to 0.03, 0.42 points, and no miss. Each wording arm gets the same four
+numbers, reported with the reading fixed in `experiments/r6_controlled.py`: where they hold under a wording, the
+finding does not depend on what that wording changes; where they fail, the finding is stated for the benchmark's
+wording only.
+
+**Rules for every criterion.** A criterion needs at least 20 contributing units under each unit of inference,
+otherwise the hypothesis is "not tested". A rate of exactly 0% or 100% has no bootstrap interval; the criterion is
+then decided by the exact one-sided binomial bound on the number of contributing units, each counted once (k units
+all on one side have probability 0.5^k under a rate of one half).
+
+**Reported without a test.** The default format's result beside the answers that need no model; the steps in free
+generation and in probes for the three formats; reasoning mode in its three forms against v1 and v3m on the
+subsample (decisions correct, unfinished answers, tokens); the recognition answers (real changes recognised,
+controls recognised, and the number of decisions a missed change would leave stale); the two other models; results
+by kind of update (revision and preservation separately), by position of the requirement, and by position of the
+"insufficient" line. Selective revision is not evaluated as a method: as defined here its accuracy would restate the
+recognition result, and any saving is bounded by the designed share of control notices (about one scenario in
+five).
 
 ## 7. Analysis
 
-- **Unit of inference.** Percentile cluster bootstrap (`src/clinrevise/stats.py`), 4,000 resamples unless stated,
-  seed 20261209. Every interval is computed twice: with evidence clusters as fixed in `docs/FRAMEWORK.md` (101, of
-  which one holds 44 topics joined only by common name strings; `docs/DATA.md`) and with source reviews (157). A
-  criterion is met only if it is met under both. Results without that cluster of 44 topics are shown as a
-  sensitivity analysis.
-- **Small numbers of units.** An interval resting on fewer than 20 units is marked approximate. A rate of 0% or 100%
-  is given with its counts.
-- **Invalid and missing outputs.** Counted as wrong; their number is reported for every condition. A prompt that
-  does not fit the context stops the run; no truncated prompt is scored.
-- **Order of the rule's lines.** Assigned by a hash of the scenario id. Pooled results are given as observed and
-  standardised to an equal mix of the six orders.
-- **Topics with a contradictory year column** (held-out topic 124) are kept; results without them are shown.
-- **Code.** `analysis/confirm.py`, written and run on the development rehearsal (`--split dev`) before freezing; its
-  hash is entered in section 12. The same file is run unchanged on the held-out outputs.
+- **Units of inference.** Percentile cluster bootstrap (`src/clinrevise/stats.py`), 4,000 resamples for 95%
+  intervals and 20,000 for 98.75%, seed 20261209. Every interval is computed twice: with evidence clusters as fixed
+  in `docs/FRAMEWORK.md` (101, one of which holds 44 topics joined only by common name strings; `docs/DATA.md`) and
+  with source reviews (157). A criterion is met only if it is met under both. H1 is also shown without that cluster.
+- **Observed values decide.** Standardised values are descriptive: to an equal mix of the three positions of the
+  "insufficient" line (first, second, last), and only where every position has at least five items of each role.
+- **Invalid, missing and duplicated outputs.** Invalid or missing answers are wrong and are counted. Rows are
+  de-duplicated by call id; the first is kept.
+- **Conditional results** are never compared between formats as a paired difference, since they condition on
+  different items.
+- **The answer that needs no revised numbers** (H5) is fitted on all development scenarios of the ten kinds
+  (`analysis/confirm.py`, `dev_training_items`).
+- **Topics with a contradictory year column** (held-out topic 124) are kept; H1 is also shown without them.
+- **Code.** `analysis/confirm.py`. Its decision functions are tested on synthetic data in which each hypothesis is
+  once true and once false (`tests/test_confirm_analysis.py`), and the whole file is run on the rehearsal before
+  freezing. The plan hash covers this file and every file it imports from the project (section 9).
 
-## 8. Precision expected from development
+## 8. Forecast and development estimates
 
-**[To be filled from the rehearsal and the development runs: the estimate and interval of each quantity of section
-6 on development material, and the half-width expected with 101 clusters and with 157 source reviews.]**
+**[To be completed from the rehearsal before freezing; the forecast below is written now, before the rehearsal.]**
 
-## 9. Order of work and what happens if something goes wrong
+Forecast for the held-out items, decision correct by position of the requirement (`plans.STRATA`):
 
-1. Freeze: status line, plan hash, analysis hash, a ledger entry. Push.
-2. Run, in this order, each stage resumable: probes, sweep, items, sequential, recognition, reasoning, controlled
-   intervals; then the control model's probes. The first held-out prompt is sent only after step 1.
-3. Run `analysis/confirm.py` once on the complete outputs.
-4. Write the ledger entry before any further analysis.
+| Position of the requirement                                       | Items | v1           | v3m          |
+| ----------------------------------------------------------------- | ----- | ------------ | ------------ |
+| A: between lower limit and point estimate, lower limit above zero | 60    | 0 to 25%     | at least 90% |
+| B: the same, lower limit not above zero                           | 38    | at least 95% | at least 95% |
+| C: above the upper limit                                          | 229   | 0 to 25%     | at least 90% |
+| D: between point estimate and upper limit                         | 242   | at least 95% | at least 95% |
+| E: at or below the lower limit                                    | 63    | at least 95% | at least 95% |
 
-A run that stops (power, memory) is resumed; a stored answer is reused only for the identical request. A defect in
-the harness discovered after held-out outputs exist is recorded in the ledger before anything else is done; outputs
-are regenerated only where the defect made them invalid (a wrong prompt, a truncated context), never to change a
-choice made here, and both sets are kept. No prompt, format, sample or criterion is changed after freezing. Anything
-done after the confirmatory analysis is labelled exploratory.
+With these counts the forecast is a BSRA of about 45% to 60% for v1 and above 90% for v3m. If v1's held-out result
+is far from this, the development account of v1 was wrong, whatever H1 shows.
 
-## 10. What is not confirmatory
+## 9. Procedure
 
-The activation analyses (reading and steering the residual stream on controlled prompts), the comparison with the
-control model, reasoning mode, the per-kind results and anything about cost are descriptive. Scenarios with several
-updates were not run. Nothing here speaks about clinical use: patients, baseline risks and requirements are
-hypothetical, and most evidence changes are controlled perturbations, not historical events.
+**Freezing.** The status line is set to frozen with the date and the plan hash; the plan file and this document are
+committed together; a ledger entry records the commit, that no file under `runs/` contains a held-out id or an id of
+the second controlled set, and that the held-out cache file does not exist. The plan hash covers, for every stage,
+every complete request that does not depend on a model output (messages, text written into the response, grammar,
+token limits, decoding), the sequential requests built with reference answers in place of the model's own, the
+SHA-256 of every source file that builds a prompt or analyses a result (all of `src/clinrevise/`, the four
+experiment files the run uses, the two analysis files), the SHA-256 of the frozen benchmark file, against which the
+sampled scenarios are checked, and the model file, server build and context size. The run recomputes the hash and
+refuses to start if it differs, or if the server reports another build or context size. A change to any of these
+after freezing therefore stops the run; it cannot pass unnoticed.
 
-## 11. Development revisions of the intervention
+**Order.** For the main model: items, sweep, controlled intervals (the three confirmatory stages), then probes,
+sequential, recognition, reasoning subsample. Then, for each of the two other models: sweep, v1 probes, controlled
+intervals in the benchmark's wording. Expected model time about 16 hours for the main model and 5 for the others,
+on a machine whose speed varies; every stage resumes after an interruption, and a stored answer is reused only for
+the identical request.
 
-At most ten were allowed. Used so far: v2 (comparison written out with a chosen operator), v3 (the rule's condition
-written with the numbers, operator fixed), v3m (v3 with the decision described as a function of the two booleans).
-v1b and v1c are wording controls and were never candidates. **[Final count and the chosen format to be entered.]**
+**Completeness.** The run starts within 48 hours of freezing. The analysis is not run, and no held-out output is
+opened, until every planned call of the three confirmatory stages is present; the analysis checks this against the
+stored plan and otherwise prints "not evaluable". If the confirmatory stages are not complete 7 days after freezing,
+what exists is reported as an incomplete run and no hypothesis is evaluated. The other stages are reported as far as
+they got, with their counts.
 
-## 12. Open before freezing
+**Lengths.** No prompt may be truncated. Before any call the plan bounds the length of every prompt from its
+character count (2.6 characters per token; the smallest ratio among 288 development prompts is 2.79) and the run
+does not start if a prompt could exceed the room left by its token limit. The longest bounded lengths in the
+held-out plan are 1,554 tokens (fresh), 3,119 (sequential) and 1,419 (reasoning, room 1,676).
 
-- Results of v3 and v3m (probes), then the choice of F* by the pre-stated rule and its check in free generation.
-- The rehearsal of this whole pipeline on development topics, and `analysis/confirm.py` tested on it.
-- Section 8.
-- An adversarial review of this document by readers who try to break it.
-- Hashes: the plan, the analysis file, the commit that fixed the second set of controlled values.
+**Defects.** A row is regenerated only if it fails a machine check fixed here: its request hash is not the one the
+plan implies, its prompt and answer together reached the context size, or the server returned an error. The
+original rows are kept and are primary; a second analysis with the regenerated rows is reported beside it. A fix to
+the analysis after the held-out outputs have been opened is admissible only if the fixed file reproduces the
+archived rehearsal output exactly; both versions are kept and the change is recorded in the ledger before the fixed
+analysis is run. No prompt, format, sample or criterion changes after freezing. Anything done after the confirmatory
+analysis is labelled exploratory.
+
+## 10. What this run cannot show
+
+Nothing confirmatory concerns clinical use: patients, baseline risks and requirements are hypothetical, and most
+evidence changes are controlled perturbations of real evidence, not historical events. H1 to H4 concern the
+application of a stated rule to displayed evidence; only H5 concerns what an earlier state of the evidence does to a
+later decision, and only for one update in one context window. One model in one 4-bit conversion is tested in free
+generation; the other models are probed. One rule, one level of display and one family of prompts are used; the
+wording arms of the controlled intervals are the only check on that. The activation analyses, reasoning mode, the
+per-kind results and anything about cost are descriptive.
+
+## 11. Development revisions and rehearsals
+
+At most ten revisions of the intervention were allowed. Three were used: v2 (the comparison written with a chosen
+operator), v3 (the rule's condition written with the numbers, operator fixed), v3m (v3 with the decision described
+as a function of the two booleans). v1b, v1c, v1m, v1s and v3mn are controls and were never candidates. Number of
+rehearsals of this pipeline on development topics: **[to be entered]**.
+
+## 12. Changes since the first draft, and what is open
+
+**2026-12-09, after an adversarial review of draft 1** (three critics; the arbiter did not run, so the author
+ruled on each point; the critics' texts are in the session record and the rulings are these changes):
+
+1. The hypothesis on the direction of errors was satisfied by a model with no lean at all, because an error on a
+   "comparator" item can only go one way. It is now restricted to items on which both directions exist (H4).
+2. "Restore the rule" rested on a 10-point difference. It now needs absolute levels (H1).
+3. A control format separates writing the condition from having more text and the two numbers side by side.
+4. The dominant failure, comparison b, had no hypothesis. It has one (H3). The first failing step of every wrong
+   answer is reported.
+5. H2 now bounds `p_out` from above and tests the gate on real evidence, and states what it cannot distinguish.
+6. The replication criteria are defined on an area-based change point that exists for every curve shape, with a
+   location condition and a gate condition that tolerates one miss per lower limit.
+7. A hypothesis about revision in context was added (H5); selective revision is no longer evaluated as a method.
+8. The reasoning subsample gains two arms: the model card's sampler, and the unconstrained answer. Expected
+   accuracy at temperature 1 is reported from the probes.
+9. Wording arms were added to the controlled intervals, and a second conversion of the main model to the probes.
+10. Freezing now binds requests, code, benchmark file, model and server, not call ids; the lock sits at the run
+    loops; the held-out run has its own cache; completeness, a time limit and machine checks for defects are fixed.
+11. Criteria at 0% or 100% and on few units have a rule; the multiplicity statement was corrected; estimands that
+    were open (observed against standardised, the conditional result, the evidence-blind answer) are fixed.
+12. The reasoning limit is 2,400 new tokens, not 2,500, so that the conservative length bound leaves room.
+
+**Open before freezing.** The check of v3m in free generation on the 288 development items; development probes of
+the control formats and the wording arms; the rehearsal and section 8; the number of rehearsals; the plan hash.
