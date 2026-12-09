@@ -158,10 +158,23 @@ def analyse() -> None:
             continue
         t = read_table(path)
         pairs = pd.read_csv(ACTS / f"patch_{kind}.pairs.csv")
-        by = t.groupby("layer").agg(n=("p_true", "size"), says_true=("p_true", lambda x: float((x > 0.5).mean())), mean_p=("p_true", "mean"))
-        print(f"\npatch `{kind}`: {len(pairs)} recipients (answer 'true' before: {100 * (pairs.p_true_recipient > 0.5).mean():.0f}%; donors answer 'true': "
-              f"{100 * (pairs.p_true_donor > 0.5).mean():.0f}%). Share still answering 'true' after replacing the residual after each layer:")  # fmt: skip
-        print((100 * by.says_true).round(1).to_string())
+        if len(t) != len(pairs) * t.layer.nunique() or set(t.id) != set(pairs.id):
+            print(f"\npatch `{kind}`: the table has {len(t)} rows for {len(pairs)} pairs and {t.layer.nunique()} layers: incomplete, not analysed")
+            continue
+        # The count of answers across one half mixes when the answer moves with how far it has to move (a weakly
+        # "false" donor is reached later). The share of the log-odds distance from the recipient's own answer to the
+        # donor's that the patch covers does not: 0 = nothing changed, 1 = the patched answer equals the donor's own.
+        lo = lambda q: np.log(q / (1 - q))  # noqa: E731
+        t = t.merge(pairs[["id", "p_true_recipient", "p_true_donor"]], on="id", how="left")
+        gap = lo(t.p_true_recipient) - lo(t.p_true_donor)
+        t["share"] = np.where(gap.abs() > 1.0, (lo(t.p_true_recipient) - lo(t.p_true)) / gap, np.nan)  # undefined where donor and recipient agree
+        by = t.groupby("layer").agg(n=("p_true", "size"), still_true=("p_true", lambda x: int((x > 0.5).sum())), says_true=("p_true", lambda x: float((x > 0.5).mean())),
+                                    mean_p=("p_true", "mean"), mean_share_of_logodds_distance=("share", "mean"), pairs_with_a_share=("share", "count"))  # fmt: skip
+        print(f"\npatch `{kind}`: {len(pairs)} recipients ('true' before: {int((pairs.p_true_recipient > 0.5).sum())} of {len(pairs)}; donors 'true': "
+              f"{int((pairs.p_true_donor > 0.5).sum())} of {len(pairs)}; mean probability of 'true', recipients {pairs.p_true_recipient.mean():.4f}, donors "
+              f"{pairs.p_true_donor.mean():.4f}). After replacing the residual after each layer: recipients still 'true', and the mean share of the log-odds "
+              "distance to the donor's own answer that the patch covers (pairs whose donor differs by more than one unit):")  # fmt: skip
+        print(by.assign(percent_still_true=(100 * by.says_true).round(1))[["still_true", "n", "percent_still_true", "mean_p", "mean_share_of_logodds_distance", "pairs_with_a_share"]].round(4).to_string())
         out[kind] = by
     rows = []
     for path in sorted(ACTS.glob("steer_L*_a*.tsv")):

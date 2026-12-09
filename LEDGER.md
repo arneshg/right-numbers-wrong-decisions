@@ -819,3 +819,103 @@ run 2 that carry a number not in R7: first failing step of each wrong answer, v3
 numbers, v1r 25 at comparison b, 11 at the decision and 4 at comparison a; revision and preservation of v3mn 76.7
 and 82.2, of v1r 67.4 and 74.3; generation seconds per answer (median) 5.4 for v1, 8.4 for v3m, 8.6 for v3mn, 12.5
 for v1r.
+
+### R8b — residual patching on the controlled grid (2026-12-09)
+
+**What ran.** `tools/actx2` in `replace` mode on prompts of the factorial grid of R8, with the model file
+(`medgemma-2-E4B-it-Q4_K_M.gguf`) loaded by the tool and no server. Recipients are grid prompts with a lower limit
+above zero and a requirement between it and the point estimate that the model answers "true" (310 of 360 such
+prompts). For one layer at a time, the residual stream at the recipient's last token, where the first comparison is
+produced, was replaced after that layer by the residual a donor prompt had there in the plain pass of R8, and the
+probabilities of " true" and " false" were read. Everything before the last token is the recipient's own, computed
+without intervention. Layers 0, 3, …, 39 and 41 (15 of 42). Pairs from `mech/patch_controlled.py prepare`, which
+keeps a pair only if the model answers the donor as the set requires:
+
+| Set     | Donor                                                                             | The model's answer on the donor | Pairs                            | Recipients left out                                                |
+| ------- | --------------------------------------------------------------------------------- | ------------------------------- | -------------------------------- | ------------------------------------------------------------------ |
+| gate    | the same prompt with the lower limit mirrored below zero                          | "false"                         | 196                              | 114 with a lower limit of 2 or 4, which has no mirror in the grid  |
+| point   | the same prompt with the largest point estimate of the grid below the requirement | "false"                         | 95 (42 distinct donors)          | 173 with no such point estimate; 42 whose donor is answered "true" |
+| control | the same numbers under the next order of the rule's lines                         | "true"                          | 303 built, every third run (101) | 7 whose donor is answered "false"                                  |
+
+5,880 passes in 104 minutes, 15:40 to 17:25 (gate 54 min, point 24.5 min, control third 25.5 min). The full control
+set was started at 16:34:51 and stopped within about 12 seconds by `runs/acts/next_patches.sh`, which ran the point
+set and a third of the control set in its place and deleted the partial table and log. The full control set has
+not been run. Files `runs/acts/patch_{gate,point,control_third}.*` and `patch_all*.log` (not committed); analysis
+`mech/patch_controlled.py analyse`, output `results/mech_patch_controlled.txt`. Development material only; no value
+of the second controlled set.
+
+**Checks.** The vector files equal the donors' residuals of the plain pass value for value. A patch after the last
+layer returns the donor's own probability of "true" in all 392 pairs, to the eight digits the tool prints. The tool
+reports one replacement per pass. In every patched pass the two candidate tokens hold at least 0.99997 of the
+probability. `tools/actx2` is byte-identical to a fresh build of `tools/actx.cpp`.
+
+**Result.** Recipients that still answer "true" after the patch (all do without it), and the mean share of the
+log-odds distance from the recipient's own answer to the donor's that the patch covers:
+
+| Layer                  | gate, still "true"          | gate, share of the distance | point, still "true"       | point, share of the distance | control third, still "true" |
+| ---------------------- | --------------------------- | --------------------------- | ------------------------- | ---------------------------- | --------------------------- |
+| 0 to 18 (seven layers) | 196 of 196 (100.0%) at each | 0.00                        | 95 of 95 (100.0%) at each | 0.00 to 0.01                 | 101 of 101 (100.0%) at each |
+| 21                     | 178 of 196 (90.8%)          | 0.12                        | 89 of 95 (93.7%)          | 0.08                         | 100 of 101 (99.0%)          |
+| 24                     | 118 of 196 (60.2%)          | 0.39                        | 84 of 95 (88.4%)          | 0.31                         | 100 of 101 (99.0%)          |
+| 27                     | 0 of 196 (0.0%)             | 0.84                        | 28 of 95 (29.5%)          | 0.87                         | 101 of 101 (100.0%)         |
+| 30                     | 0 of 196 (0.0%)             | 1.00                        | 0 of 95 (0.0%)            | 0.99                         | 101 of 101 (100.0%)         |
+| 33 to 41 (four layers) | 0 of 196 (0.0%) at each     | 0.99 to 1.00                | 0 of 95 (0.0%) at each    | 0.99 to 1.00                 | 101 of 101 (100.0%) at each |
+
+Unpatched mean probability of "true": gate recipients 0.977, donors below 0.0001; point recipients 0.969, donors
+0.144; control recipients 0.990, donors 0.987. One control pair leaves "true" at layer 21 and another at layer 24,
+both with a lower limit of 3.0 (unpatched probability of "true" 0.91 and 0.57). The control patch moves the
+log-odds by 0.35 on average at layer 21 and 1.10 at layer 24; the gate patch by 2.02 and 6.78, the point patch by
+0.66 and 2.79.
+
+**Reading.** Up to layer 18 the state at the answer position does not hold what decides the answer: exchanging it
+for that of a prompt the model answers "false" changes no answer and covers at most 0.03 of the distance in any
+pair. From layer 30 that state decides the answer alone: every pair gives the donor's answer with the donor's
+log-odds (0.97 or more of the distance in every pair), whatever the later layers read from the recipient's prompt.
+In between the answer moves by degrees and at the same layers in both sets: no pair has covered half the distance
+at layer 21 and every pair has at layer 27. The two sets differ in the counts at layers 24 and 27 because the point
+donors' "false" is weak, not because the change comes later. Replacing the state by that of a prompt with the same
+answer leaves the answer where it was.
+
+**What this does and does not show.**
+
+- Shown, on this grid: what decides the first comparison reaches the answer position between layers 18 and 30.
+  The sign of the lower limit can be read from that position at every layer (R8a, accuracy 1.00), and exchanging
+  the state there changes no answer before layer 21. What can be read at a position is not thereby what the answer
+  is taken from.
+- Not shown: where the sign of the lower limit or the comparison with the point estimate is computed. Only the last
+  position was patched; the quantities may be computed at earlier tokens and moved, or computed at the answer
+  position in layers 19 to 30. Nor whether the transplanted state carries an answer or a quantity from which the
+  later layers make one.
+- Not shown: anything about the rule's own comparison, which is false in recipient and donor alike; the opposite
+  direction (a "false" recipient given a "true" state); the layers between those patched.
+- The control changes the order of the rule's lines and no number. It was run on a third of its pairs; 63 of its
+  101 recipients are in the gate set and 29 in the point set.
+- One 4-bit conversion, first-set-style controlled values, no clinical topic. Recipients and donors are selected
+  on the model's answers, the pairs share prompts and are not independent, and there is no interval and no test.
+  Descriptive.
+
+**How the numbers were checked.** A reviewing agent that had not written the scripts read `tools/actx.cpp` and `mech/patch_controlled.py`, rebuilt the pairs from the design, recomputed every
+count and mean from the raw tables with the standard library only (183 cells, no disagreement with the script), and
+proposed the share of the log-odds distance, which the analysis step now prints. Its notes on what the scripts do
+not record: the command line of the gate run is not stored anywhere, and the one-third control set is not built by
+any code in the repository (by content it is every third pair of the control set).
+
+### R8c — the strength of the answer already follows the rule's comparison (2026-12-09)
+
+**What ran.** `mech/output_strength.py` on the plain pass of R8 (`runs/acts/controlled_a.tsv`); no model call.
+
+**Result.** Among the 430 grid prompts with a lower limit above zero and a requirement below the point estimate
+that the model answers "true", the log-odds of "true" are 14.87 to 19.66 for the 120 where the rule's comparison
+holds (requirement at or below the lower limit) and 0.27 to 14.19 for the 310 where it does not. The two ranges do
+not overlap. Within cells matched on the order of the rule's lines, the point estimate and the requirement, the
+prompt that is true by the rule has the higher log-odds in 240 of 240 pairs. Along the requirement, with order,
+point estimate and lower limit fixed, the log-odds fall by a median of 8.61 (1.67 to 13.55; 48 series) at the step
+where the requirement passes the lower limit, against 0.43 at steps where it stays at or below it (72 steps).
+
+**Reading, and a correction to R8a.** The rule's comparison does move the model's output, by a large amount; it does
+not move it across one half. R8a said that the answer position carries the rule's comparison in linearly readable
+form "and the answer does not follow it". That holds for the answer token and not for its probability. The read-out
+of R8a among prompts answered "true" may therefore be reading the strength of the answer and not a separate record
+of the comparison: a linear read-out cannot tell the two apart, least of all in the last layers. The behavioural
+finding is unchanged (the model says "true" where the rule says "false"); what is withdrawn is any suggestion that
+the comparison is known and ignored. Descriptive, one 4-bit conversion, first-set-style values.
