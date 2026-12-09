@@ -1,0 +1,177 @@
+"""Tables for the manuscript, written from the summary that analysis/confirm.py stores. Nothing is recomputed.
+
+    python paper/results_tables.py --split dev --fmt v3m          # writes paper/tables_dev.md
+    python paper/results_tables.py --split heldout --fmt v3m      # after the confirmatory analysis has been run
+
+Every number in these tables is read from results/confirm_<split>_summary_<tag>.json. Intervals are percentile
+cluster bootstraps and are given for both units of inference (evidence cluster; source review).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+POSITIONS = [("E", "T ≤ L", "intervention"), ("A", "L < T ≤ P, L > 0", "insufficient"), ("B", "L < T ≤ P, L ≤ 0", "insufficient"),
+             ("D", "P < T ≤ U", "insufficient"), ("C", "T > U", "comparator")]  # fmt: skip
+
+
+def pct(x: float) -> str:
+    return "n/a" if x != x else f"{100 * x:.1f}"
+
+
+def ci(r: dict, unit: str = "cluster") -> str:
+    e, lo, hi = r[unit]
+    if e != e:
+        return "n/a"
+    return f"{pct(e)} ({pct(lo)} to {pct(hi)})" if lo == lo and (lo, hi) != (e, e) else pct(e)
+
+
+def both(r: dict) -> str:
+    return f"{ci(r, 'cluster')}; by review {ci(r, 'review')}"
+
+
+def table(head: list[str], rows: list[list]) -> str:
+    out = ["| " + " | ".join(head) + " |", "| " + " | ".join("---" for _ in head) + " |"]
+    out += ["| " + " | ".join(str(c) for c in r) + " |" for r in rows]
+    return "\n".join(out)
+
+
+def verdict(met, tested=True) -> str:
+    return "not tested" if not tested else ("met" if met else "not met")
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--split", required=True, choices=["dev", "heldout"])
+    ap.add_argument("--fmt", required=True)
+    ap.add_argument("--tag", default="medgemma2-e4b-q4km")
+    ap.add_argument("--other-models", nargs="*", default=["medgemma2-e4b-udq4kxl", "gemma4-e4b-udq4kxl"])
+    args = ap.parse_args()
+    S = json.loads((ROOT / "results" / f"confirm_{args.split}_summary_{args.tag}.json").read_text())
+    F = args.fmt
+    kind = "held-out topics" if args.split == "heldout" else "development topics (rehearsal; not a confirmed result)"
+    out = [f"# Result tables, {kind}\n", f"Written by `paper/results_tables.py` from `results/confirm_{args.split}_summary_{args.tag}.json`. Model {S['model']}; "
+           f"{S['units']['clusters']} evidence clusters, {S['units']['reviews']} source reviews; {S['items']['n']} patients at the revised version; "
+           f"invalid answers {S['items']['invalid']}.\n"]  # fmt: skip
+
+    cost = {c["way"]: c for c in S.get("cost", [])}
+    names = [("v1", "v1", "v1, default"), ("R", "v1r", "v1r, a free-text reasoning field in front"), ("K", S["control_format"], f"{S['control_format']}, the two numbers side by side"),
+             ("F", F, f"{F}, each condition written")]  # fmt: skip
+    rows = []
+    for key, way, label in names:
+        if key not in S:
+            continue
+        c = cost.get(way, {})
+        rows.append([label, f"{c.get('correct', '')} of {c.get('answers', '')}", ci(S[key]["revision"]), ci(S[key]["preservation"]), both(S[key]["bsra"]),
+                     f"{c.get('generated_tokens_mean', float('nan')):.0f}", f"{c.get('generated_tokens_per_correct_decision', float('nan')):.0f}"])  # fmt: skip
+    out += ["## Free generation, one version of the evidence per prompt, at the revised version\n",
+            table(["Format", "Decision correct", "Revision", "Preservation", "BSRA (by cluster; by review)", "New tokens", "New tokens per correct decision"], rows), ""]  # fmt: skip
+    lines = S.get("reference_lines", {})
+    out.append("Answers that need no model, BSRA: " + "; ".join(f"{k} {pct(v[2])}" for k, v in lines.items()) + ".\n")
+
+    h = []
+    H1 = S.get("H1")
+    if H1:
+        h.append(["H1 (primary)", f"BSRA, {F} minus v1", both(H1["difference"]), "lower end above 0 (95%)", verdict(H1["met"])])
+        h.append(["H1, absolute levels", f"BSRA, revision and preservation under {F}", f"{ci(H1['format']['bsra'])}; {ci(H1['format']['revision'])}; {ci(H1['format']['preservation'])}",
+                  f"all lower ends at or above 90% and BSRA above {pct(H1['best_model_free_line'])}", verdict(H1["restores_the_rule"])])  # fmt: skip
+    if "control_contrast" in S:
+        h.append(["H1, ingredient", f"BSRA, {F} minus {S['control_format']}", both(S["control_contrast"]["difference"]), "lower end above 0 (95%)",
+                  verdict(S["control_contrast"]["condition_is_the_active_ingredient"])])  # fmt: skip
+    if "generic_contrast" in S:
+        h.append(["H1, generic remedy", f"BSRA, {F} minus v1r", both(S["generic_contrast"]["difference"]), "lower end above 0 (95%)", S["generic_contrast"]["verdict"]])
+    H2 = S.get("H2")
+    if H2:
+        if H2.get("tested"):
+            h.append(["H2", "p_in; p_out; p_in minus the share without the gate", f"{ci(H2['p_in'])}; {ci(H2['p_out'])}; {ci(H2['gate_difference'])}",
+                      "p_in above 50%, p_out below 50%, difference above 0 (98.75%)", verdict(H2["met"]) + " (" + "; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in H2["conditions"].items()) + ")"])  # fmt: skip
+        else:
+            a, n = H2["affirmed"], H2["n"]
+            h.append(["H2", "p_in; p_out; p_gate (counts)", f"{a['in']} of {n['in']}; {a['out']} of {n['out']}; {a['gate']} of {n['gate']}", "see protocol", f"not tested: {H2['why']}"])
+    H3 = S.get("H3")
+    if H3:
+        h.append(["H3", "comparison b affirmed where true", ci(H3["p_b"]) + "; by review " + ci(H3["p_b"], "review") if H3.get("tested") else f"n = {H3['n']}", "upper end below 50% (98.75%)",
+                  verdict(H3["met"], H3.get("tested", False))])  # fmt: skip
+    H4 = S.get("H4")
+    if H4:
+        h.append(["H4", "errors of v1 on 'insufficient' items answered 'intervention'", f"{H4['to_intervention']} of {H4['errors']}", "share above 50% (98.75%); at least 30 errors",
+                  verdict(H4["met"], H4.get("tested", False)) + ("" if H4.get("tested") else f" ({H4.get('why', '')})")])  # fmt: skip
+    H5 = S.get("H5")
+    if H5:
+        h.append(["H5", f"sequential {F}: BSRA; sequential minus fresh", f"{ci(H5['bsra_sequential'])}; {ci(H5['minus_fresh'])}",
+                  f"BSRA above {pct(H5['line'][2])} and difference above -5 points (98.75%)", verdict(H5["met"])])  # fmt: skip
+    for key, val in S.items():
+        if key.startswith("controlled_"):
+            w = key[len("controlled_"):]
+            sl = val["point_series"]["slope_by_order"]
+            su = val["upper_series"]["slope_by_order"]
+            h.append([("Replication" if w == "v1" else f"Wording arm {w}"), "slope on P by order; slope on U by order; mean distance from P",
+                      f"{', '.join(f'{v:.2f}' for v in sl.values())}; {', '.join(f'{v:.2f}' for v in su.values())}; {val['mean_distance_from_point_estimate']:.2f}",
+                      "at least 0.8; at most 0.2; at most 1.5; gate with one miss", ("replicated" if val["met"] else "not replicated") if w == "v1" else ("holds" if val["met"] else "does not hold")])  # fmt: skip
+    out += ["## Hypotheses and pre-specified contrasts\n", table(["", "Quantity", "Estimate (95% or 98.75% interval as the criterion states)", "Criterion", "Verdict"], h), ""]
+
+    pos = S.get("by_position", {})
+    rows = [[lab, rule, pos[k]["n"], *(f"{pos[k][c]}" for c in ("v1", "R", "K", "F") if c in pos[k])] for k, lab, rule in POSITIONS if k in pos]
+    out += ["## Decision correct by where the requirement lies\n", "L, P, U: lower limit, point estimate and upper limit of the interval; T: the patient's requirement.\n",
+            table(["Position", "The rule gives", "n", "v1", "v1r", S["control_format"], F], rows), ""]  # fmt: skip
+
+    if "transitions_fresh" in S:
+        rows = []
+        for cond, key in (("fresh, two separate prompts", "transitions_fresh"), ("sequential, earlier answer in context", "transitions_sequential")):
+            for f, tr in S.get(key, {}).items():
+                a, u = tr.get("affected", {}), tr.get("unaffected", {})
+                rows.append([cond, f, f"{a.get('correct')} of {a.get('n')}", a.get("kept the earlier decision"), a.get("changed to another wrong decision"),
+                             f"{u.get('correct')} of {u.get('n')}", u.get("changed without reason"), u.get("kept an earlier error")])  # fmt: skip
+        out += ["## What became of the model's own earlier decision\n",
+                table(["Condition", "Format", "Should change: correct", "kept the earlier decision", "changed to another wrong one", "Should stay: correct", "changed without reason",
+                       "kept an earlier error"], rows), ""]  # fmt: skip
+
+    if "reasoning" in S:
+        rows = []
+        for arm, r in S["reasoning"].items():
+            c = r.get("cost", {})
+            rows.append([arm, f"{c.get('correct')} of {c.get('answers')}", r.get("unfinished", ""), r.get("invalid", ""), f"{c.get('generated_tokens_mean', float('nan')):.0f}",
+                         f"{c.get('seconds_median', float('nan')):.1f}"])  # fmt: skip
+        out += ["## Ways of answering on the subsample\n", table(["Way of answering", "Decision correct", "Unfinished", "Invalid", "New tokens, mean", "Seconds, median"], rows), ""]
+
+    if "probes" in S:
+        fields = ["lower_meets_required", "upper_below_required", "decision"]
+        rows = [[f, *(f"{100 * v[x]['correct'] / v[x]['n']:.1f} ({100 * v[x]['mean_p_reference']:.1f})" if x in v else "" for x in fields)] for f, v in S["probes"].items()]
+        out += ["## Probes at the revised version: percent correct (mean probability of the reference token)\n", table(["Format", "comparison a", "comparison b", "decision"], rows), ""]
+
+    if "recognition" in S:
+        r = S["recognition"]
+        out += ["## Recognition of the change\n",
+                f"Changes recognised {r['changes_recognised'][0]} of {r['changes_recognised'][1]}; control notices recognised {r['controls_recognised'][0]} of {r['controls_recognised'][1]}; "
+                f"kind named {r['kind_correct'][0]} of {r['kind_correct'][1]}; studies named exactly {r['studies_exact'][0]} of {r['studies_exact'][1]}.\n"]  # fmt: skip
+
+    for tag in args.other_models:
+        p = ROOT / "results" / f"confirm_{args.split}_summary_{tag}.json"
+        if not p.exists():
+            continue
+        other = json.loads(p.read_text())
+        rows = []
+        if "controlled_v1" in other:
+            v = other["controlled_v1"]
+            rows.append(["controlled intervals: slope on P; slope on U; distance from P; the four conditions",
+                         f"{', '.join(f'{x:.2f}' for x in v['point_series']['slope_by_order'].values())}; {', '.join(f'{x:.2f}' for x in v['upper_series']['slope_by_order'].values())}; "
+                         f"{v['mean_distance_from_point_estimate']:.2f}; {'hold' if v['met'] else 'do not all hold'}"])  # fmt: skip
+            if "comparison_b" in v:
+                b = v["comparison_b"]
+                rows.append(["comparison b affirmed where true; where false", f"{b['affirmed_where_true'][0]} of {b['affirmed_where_true'][1]}; {b['affirmed_where_false'][0]} of {b['affirmed_where_false'][1]}"])
+        for f, v in other.get("probes", {}).items():
+            rows.append([f"probes, format {f}: percent correct for a, b, decision", "; ".join(f"{100 * v[x]['correct'] / v[x]['n']:.1f}" for x in ("lower_meets_required", "upper_below_required", "decision") if x in v)])
+        out += [f"## Other model: {tag} (probes only)\n", table(["Quantity", "Value"], rows), ""]
+
+    text = "\n".join(out) + "\n"
+    dest = ROOT / "paper" / f"tables_{args.split}.md"
+    dest.write_text(text, encoding="utf-8")
+    print(text)
+    print(f"written {dest}")
+
+
+if __name__ == "__main__":
+    main()
