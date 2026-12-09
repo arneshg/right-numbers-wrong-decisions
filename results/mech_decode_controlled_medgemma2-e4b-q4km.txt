@@ -8,3 +8,12 @@ answer equals 'L above zero and T below P' in 93.9% of prompts; equals the decla
 read-outs: AUROC with one point estimate left out of training; accuracy with one lower limit left out
   layer 0: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.736  T<=L 0.914  answer 0.852  T<=L among 'true' 0.964 (boundary accuracy 0.51)  shuffled 0.550  R2 L -91.52 P 0.78 T 1.00
   layer 6: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.953  T<=L 1.000  answer 0.992  T<=L among 'true' 0.997 (boundary accuracy 0.51)  shuffled 0.469  R2 L 1.00 P -0.05 T 0.99
+  layer 12: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.967  T<=L 1.000  answer 0.991  T<=L among 'true' 1.000 (boundary accuracy 0.71)  shuffled 0.578  R2 L 1.00 P 0.82 T 0.98
+  layer 18: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.994  T<=L 1.000  answer 0.994  T<=L among 'true' 1.000 (boundary accuracy 0.95)  shuffled 0.504  R2 L 0.99 P 0.73 T 0.97
+  layer 24: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.999  T<=L 1.000  answer 0.998  T<=L among 'true' 1.000 (boundary accuracy 1.00)  shuffled 0.538  R2 L 0.99 P 0.81 T 0.98
+  layer 30: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.997  T<=L 1.000  answer 1.000  T<=L among 'true' 1.000 (boundary accuracy 0.96)  shuffled 0.506  R2 L 0.98 P 0.56 T 0.96
+  layer 36: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.993  T<=L 1.000  answer 1.000  T<=L among 'true' 1.000 (boundary accuracy 0.96)  shuffled 0.469  R2 L 0.98 P -0.11 T 0.92
+  layer 41: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.994  T<=L 1.000  answer 1.000  T<=L among 'true' 1.000 (boundary accuracy 0.95)  shuffled 0.518  R2 L 0.98 P -0.02 T 0.94
+
+written /Users/arneshgade/deepmind/clinrevise/results/mech_decode_controlled_a.csv
+best layer and score: {'auc_lower_above_zero': (0, 1.0), 'acc_lower_above_zero': (0, 1.0), 'auc_below_point': (22, 1.0), 'acc_below_point': (25, 0.999), 'auc_declared_true': (1, 1.0), 'acc_declared_true': (16, 1.0), 'auc_says_true': (41, 1.0), 'acc_says_true': (37, 0.999), 'auc_shuffled': (21, 0.578), 'auc_declared_given_true': (3, 1.0), 'acc_declared_given_true': (16, 1.0), 'acc_declared_at_boundary': (16, 1.0), 'r2_L': (7, 0.999), 'r2_P': (15, 0.89), 'r2_T': (1, 1.0)}

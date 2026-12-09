@@ -1,0 +1,66 @@
+{
+ "n": 1344,
+ "layers": 42,
+ "best": {
+  "auc_lower_above_zero": [
+   0,
+   1.0
+  ],
+  "acc_lower_above_zero": [
+   0,
+   1.0
+  ],
+  "auc_below_point": [
+   22,
+   0.9995988441672965
+  ],
+  "acc_below_point": [
+   25,
+   0.9992559523809523
+  ],
+  "auc_declared_true": [
+   1,
+   1.0
+  ],
+  "acc_declared_true": [
+   16,
+   1.0
+  ],
+  "auc_says_true": [
+   41,
+   0.9999763794406652
+  ],
+  "acc_says_true": [
+   37,
+   0.9985119047619048
+  ],
+  "auc_shuffled": [
+   21,
+   0.5784032134963606
+  ],
+  "auc_declared_given_true": [
+   3,
+   1.0
+  ],
+  "acc_declared_given_true": [
+   16,
+   1.0
+  ],
+  "acc_declared_at_boundary": [
+   16,
+   1.0
+  ],
+  "r2_L": [
+   7,
+   0.9989314995498922
+  ],
+  "r2_P": [
+   15,
+   0.890293542720588
+  ],
+  "r2_T": [
+   1,
+   0.9995101328954209
+  ]
+ }
+}
