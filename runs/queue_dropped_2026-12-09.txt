@@ -1,0 +1,23 @@
+# Queued development runs removed from the queue on 2026-12-09 before the freeze, with the reason. None was started.
+# r4 v3mn probes, r5 recognition, r1 stage B, the order-varied sweep: the rehearsal runs the same conditions on the 36 development topics.
+# the four full wording arms on the first controlled set: replaced by smoke runs (every 25th probe); the arms are run in full on the second set in the confirmatory stage.
+# neutral and minimal sweeps, v1b and v1c probes on benchmark items: the wording arms of the controlled stage ask the same questions.
+# r1 stage R (earlier evidence without an earlier decision; planted earlier answer), probes of all twelve kinds: not needed for any hypothesis; R is run only if the sequential stage shows a disturbance.
+# full development runs of the base model: replaced by a short sanity run before its held-out probes.
+../.venv/bin/python experiments/r6_controlled.py --wording v1s --name r6_wording_v1s
+../.venv/bin/python experiments/r6_controlled.py --wording neutral --name r6_wording_neutral
+../.venv/bin/python experiments/r6_controlled.py --wording v1b --name r6_wording_v1b
+../.venv/bin/python experiments/r6_controlled.py --wording v1c --name r6_wording_v1c
+../.venv/bin/python experiments/r4_explicit.py --stages P --fmt v3mn --name r4_v3mn
+../.venv/bin/python experiments/r2_sweep.py --frames neutral_min clinical_min --with-decision --n-topics 36
+../.venv/bin/python experiments/r5_recognition.py --n-topics 36
+../.venv/bin/python experiments/r1_dev.py --stages B --n-topics 18 --kinds withdraw_hi add_new
+../.venv/bin/python experiments/r1_dev.py --stages R --n-topics 18 --kinds withdraw_hi add_new
+../.venv/bin/python experiments/r1_dev.py --stages P --n-topics 36 --all-versions --kinds add_new chain criteria_rct criteria_rob withdraw_hi withdraw_lo uncertainty correct dedup reversal irrelevant_other irrelevant_admin --name r1_allkinds
+../.venv/bin/python experiments/r4_explicit.py --stages P --fmt v1b --name r4_v1b
+../.venv/bin/python experiments/r4_explicit.py --stages P --fmt v1c --name r4_v1c
+@server /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf
+../.venv/bin/python experiments/r1_dev.py --stages P --n-topics 36 --kinds withdraw_hi add_new --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --model-sha256 3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80 --tag gemma4-e4b-udq4kxl
+../.venv/bin/python experiments/r6_controlled.py --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --model-sha256 3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80 --tag gemma4-e4b-udq4kxl
+../.venv/bin/python experiments/r2_sweep.py --frames clinical_full neutral_min --with-decision --n-topics 36 --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --model-sha256 3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80 --tag gemma4-e4b-udq4kxl
+@server /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf

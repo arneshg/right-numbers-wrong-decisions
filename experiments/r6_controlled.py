@@ -253,11 +253,15 @@ def main() -> None:
     ap.add_argument("--design", default="d1", choices=sorted(DESIGNS), help="d1: the values of R6; d2: the second set, for the confirmatory stage")
     ap.add_argument("--wording", default="v1", choices=WORDINGS, help="another wording of the full display (give the run its own --name)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan and two prompts; do not contact the model")
+    ap.add_argument("--every", type=int, default=1, help="development smoke runs of the first design: every K-th probe only (give the run its own --name)")
     args = ap.parse_args()
 
-    if (args.design != "d1" or args.wording != "v1") and args.name == "r6_controlled":
-        raise SystemExit("give the run of another design or wording its own --name")
+    if (args.design != "d1" or args.wording != "v1" or args.every > 1) and args.name == "r6_controlled":
+        raise SystemExit("give the run of another design, wording or subset its own --name")
+    if args.every > 1 and args.design != "d1":
+        raise SystemExit("a subset is for development smoke runs of the first design only")
     probes = build(args.displays, args.design) if args.wording == "v1" else build_wording(args.wording, args.design)
+    probes = probes[:: args.every]
     by = {}
     for p in probes:
         by[p.meta["display"]] = by.get(p.meta["display"], 0) + 1

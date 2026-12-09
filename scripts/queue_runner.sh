@@ -56,7 +56,7 @@ governor() {
         say "GOVERNOR: pressure did not clear in 10 minutes; aborting the run"
         pkill -CONT -x llama-server 2>/dev/null
         pkill -x llama-server 2>/dev/null
-        pkill -f "experiments/r[0-9]" 2>/dev/null
+        pkill -f "experiments/[a-z0-9_]*\.py" 2>/dev/null # every experiment script, the confirmatory one included
         touch runs/GOVERNOR_ABORTED
         return
       fi

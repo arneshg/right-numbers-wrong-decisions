@@ -43,6 +43,22 @@ _FIELDS = ("lower", "upper", "required", "lower_meets_required", "upper_below_re
 _DECISIONS = ("intervention", "comparator", "insufficient")
 N_PROBS = 30  # alternatives requested per probe; part of the request, so part of its key
 _CMP = re.compile(r"^(-?\d+(?:\.\d+)?)\s*(<|>=)\s*(-?\d+(?:\.\d+)?)$")
+_FREE = re.compile(r"^[\s*#>\-\"'`]*DECISION:\s*[*\"'`]*\s*(intervention|comparator|insufficient)\b(.*)$", re.IGNORECASE | re.MULTILINE)
+_DECISION_WORD = re.compile(r"intervention|comparator|insufficient", re.IGNORECASE)
+
+
+def score_free(text: str, truth: dict) -> dict:
+    """A free-form answer is scored on its last decision line only; without one it is invalid, and so wrong.
+
+    A decision line starts with "DECISION:" and names one decision. A line that names more than one (an echo of the
+    instruction) is not a decision line; words after the decision ("insufficient evidence") are ignored.
+    """
+    dec = None
+    for m in _FREE.finditer(text or ""):
+        if not _DECISION_WORD.search(m.group(2)):
+            dec = m.group(1).lower()
+    ok = dec is not None and dec == truth["decision"]
+    return {"valid": dec is not None, "resp": None, "decision": dec, "decision_ok": ok, "correct": ok}
 
 
 def implied_decision(a: bool, b: bool) -> str | None:
@@ -135,6 +151,7 @@ class Call:
     meta: dict = field(default_factory=dict)
     # struct: derivation under the format's grammar | think: reasoning on, free text, the last object is scored
     # plain: reasoning off and no grammar (the model's unconstrained answer), the last object is scored
+    # free: reasoning off, no grammar, a prompt that asks for prose ending in a decision line (formats.FREE_BLOCK)
     mode: str = "struct"
     max_tokens: int = 160
     fmt: str = "v1"  # response format, see formats.py
@@ -168,7 +185,7 @@ def _chat_kwargs(c: Call) -> dict:
         kw = {"enable_thinking": False, "max_tokens": c.max_tokens, "extra": {"grammar": FORMATS[c.fmt].grammar}}
     elif c.mode == "think":
         kw = {"enable_thinking": True, "max_tokens": c.max_tokens}
-    elif c.mode == "plain":
+    elif c.mode in ("plain", "free"):
         kw = {"enable_thinking": False, "max_tokens": c.max_tokens}
     else:
         raise ValueError(f"unknown mode {c.mode!r}")
@@ -192,7 +209,7 @@ def _execute(server: LlamaServer, c: Call) -> dict:
     if c.mode in ("think", "plain"):  # the object is the last {...} block of the answer
         i, j = text.rfind("{"), text.rfind("}")
         text = text[i : j + 1] if 0 <= i < j else text
-    s = score_struct(text, c.truth, c.meta["v"], c.meta["stratum"], c.meta["tables"])
+    s = score_free(text, c.truth) if c.mode == "free" else score_struct(text, c.truth, c.meta["v"], c.meta["stratum"], c.meta["tables"])
     t = r.get("timings") or {}
     u = r.get("usage") or {}
     return {

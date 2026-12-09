@@ -15,7 +15,9 @@ hypotheses and are run first; the analysis refuses to run until every planned ca
     seq          sequential revision with the model's own earlier answer in context, default and chosen format
     recognition  what does the notice change? One call per scenario
     think        on a stratified subsample at the revised version: reasoning mode (greedy), reasoning mode with the
-                 model card's sampler, and the unconstrained answer (reasoning off, no grammar)
+                 model card's sampler, the unconstrained object (reasoning off, no grammar), a free-form
+                 explanation ending in a decision line (reasoning off, no grammar, no object), and the default object
+                 with a free-text reasoning field in front (under its grammar, reasoning off)
     plan         print the sample and the number of calls; with --write, store the plan and its hash
 
 The sample: one scenario for every eligible topic of the split, of one of the ten kinds with a single update. Topics
@@ -51,7 +53,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from clinrevise import conditions, lock, plans, render  # noqa: E402
-from clinrevise.formats import CANDIDATES, FORMATS, with_format  # noqa: E402
+from clinrevise.formats import CANDIDATES, FORMATS, free_form, with_format  # noqa: E402
 from clinrevise.llm import KNOWN_MODELS, Cache, LlamaServer, open_append  # noqa: E402
 from clinrevise.runner import N_PROBS, Call, Probe, _chat_kwargs, load_results, run_calls, run_probes  # noqa: E402
 from clinrevise.topics import eligible_topics  # noqa: E402
@@ -75,6 +77,8 @@ WORDING_ARMS = ("v1b", "v1c", "v1s", "neutral")
 THINK_PER_STRATUM = 12
 THINK_MAX_TOKENS = 2400  # leaves room for the longest prompt under the over-estimate below
 PLAIN_MAX_TOKENS = 400
+FREE_MAX_TOKENS = 500
+REASONING_FIELD_MAX_TOKENS = 280
 THINK_SEED = 20261210
 SAMPLER = {"temperature": 1.0, "top_p": 0.95, "top_k": 64, "seed": 20261210}  # the model card's recommended sampler
 SERVER_BUILD = "b12774-171527522"
@@ -180,15 +184,18 @@ def recognition_jobs(items) -> list[tuple[str, list[dict], dict]]:
     return jobs
 
 
-def _one(t, sc, p, stratum: str, mode: str, max_tokens: int, arm: str) -> Call:
-    c = next(c for c in plans.calls_fresh([(t, sc)], (1,), mode=mode, max_tokens=max_tokens) if c.meta["pid"] == p.pid)
+def _one(t, sc, p, stratum: str, mode: str, max_tokens: int, arm: str, fmt: str = "v1") -> Call:
+    c = next(c for c in plans.calls_fresh([(t, sc)], (1,), mode=mode, max_tokens=max_tokens, fmt=fmt) if c.meta["pid"] == p.pid)
     c.meta["stratum_label"] = stratum
     c.meta["arm"] = arm
     return c
 
 
 def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
-    """Three answers to each sampled item: reasoning (greedy), reasoning (sampler), and the unconstrained answer."""
+    """Five answers to each sampled item: reasoning (greedy), reasoning (sampler), the same object without a grammar,
+    a free-form explanation that ends with a decision line (reasoning off), and the default object with a free-text
+    reasoning field in front of it (under its grammar, reasoning off).
+    """
     out = []
     for k, t, sc, p in plans.stratified_sample(items, per_stratum, v=1, seed=THINK_SEED, max_per_topic=2):
         greedy = _one(t, sc, p, k, "think", THINK_MAX_TOKENS, "reasoning")
@@ -196,14 +203,25 @@ def think_calls(items, per_stratum: int = THINK_PER_STRATUM) -> list[Call]:
         sampled.call_id += "|sampled"
         sampled.sampler = dict(SAMPLER)
         plain = _one(t, sc, p, k, "plain", PLAIN_MAX_TOKENS, "unconstrained")
-        out += [greedy, sampled, plain]
+        free = _one(t, sc, p, k, "free", FREE_MAX_TOKENS, "free-form explanation, reasoning off")
+        free.messages = free_form(free.messages)
+        field_first = _one(t, sc, p, k, "struct", REASONING_FIELD_MAX_TOKENS, "reasoning field first", fmt="v1r")
+        out += [greedy, sampled, plain, free, field_first]
     return out
 
 
 def controlled_probes(v1_only: bool = False) -> list[Probe]:
+    """The second set of controlled intervals.
+
+    Main model: the benchmark's wording with and without the point estimate (all three steps), and the four wording
+    arms (the two comparisons; the decision step is not probed in the arms). Control models: the benchmark's wording
+    with the point estimate only.
+    """
+    if v1_only:
+        return r6.build(["full"], "d2")
     out = r6.build(["full", "interval"], "d2")
-    for w in () if v1_only else WORDING_ARMS:
-        out += r6.build_wording(w, "d2")
+    for w in WORDING_ARMS:
+        out += [p for p in r6.build_wording(w, "d2") if p.meta["field"] != "decision"]
     return out
 
 
@@ -267,7 +285,7 @@ def plan(topics, split: str, fmt: str, think_per_stratum: int = THINK_PER_STRATU
     patients = [(sc.scenario_id, p.pid, p.role, plans.stratum_of(sc, p, 1), p.decisions[1]) for _, sc in items for p in sc.patients]
     body = {
         "split": split, "format": fmt, "control_format": CONTROL_FMT, "sample_seed": SAMPLE_SEED,
-        "think": [think_per_stratum, THINK_MAX_TOKENS, PLAIN_MAX_TOKENS, THINK_SEED, SAMPLER],
+        "think": [think_per_stratum, THINK_MAX_TOKENS, PLAIN_MAX_TOKENS, FREE_MAX_TOKENS, REASONING_FIELD_MAX_TOKENS, THINK_SEED, SAMPLER],
         "scenarios": sorted(sc.scenario_id for _, sc in items), "stages": stages, "benchmark_sha256": bench_sha,
         "code_sha256": {f: sha_file(ROOT / f) for f in CODE_FILES},
         "model": {"file": "medgemma-2-E4B-it-Q4_K_M.gguf", "sha256": KNOWN_MODELS["medgemma-2-E4B-it-Q4_K_M.gguf"][0],
@@ -308,11 +326,11 @@ def main() -> None:
     ap.add_argument("--fmt", required=True, help="the format chosen by the rule in formats.py (the default and the control format are always run beside it)")
     ap.add_argument("--write", action="store_true", help="with --stage plan: store benchmark/confirm_plan_<split>.json")
     ap.add_argument("--v1-only", action="store_true",
-                    help="for the control models: probes of the default format only, controlled intervals in the benchmark's wording only")  # fmt: skip
+                    help="for the control models: probes of the default format only, controlled intervals in the benchmark's wording with the point estimate only")  # fmt: skip
     ap.add_argument("--think-per-stratum", type=int, default=THINK_PER_STRATUM,
                     help="rehearsal only: a smaller reasoning subsample; the held-out run uses the value fixed in this file")  # fmt: skip
     args = ap.parse_args()
-    if args.fmt in ("v1", CONTROL_FMT) or args.fmt not in FORMATS:
+    if args.fmt in ("v1", "v1r", CONTROL_FMT) or args.fmt not in FORMATS:
         raise SystemExit("--fmt must name a candidate format (not the default, not the control)")
     if args.split == "heldout" and args.think_per_stratum != THINK_PER_STRATUM:
         raise SystemExit("the size of the reasoning subsample is fixed for the held-out run")

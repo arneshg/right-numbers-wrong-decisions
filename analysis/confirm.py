@@ -159,7 +159,7 @@ def h1(w: pd.DataFrame) -> dict:
     met = min(units_in(w).values()) >= MIN_UNITS and end_above(d, 0.0)
     restore = met and all(end_above(f[k], RESTORE_LEVEL) for k in f) and end_above(f["bsra"], best_line)
     return {"difference": d, "met": bool(met), "format": f, "best_model_free_line": best_line, "restores_the_rule": bool(restore), "units": units_in(w),
-            "sentence": ("the written conditions restore the rule" if restore else "the chosen format is more accurate than the default" if met
+            "sentence": ("under the chosen format the decisions follow the stated rule" if restore else "the chosen format is more accurate than the default" if met
                          else "no difference between the formats was confirmed")}  # fmt: skip
 
 
@@ -384,6 +384,8 @@ def main() -> None:
 
         cc = control_contrast(w)
         out["control_contrast"] = cc
+        out["K"] = {"bsra": cc["control"], "revision": both(rate_ci, w[w.role == "affected"], "ok_K"), "preservation": both(rate_ci, w[w.role == "unaffected"], "ok_K"),
+                    "accuracy": both(rate_ci, w, "ok_K")}  # fmt: skip
         print(f"\ncontrol format {K} (the numbers side by side, no condition): BSRA")
         show("control", cc["control"])
         show(f"{F} minus control", cc["difference"])
@@ -522,6 +524,14 @@ def main() -> None:
             for k, v in r["conditions"].items():
                 print(f"   {k}: {'met' if v else 'NOT met'}")
             print(f"   {'REPLICATED' if r['met'] else 'NOT replicated'}")
+            gb = g[(g.field == "b") & (g.display == "full")]
+            if len(gb):
+                yes = gb.p.apply(lambda q: q["true"] > 0.5)
+                true_b = gb.required > gb.upper
+                r["comparison_b"] = {"affirmed_where_true": [int((yes & true_b).sum()), int(true_b.sum())], "affirmed_where_false": [int((yes & ~true_b).sum()), int((~true_b).sum())],
+                                     "affirmed_where_true_by_order": {int(oi): [int((yes & true_b)[x.index].sum()), int(true_b[x.index].sum())] for oi, x in gb.groupby("order_index")}}  # fmt: skip
+                print(f"   comparison b (reported): affirmed where true {r['comparison_b']['affirmed_where_true']}, where false {r['comparison_b']['affirmed_where_false']}; "
+                      f"where true, by order of the rule's lines {r['comparison_b']['affirmed_where_true_by_order']}")  # fmt: skip
 
     # ------------------------------------------------------------------ probes (reported)
     pr = read(path("probes"))

@@ -2,17 +2,17 @@
  "body": {
   "benchmark_sha256": "864077aa4b1d2a2610abcedfe936be15fdbf959a0ef9986788849315943838a2",
   "code_sha256": {
-   "analysis/confirm.py": "1b871fc435f69b0011909dd4467c9c0bac051cd6b8573509708c761d352b85bb",
+   "analysis/confirm.py": "abdec339eaefac4ddc6af05da3e6e41fd7fe01249f3e2c2994a5f1a254f75092",
    "analysis/r6_controlled.py": "cea5b156749b772b9eba4dacf7f6d1789d2ad2a33307d12579155ea13f3f0122",
-   "experiments/confirm.py": "bb0cbe7e55bb7937404ae6c1fdb427f40913bae2b9e984a4c77b71d9bd560e5b",
+   "experiments/confirm.py": "e760fca3957d1ba47f320a3d714f46441e83c65898ab65efde674e043ac4c973",
    "experiments/r2_sweep.py": "e1d933d9c65044eb543da5b9bdd8f3449cfe28171c57d7e501e8d671eb17176f",
    "experiments/r5_recognition.py": "28d60c808d7a4ada498b404560a1d52b3573854a37363e59e9feb9358577d879",
-   "experiments/r6_controlled.py": "b73f8069994fd4f1974e79026956636e7b6a6fa915b84146b68d284b0404e2e4",
+   "experiments/r6_controlled.py": "6de4ab0fea32b916ed5d96380c6792343a5989a175b9e7d6df864c77f8323669",
    "src/clinrevise/__init__.py": "d79610ef452b3b7a4456117a894cd3ab2ca5d56bf9f3b77a84973225aa7c8f38",
    "src/clinrevise/absolute.py": "17b16fd25d45fe43a9fd0e4d0bad20438462c4899d6ef3b7cd7ef75b58d26ef7",
    "src/clinrevise/conditions.py": "dd7ac31e35ef308d873480cf78df2b8973e330bffd39a929d93832c51c508b91",
    "src/clinrevise/display.py": "1b3e493bcf10108588e1a786c8304a3b5a4222ae52cab717d69c7978cb6aa8f3",
-   "src/clinrevise/formats.py": "df150e77fb676973e670810c99f46721b268df5ce6a2ccd595fcef96d9b79c2e",
+   "src/clinrevise/formats.py": "8febcafaaf0c08b70c19cab9801840a68f5ab4bb0e390ea6f40e8cdccdaad33d",
    "src/clinrevise/frames.py": "096bda4aa222cc02050c76a04a974ed65118b047f2cf529fbcbaa64fa7cb94b5",
    "src/clinrevise/llm.py": "3be9189b2c042752e2d3a6807e0d48510952e0b9f0d20cefd5565c8f94e85f9e",
    "src/clinrevise/lock.py": "4d8ac3e7118dd80107b8aeb8e686ba480ab08cd8d6b58fb4a6ae32bcdbd40a41",
@@ -20,7 +20,7 @@
    "src/clinrevise/plans.py": "f1662f0b0f1c3662fa6f8c9a6d66f733a7431e7983db64a6bb082ea64a7d64f0",
    "src/clinrevise/policy.py": "15c5c23799931565b0ad02f2ad9f9dc941066173f798ed2e2045527e7fc3ddc8",
    "src/clinrevise/render.py": "1ecf9b830e30eb95104085061c7478954073ae5da90827d447716e8ccdcc780e",
-   "src/clinrevise/runner.py": "1a8c1d1244fc4d8832aaa49dfcf9cce6769586f187648423300a9cf1274c4e7a",
+   "src/clinrevise/runner.py": "824a20d724f0f1c35cd5d30d67c7efa460d0546ffa0541a17a326be3795a12ee",
    "src/clinrevise/scenarios.py": "6ab77f53233d2752b520cfdb22019f0454564532f2842e631a1d250a2bdb2696",
    "src/clinrevise/sources.py": "bbedb3f7406969f5553c3cd2df8c2db28c79ac17a7ce0c4525d08f01bc35e560",
    "src/clinrevise/stats.py": "042ea9f13754723f4bca5ec1cdb5ce5184cb15177d433bd581b5055b62b39ce6",
@@ -96,14 +96,16 @@
     "requests": "d5fc953cf612ba4368f24f185072a9d2115ac74551e45121b6ebd2087abb6997"
    },
    "think": {
-    "n": 30,
-    "requests": "36ffb2a9a046802e20f22d87b1b71c4cd3a33c290a4f16f71c80b86c7d01f2a3"
+    "n": 50,
+    "requests": "8fb8807fc076eb6b244262093ba781abc39d68f2f0e823cd5d2664a5ad8944e8"
    }
   },
   "think": [
    2,
    2400,
    400,
+   500,
+   280,
    20261210,
    {
     "seed": 20261210,
@@ -119,7 +121,7 @@
   "recognition": 36,
   "seq": 288,
   "sweep": 2370,
-  "think": 30
+  "think": 50
  },
  "clusters": 30,
  "format": "v3m",
@@ -137,7 +139,7 @@
  },
  "longest_prompt_estimated_tokens": {
   "fresh": 1409,
-  "reasoning": 1246,
+  "reasoning": 1276,
   "recognition": 834,
   "sequential": 2832
  },
@@ -158,7 +160,7 @@
   "sequential": 3856
  },
  "scenarios": 36,
- "sha256": "fb7bc0867666edc52924e7edb750f40bf914b31ecb956de8dfedd1344778a1d9",
+ "sha256": "bc85dd4495cc15d3d4ab1c5b2b0c780cfb5491ec77fb70d2714dd8e9274fae50",
  "split": "dev",
  "strata_at_revised_version": {
   "A": 14,

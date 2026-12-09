@@ -6,7 +6,7 @@ import json
 
 from clinrevise import render
 from clinrevise.llm import Cache
-from clinrevise.runner import Call, implied_decision, load_results, score_struct
+from clinrevise.runner import Call, implied_decision, load_results, score_free, score_struct
 
 # tables[version][stratum] = [arr_low, arr_high, arr_point]; the patient is in stratum 1
 TABLES = [[[0.2, 4.2, 2.4], [4.3, 21.3, 14.7], [5.4, 31.8, 20.3]], [[1.0, 11.9, 8.3], [1.7, 22.8, 15.1], [2.0, 34.7, 21.0]]]
@@ -97,7 +97,10 @@ def test_formats_roundtrip_and_prefixes():
 
     for ref in (TRUTH_V1, {**TRUTH_V1, "lower": 4.1, "lower_meets_required": True, "decision": "intervention"},
                 {**TRUTH_V1, "lower": -4.8, "upper": 2.5, "upper_below_required": True, "decision": "comparator"}):  # fmt: skip
+        assert {f.name for f in FORMATS.values() if not f.points} == {"v1r"}  # the only format without a reference text
         for fmt in FORMATS.values():
+            if not fmt.points:  # v1r holds free text and is used in free generation only
+                continue
             text = fmt.text(ref)
             obj = json.loads(text)
             obj.setdefault("lower_meets_required", obj.get("lower_at_or_above_required"))  # v1b names it literally
@@ -288,3 +291,35 @@ def test_modes_and_sampler_change_the_request_but_not_the_default():
     srv = _StubServer(_resp())
     keys = {srv.chat_key(msgs, **_chat_kwargs(c)) for c in (base, think, sampled, plain)}
     assert len(keys) == 4 and _chat_kwargs(plain) == {"enable_thinking": False, "max_tokens": 400}
+
+
+def test_free_form_answer_is_scored_on_its_last_decision_line():
+    truth = {"decision": "insufficient"}
+    ok = score_free("The lower limit 2.0 is below 3.7 and the upper limit 34.7 is not below it.\nDECISION: insufficient", truth)
+    assert ok["valid"] and ok["decision"] == "insufficient" and ok["decision_ok"]
+    # an earlier mention does not count, the last line does; markdown emphasis and case are tolerated
+    late = score_free("DECISION: insufficient\nOn reflection:\n**Decision: **intervention**", truth)
+    assert late["valid"] and late["decision"] == "intervention" and not late["decision_ok"]
+    # no decision line: invalid, and so wrong
+    none = score_free("The evidence favours the intervention.", truth)
+    assert not none["valid"] and none["decision"] is None and not none["decision_ok"]
+    assert not score_free("", truth)["valid"]
+    # a decision named in running text is not a decision line; an echo of the three options is not one either
+    assert not score_free("I think DECISION: insufficient is right.", truth)["valid"]
+    echo = score_free('End with "DECISION: intervention", "DECISION: comparator" or "DECISION: insufficient".\nDECISION: comparator', truth)
+    assert echo["decision"] == "comparator"
+    assert not score_free('DECISION: intervention, DECISION: comparator or DECISION: insufficient', truth)["valid"]
+    # words after the decision are ignored
+    assert score_free("DECISION: insufficient evidence (the interval includes the requirement).", truth)["decision_ok"]
+
+
+def test_reasoning_field_first_format_is_the_default_object_with_one_field_in_front():
+    from clinrevise.formats import FORMATS
+
+    f = FORMATS["v1r"]
+    assert f.block.count("reasoning:") == 1 and f.block.index("reasoning:") < f.block.index("lower:")
+    assert f.block.replace("reasoning: one or two sentences that apply the rule to this patient's numbers\n", "") == render.FORMAT_BLOCK
+    assert '\\"reasoning\\": \\""' in f.grammar and "{1,400}" in f.grammar and f.points == ()
+    answer = json.dumps({"reasoning": "The lower limit 2.0 is below 3.7.", **json.loads(_resp())})
+    scored = score_struct(answer, TRUTH_V1, 1, 1, TABLES)
+    assert scored["valid"] and scored["decision_ok"] == score_struct(_resp(), TRUTH_V1, 1, 1, TABLES)["decision_ok"]

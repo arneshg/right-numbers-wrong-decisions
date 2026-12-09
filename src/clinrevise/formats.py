@@ -61,7 +61,16 @@ from dataclasses import dataclass
 
 from . import render
 
-__all__ = ["FORMATS", "ResponseFormat", "with_format"]
+__all__ = ["FORMATS", "FREE_BLOCK", "ResponseFormat", "free_form", "with_format"]
+
+# The free-form answer: no object, no grammar, reasoning mode off. It is the comparator that the literature on
+# structured output asks for (an answer-first constrained format against the same question answered in prose), and it
+# is scored on its last "DECISION:" line only. Written on 2026-12-09, before any answer in this form existed.
+FREE_BLOCK = (
+    "Work through the rule for this patient step by step, in a few short sentences, using the numbers of the current "
+    "evidence version. Then end with a final line that reads \"DECISION: intervention\", \"DECISION: comparator\" or "
+    "\"DECISION: insufficient\"."
+)
 
 _NUM = 'num ::= "-"? [0-9] [0-9]? [0-9]? ("." [0-9] [0-9]?)?'
 _TAIL = 'bool ::= "true" | "false"\ndec ::= "intervention" | "comparator" | "insufficient"\n'
@@ -272,7 +281,28 @@ _V1B_BLOCK = render.FORMAT_BLOCK.replace(_A_LINE, "lower_at_or_above_required: t
 _V1C_BLOCK = render.FORMAT_BLOCK.replace(_A_LINE, "lower_meets_required: true if lower >= required")
 _V1B_GRAMMAR = render.RESPONSE_GRAMMAR.replace("lower_meets_required", "lower_at_or_above_required")
 
+class _V1r(ResponseFormat):
+    """v1 with a free-text reasoning field in front: the generic remedy of the literature on structured output (a
+    reasoning field before the answer fields). A comparator for the formats that write the rule's conditions; never a
+    candidate. Used in free generation only, so it has no decision points to probe. Written on 2026-12-09, before any
+    answer in this format existed.
+    """
+
+    def pieces(self, r):
+        raise NotImplementedError("format v1r is not probed")
+
+
+_V1R_HEAD = "Respond with a JSON object with these fields, in this order:\n"
+assert render.FORMAT_BLOCK.startswith(_V1R_HEAD)
+_V1R_BLOCK = _V1R_HEAD + "reasoning: one or two sentences that apply the rule to this patient's numbers\n" + render.FORMAT_BLOCK[len(_V1R_HEAD) :]
+_V1R_GRAMMAR = (
+    'root ::= "{\\"reasoning\\": \\"" text "\\", \\"lower\\": " num ", \\"upper\\": " num ", \\"required\\": " num '
+    '", \\"lower_meets_required\\": " bool ", \\"upper_below_required\\": " bool ", \\"decision\\": \\"" dec "\\"}"\n'
+    'text ::= [^"\\\\\\n]{1,400}\n' + _NUM + "\n" + _TAIL
+)
+
 FORMATS: dict[str, ResponseFormat] = {
+    "v1r": _V1r("v1r", _V1R_BLOCK, _V1R_GRAMMAR, ()),
     "v1": _V1("v1", render.FORMAT_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v1b": _V1b("v1b", _V1B_BLOCK, _V1B_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
     "v1c": _V1("v1c", _V1C_BLOCK, render.RESPONSE_GRAMMAR, ("lower_meets_required", "upper_below_required", "decision")),
@@ -291,6 +321,20 @@ CANDIDATES = {
     "upper_below_required": {"true": " true", "false": " false"},
     "decision": {"intervention": "intervention", "comparator": "comparator", "insufficient": "ins"},
 }
+
+
+def free_form(messages: list[dict]) -> list[dict]:
+    """The same conversation asking for a free-form answer that ends with a decision line."""
+    out, n = [], 0
+    for m in messages:
+        c = m["content"]
+        if m["role"] == "user" and render.FORMAT_BLOCK in c:
+            c = c.replace(render.FORMAT_BLOCK, FREE_BLOCK)
+            n += 1
+        out.append({**m, "content": c})
+    if n == 0:
+        raise ValueError("no response-format block found in the conversation")
+    return out
 
 
 def with_format(messages: list[dict], fmt: ResponseFormat) -> list[dict]:
