@@ -61,9 +61,10 @@ reached without looking.
   "applies the rule" in the base model with "same pattern" in both conversions of the medical model is attributed
   to the tuning; in any other case no conclusion is drawn. Nothing here can exclude 4-bit conversion in general as
   a cause. Before its held-out probes each of these models is checked on development material (`runs/queue_heldout.txt`,
-  `scripts/control_gate.py`): if fewer than 99% of the development probes put at least 0.90 of the next-token
-  probability on the candidate answers, the model does not answer in the expected form, its held-out probes are
-  not run, and it is reported as "not run".
+  `scripts/control_gate.py`): 1,001 development probes (the probes of 6 development topics and every fifth probe
+  of the first controlled set). If fewer than 99% of them put at least 0.90 of the next-token probability on the
+  candidate answers, or if fewer than 100 of them exist, the model does not answer in the expected form, its
+  held-out probes are not run, and it is reported as "not run".
 - **Benchmark.** ClinRevise v0.1 (`benchmark/MANIFEST.json`): 159 held-out topics in 101 evidence clusters, from 157
   source reviews. Reference numbers recomputed independently in R (`verification/scenarios_vs_r.json`).
 - **Level.** L1 only: the absolute effects at three baseline risks are displayed.
@@ -169,11 +170,13 @@ holds after an earlier one has failed is reported as "condition met, not license
    cost.
 2. "Writing the condition is what helps" only if BSRA under v3m minus BSRA under the control format has a lower end
    above zero (95%). Otherwise F6 is stated for "format v3m" with no claim about its ingredient.
-3. "Under format v3m the decisions follow the stated rule" only if the lower ends of the 95% intervals of BSRA,
-   revision and preservation under v3m are all above 90% and the lower end of BSRA is above the best answer that
-   needs no model on the same items. This is a statement about decisions. It does not say that the model applies
-   the rule's own comparison: in v3m the boolean follows an inequality the model has just written, and may be no
-   more than its evaluation.
+3. "Under format v3m more than 90% of the decisions follow the stated rule, among those that should change and
+   among those that should not" only if the lower ends of the 95% intervals of BSRA, revision and preservation
+   under v3m are all above 90% and the lower end of BSRA is above the best answer that needs no model on the same
+   items. This is a statement about decisions, and about the two roles as wholes: a format could meet it and
+   still fail at one position of the requirement, which the table by position shows. It does not say that the
+   model applies the rule's own comparison: in v3m the boolean follows an inequality the model has just written,
+   and may be no more than its evaluation.
 
 **H2 (F2 on real evidence).** In the sweep, "affirmed" means the probability of "true" is above one half in the
 probe with the reference numbers written. Among requirements for which the rule says "false" (T above L and not
@@ -203,7 +206,10 @@ decision for each such pair in all development scenarios of the ten kinds, appli
 computed from reference values before freezing, that answer has revision 32.7%, preservation 88.6% and a BSRA of
 60.6% on the held-out items); (ii) the paired difference of BSRA, sequential minus fresh, has a lower end above −5
 points. Licensed: "with the earlier evidence, its own earlier answer and the update notice in context, the model in
-format v3m uses the revised evidence and is not disturbed by that history by more than 5 points of BSRA". H5 is
+format v3m does better than the best answer of that kind that ignores the revised numbers, and loses no more than 5
+points of BSRA against a prompt without that history". The answer in (i) is one answer that ignores the revised
+numbers, not a bound on all of them, so "uses the revised evidence" is a fair reading only if the result is far
+above it. H5 is
 evaluated only if the sequential stage is complete, that is, if it holds an answer for every item whose earlier
 answer in format v3m is a valid object; otherwise it is reported as "not evaluable". The differences in revision,
 in preservation and in decisions correct over all items, and the number of items on which the two conditions

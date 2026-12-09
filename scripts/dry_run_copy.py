@@ -11,8 +11,13 @@ of the copy, and a protocol whose status paragraph names that plan. Nothing is s
 repository is written, and the copy's protocol is frozen only inside the copy. Do not run experiments/confirm.py
 with a run stage inside the copy.
 """
-import hashlib, importlib.util, json, shutil, sys
+import hashlib
+import importlib.util
+import json
+import shutil
+import sys
 from pathlib import Path
+
 REPO = Path(__file__).resolve().parents[1]
 DRY = Path(sys.argv[1])
 TAG, OTHER = "medgemma2-e4b-q4km", "medgemma2-e4b-udq4kxl"
@@ -20,7 +25,9 @@ if DRY.exists():
     shutil.rmtree(DRY)
 for d in ("src", "analysis", "experiments", "benchmark", "scripts"):
     shutil.copytree(REPO / d, DRY / d, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
-(DRY / "docs").mkdir(); (DRY / "runs").mkdir(); (DRY / "results").mkdir()
+(DRY / "docs").mkdir()
+(DRY / "runs").mkdir()
+(DRY / "results").mkdir()
 n = {}
 for stage in ("items", "sweep", "probes", "seq", "recognition", "think"):
     src = REPO / "runs" / f"confirm_dev_{stage}_{TAG}.jsonl"
@@ -31,7 +38,8 @@ for stage in ("items", "sweep", "probes", "seq", "recognition", "think"):
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 sys.path.insert(0, str(DRY / "src"))
 spec = importlib.util.spec_from_file_location("confirm_experiment", DRY / "experiments" / "confirm.py")
-cf = importlib.util.module_from_spec(spec); spec.loader.exec_module(cf)
+cf = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(cf)
 
 def synth(probes, behaviour):
     """Rows as run_probes writes them, with probabilities from a stated behaviour: 'found' = the development pattern
@@ -69,7 +77,12 @@ for name, beh in (("found", "found"), ("rule", "rule")):
         for r in synth(only, beh):
             fh.write(json.dumps(r, ensure_ascii=False) + "\n")
 shutil.copy(DRY / "runs" / "other_controlled_found.jsonl", DRY / "runs" / f"confirm_controlled_{OTHER}.jsonl")
-sha = lambda f: hashlib.sha256((DRY / f).read_bytes()).hexdigest()
+
+
+def sha(f: str) -> str:
+    return hashlib.sha256((DRY / f).read_bytes()).hexdigest()
+
+
 body = {"split": "heldout", "format": "v3m", "control_format": "v3mn", "generic_format": "v1r",
         "code_sha256": {f: sha(f) for f in cf.CODE_FILES}, "inputs_sha256": {f: sha(f) for f in cf.INPUT_FILES},
         "model": {"file": cf.MAIN_MODEL, "tag": TAG}, "other_model_calls": {"probes": len(v1), "controlled": len(only)}}

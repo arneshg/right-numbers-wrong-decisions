@@ -37,7 +37,7 @@ def _items(n_units: int = 40, per: int = 4, p_v1: float = 0.5, p_f: float = 0.97
 
 def test_h1_three_outcomes():
     strong = an.h1(_items(n_units=60))  # 55 review units: enough for the exact bound if a component is at exactly 100%
-    assert strong["met"] and strong["restores_the_rule"] and strong["sentence"].startswith("under the chosen format the decisions follow")
+    assert strong["met"] and strong["restores_the_rule"] and strong["sentence"].startswith("under the chosen format more than 90% of the decisions follow")
     modest = an.h1(_items(p_f=0.75))
     assert modest["met"] and not modest["restores_the_rule"] and "more accurate" in modest["sentence"]
     w = _items()

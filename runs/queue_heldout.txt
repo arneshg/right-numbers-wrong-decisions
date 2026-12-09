@@ -1,19 +1,33 @@
-# The confirmatory run. Installed as runs/queue.txt only after docs/PROTOCOL.md is frozen (the scripts refuse otherwise).
-# Main model: the three confirmatory stages first, then the others, in the order fixed in experiments/confirm.py.
-../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage items sweep controlled probes seq recognition think
-# The analysis, once, on the complete output of the main model.
-../.venv/bin/python analysis/confirm.py --split heldout --fmt v3m > results/confirm_heldout_report_medgemma2-e4b-q4km.txt 2>&1
-# Second conversion of the main model: a short check on development material, then the held-out probes.
+# The confirmatory run. Installed as runs/queue.txt only after docs/PROTOCOL.md is frozen (experiments/confirm.py refuses a held-out stage before that).
+# Order: every model stage of all three models, then @stop, then the analysis. The reason: the plan hash covers analysis/confirm.py,
+# and every held-out stage recomputes that hash and refuses to start if it differs, so a repair of the analysis made while a model
+# stage was still to run would lock that stage out.
+# Main model (the runner serves it by default): one line for each stage, in the order fixed in experiments/confirm.py, so that the
+# runner's tries (6 for a line) are counted for each stage and not once for the whole of about 30 hours.
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage items
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage sweep
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage controlled
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage probes
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage seq
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage recognition
+../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --stage think
+# Second conversion of the main model: two short runs on development material, then the gate (scripts/control_gate.py). The gate
+# reads what the two runs wrote. If that is at least 100 probes and at least 99% of them have at least 0.90 of the next-token
+# probability on the candidate tokens, it runs the held-out probes; if not, it runs nothing, the queue goes on, and the model is
+# reported as "not run".
 @server /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf
 ../.venv/bin/python experiments/r1_dev.py --stages P --n-topics 6 --kinds withdraw_hi add_new --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --model-sha256 a197e29718b3195847f858c85063a519758ecaf4a1e4ecf549843c05c2b4e551 --tag medgemma2-e4b-udq4kxl
 ../.venv/bin/python experiments/r6_controlled.py --displays full --every 5 --name r6_sanity --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --model-sha256 a197e29718b3195847f858c85063a519758ecaf4a1e4ecf549843c05c2b4e551 --tag medgemma2-e4b-udq4kxl
-../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --tag medgemma2-e4b-udq4kxl --v1-only --stage probes controlled
-../.venv/bin/python analysis/confirm.py --split heldout --fmt v3m --control-model --tag medgemma2-e4b-udq4kxl > results/confirm_heldout_report_medgemma2-e4b-udq4kxl.txt 2>&1
-# The base model in the same conversion recipe.
+../.venv/bin/python scripts/control_gate.py --tag medgemma2-e4b-udq4kxl --then "../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --tag medgemma2-e4b-udq4kxl --v1-only --stage probes controlled"
+# The base model in the same conversion recipe: the same three lines.
 @server /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf
 ../.venv/bin/python experiments/r1_dev.py --stages P --n-topics 6 --kinds withdraw_hi add_new --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --model-sha256 3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80 --tag gemma4-e4b-udq4kxl
 ../.venv/bin/python experiments/r6_controlled.py --displays full --every 5 --name r6_sanity --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --model-sha256 3cf61de12daa015ee0f7b68e7b7c541405bf220e1e942bad8b47cab827d7df80 --tag gemma4-e4b-udq4kxl
-../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --tag gemma4-e4b-udq4kxl --v1-only --stage probes controlled
+../.venv/bin/python scripts/control_gate.py --tag gemma4-e4b-udq4kxl --then "../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/gemma-4-E4B-it-UD-Q4_K_XL.gguf --tag gemma4-e4b-udq4kxl --v1-only --stage probes controlled"
+# No model stage is left below this line. The model server is stopped and stays stopped: the analysis runs with no model in memory.
+@stop
+# The analysis, once for each model, the main model first. If one of these lines is changed after the runner has stopped, put @stop
+# above it again before the runner is started: by itself the runner goes on without a model only if the line at the head is unchanged.
+../.venv/bin/python analysis/confirm.py --split heldout --fmt v3m > results/confirm_heldout_report_medgemma2-e4b-q4km.txt 2>&1
+../.venv/bin/python analysis/confirm.py --split heldout --fmt v3m --control-model --tag medgemma2-e4b-udq4kxl > results/confirm_heldout_report_medgemma2-e4b-udq4kxl.txt 2>&1
 ../.venv/bin/python analysis/confirm.py --split heldout --fmt v3m --control-model --tag gemma4-e4b-udq4kxl > results/confirm_heldout_report_gemma4-e4b-udq4kxl.txt 2>&1
-# Back to the main model for anything that follows.
-@server /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf

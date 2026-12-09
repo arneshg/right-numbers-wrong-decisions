@@ -262,7 +262,8 @@ def h1(w: pd.DataFrame) -> dict:
                    "lower end of the interval " + ", ".join(f"{100 * f['bsra'][u][1]:.1f} by {u}" for u in UNITS)}  # fmt: skip
     return {"difference": d, "met": bool(met), "format": f, "best_model_free_line": best_line, "levels": levels, "levels_how": how, "levels_met": bool(levels_met),
             "restores_the_rule": bool(met and levels_met), "units": units_in(w), "units_affected": units_in(aff) if len(aff) else {u: 0 for u in UNITS},
-            "sentence": ("under the chosen format the decisions follow the stated rule" if met and levels_met else "the chosen format is more accurate than the default" if met
+            "sentence": ("under the chosen format more than 90% of the decisions follow the stated rule, in each role" if met and levels_met else
+                         "the chosen format is more accurate than the default" if met
                          else "no difference between the formats was confirmed")}  # fmt: skip
 
 
@@ -762,7 +763,9 @@ def main() -> None:
         print(f"   {gc['verdict']} (95% interval of the paired difference, both units)")
 
         chain = fixed_sequence([(f"format {F} is more accurate than the default (H1)", out["H1"]["met"]), (f"format {F} is more accurate than a generic reasoning field", gc["met"]),
-                                ("writing the condition is what helps", cc["met"]), (f"under format {F} the decisions follow the stated rule", out["H1"]["levels_met"])])  # fmt: skip
+                                ("writing the condition is what helps", cc["met"]),
+                                (f"under format {F} more than 90% of the decisions follow the stated rule, among those that should change and among those that should not",
+                                 out["H1"]["levels_met"])])  # fmt: skip
         out["H1_sequence"] = chain
         print("\nthe sentences of H1 in their fixed order (each licensed only if every one before it was):")
         for step in chain:
