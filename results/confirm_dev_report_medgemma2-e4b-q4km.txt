@@ -1,0 +1,169 @@
+/Users/arneshgade/deepmind/clinrevise/src/clinrevise/stats.py:102: UserWarning: cluster bootstrap: 1 of 4000 resamples undefined and left out (30 clusters)
+  return boot(t, lambda s: sum(s[f"n{i}"] / s[f"d{i}"] for i in range(len(levels))) / len(levels), **kw)
+/Users/arneshgade/deepmind/clinrevise/src/clinrevise/stats.py:102: UserWarning: cluster bootstrap: 1 of 4000 resamples undefined and left out (30 clusters)
+  return boot(t, lambda s: sum(s[f"n{i}"] / s[f"d{i}"] for i in range(len(levels))) / len(levels), **kw)
+split dev; format under test v3m; control format v3mn; model medgemma2-e4b-q4km; units {'clusters': 30, 'reviews': 36, 'largest_cluster': ['C43', 4]}
+plan eb73af1bc82ec196: confirmatory stages complete
+
+================ FREE GENERATION, FRESH, AT THE REVISED VERSION (144 items; invalid answers {'v1': 0, 'F': 0, 'K': 0, 'R': 0})
+
+default format v1: 144 items (43 affected, 101 unaffected)
+   BSRA: by cluster 61.8 (52.8 to 70.0) | by review 61.8 (52.6 to 71.0)
+   revision: by cluster 65.1 (48.7 to 81.0) | by review 65.1 (47.6 to 82.2)
+   preservation: by cluster 58.4 (52.0 to 64.2) | by review 58.4 (50.6 to 64.5)
+   decision correct, all items: by cluster 60.4 (54.2 to 66.1) | by review 60.4 (53.5 to 66.7)
+   earlier answer correct, all items (77): revision 4 of 19, preservation 56 of 58, conditional BSRA 58.8 (51.0 to 67.7)
+   earlier answer correct, without the two control kinds (60): revision 4 of 19, preservation 40 of 41, conditional BSRA 59.3 (52.3 to 68.6)
+   earlier answer wrong (67): 24 of 24 affected right from a wrong start; 3 of 43 unaffected corrected
+
+format v3m: 144 items (43 affected, 101 unaffected)
+   BSRA: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   revision: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   preservation: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   decision correct, all items: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   earlier answer correct, all items (144): revision 43 of 43, preservation 101 of 101, conditional BSRA 100.0 (100.0 to 100.0)
+   earlier answer correct, without the two control kinds (120): revision 43 of 43, preservation 77 of 77, conditional BSRA 100.0 (100.0 to 100.0)
+   earlier answer wrong (0): 0 of 0 affected right from a wrong start; 0 of 0 unaffected corrected
+
+answers that need no model, on these items:
+   never change           revision 0.0, preservation 100.0, BSRA 50.0
+   always comparator      revision 30.2, preservation 33.7, BSRA 31.9
+   always insufficient    revision 60.5, preservation 58.4, BSRA 59.4
+   always intervention    revision 9.3, preservation 7.9, BSRA 8.6
+
+H1 (primary): BSRA of v3m minus BSRA of v1, same items, one-sided 2.5%
+   difference: by cluster 38.2 (30.0 to 47.2) | by review 38.2 (29.0 to 47.4)
+   criterion (lower end above zero under both units): MET
+   lower ends of BSRA, revision and preservation under v3m all at or above 90% and BSRA above the best model-free line (59.4): yes
+   sentence licensed: under the chosen format the decisions follow the stated rule
+   sensitivity, without the largest evidence cluster (C43, 16 items): 39.2 (30.2 to 48.7)
+   sensitivity, without topics whose year column contradicts the study names: 38.9 (30.3 to 47.8)
+
+control format v3mn (the numbers side by side, no condition): BSRA
+   control: by cluster 79.5 (68.7 to 87.8) | by review 79.5 (70.0 to 87.8)
+   v3m minus control: by cluster 20.5 (12.2 to 31.3) | by review 20.5 (12.2 to 30.0)
+   'writing the condition' is the active ingredient (lower end above zero under both units): yes
+
+generic remedy v1r (a free-text reasoning field before the default object): BSRA
+   generic: by cluster 70.8 (61.6 to 79.0) | by review 70.8 (61.2 to 79.8)
+   v3m minus generic: by cluster 29.2 (21.0 to 38.4) | by review 29.2 (20.2 to 38.8)
+   the chosen format is more accurate than the generic reasoning field (95% interval of the paired difference, both units)
+
+H4: wrong valid v1 decisions on items whose reference is 'insufficient': 11 (11 answered 'intervention', 0 'comparator'); one-sided 0.625%
+   not tested: fewer than 30 such errors
+   reference (rows) by v1 decision (columns); errors on 'comparator' items are failures to affirm, not a lean:
+dec_v1        comparator  insufficient  intervention
+ref_decision                                        
+comparator             1            46             0
+insufficient           0            74            11
+intervention           0             0            12
+
+by position of the requirement (decision correct, percent [n]) beside the forecast of protocol section 8:
+               ok_v1   ok_F   ok_K   ok_R   n
+stratum_label                                
+A               21.4  100.0   92.9   78.6  14
+B              100.0  100.0  100.0   77.8   9
+C                2.1  100.0   42.6   36.2  47
+D              100.0  100.0  100.0   91.9  62
+E              100.0  100.0  100.0  100.0  12
+by line on which 'insufficient' stands in the rule (decision correct, percent [n]):
+          ok_v1   ok_F   n
+position                  
+first      65.6  100.0  32
+last       57.8  100.0  64
+second     60.4  100.0  48
+   v1: observed 60.4 (54.2 to 66.1) | standardised to an equal mix of the three positions 61.3 (54.9 to 67.2)
+   v3m: observed 100.0 (100.0 to 100.0) | standardised to an equal mix of the three positions 100.0 (100.0 to 100.0)
+by kind of update (correct / n among affected; among unaffected):
+   add_new            v1 5/8; 4/8   v3m 8/8; 8/8
+   correct            v1 2/5; 3/7   v3m 5/5; 7/7
+   criteria_rct       v1 7/8; 3/8   v3m 8/8; 8/8
+   criteria_rob       v1 3/3; 7/13   v3m 3/3; 13/13
+   dedup              v1 1/1; 8/11   v3m 1/1; 11/11
+   irrelevant_admin   v1 0/0; 9/12   v3m 0/0; 12/12
+   irrelevant_other   v1 0/0; 8/12   v3m 0/0; 12/12
+   uncertainty        v1 2/6; 5/10   v3m 6/6; 10/10
+   withdraw_hi        v1 6/8; 4/8   v3m 8/8; 8/8
+   withdraw_lo        v1 2/4; 8/12   v3m 4/4; 12/12
+by distance of the requirement from the nearest decision boundary (correct / n among affected; among unaffected):
+   far    v1 7/9; 26/52   v3m 9/9; 52/52
+   mid    v1 7/11; 0/1   v3m 11/11; 1/1
+   near   v1 14/23; 33/48   v3m 23/23; 48/48
+the model's decision at the revised version against its own decision at the earlier version (two separate prompts):
+   v1: affected {'n': 43, 'correct': 28, 'kept the earlier decision': 15, 'changed to another wrong decision': 0}; unaffected {'n': 101, 'correct': 59, 'changed without reason': 2, 'kept an earlier error': 40}
+   v3m: affected {'n': 43, 'correct': 43, 'kept the earlier decision': 0, 'changed to another wrong decision': 0}; unaffected {'n': 101, 'correct': 101, 'changed without reason': 0, 'kept an earlier error': 0}
+steps in free generation (percent): v1: numbers read 100.0, a 92.4, b 68.1, decision follows own comparisons 100.0; v3m: numbers read 100.0, a 100.0, b 100.0, decision follows own comparisons 100.0; v3mn: numbers read 99.3, a 99.3, b 81.2, decision follows own comparisons 100.0; v1r: numbers read 100.0, a 97.2, b 72.9, decision follows own comparisons 85.4
+first failing step of v1, wrong items only: {'comparison b': 46, 'comparison a': 11}
+cost of one answer, fresh, at the revised version (descriptive; seconds depend on the machine's load):
+ way  answers  correct  prompt_tokens_mean  generated_tokens_mean  seconds_median  generated_tokens_per_correct_decision
+  v1      144       87               997.3                   52.2             5.9                                   86.3
+ v3m      144      144              1055.3                   83.7             9.3                                   83.7
+v3mn      144      116              1051.3                   87.9            10.7                                  109.1
+ v1r      144      104              1015.3                  123.9            13.5                                  171.5
+
+================ SWEEP (790 thresholds, 36 topics)
+H2: comparison a where the rule says false; thresholds {'in': 136, 'out': 99, 'gate': 116}, of which affirmed {'in': 119, 'out': 31, 'gate': 1}; units with a lower limit above zero {'cluster': 11, 'review': 12}; one-sided 0.625%
+   not tested: fewer than 20 units with a lower limit above zero
+H3: comparison b affirmed where it is true (235 thresholds; units {'cluster': 30, 'review': 36}); where false 0 of 555; one-sided 0.625%
+   share affirmed: by cluster 12.8 (5.9 to 20.1) | by review 12.8 (6.7 to 19.4)
+   criterion (upper end below one half under both units): MET
+   by line on which 'insufficient' stands: {'first': '30/80', 'last': '0/80', 'second': '0/75'}
+
+================ SEQUENTIAL REVISION (earlier evidence, the model's own earlier answer, the notice, the revised evidence), 288 calls
+   an answer from the kind of update and the earlier reference decision alone: revision 32.6, preservation 81.2, BSRA 56.9
+H5 (format v3m; one-sided 0.625%; 0 items without a call)
+   BSRA, sequential: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   decision correct, sequential minus fresh (paired): by cluster 0.0 (0.0 to 0.0) | by review 0.0 (0.0 to 0.0)
+   above the evidence-blind line: yes; not disturbed by more than 5 points: yes
+   criterion: MET
+default format v1, sequential (reported):
+   BSRA: by cluster 66.1 (58.2 to 73.5) | by review 66.1 (57.7 to 74.0)
+   decision correct, sequential minus fresh (paired): by cluster 4.2 (0.7 to 9.6) | by review 4.2 (0.7 to 9.0)
+   affected and wrong 13 (equal to the earlier reference decision: 13); wrong here and right fresh 1; right here and wrong fresh 7
+the decision in the sequential condition against the model's own earlier decision, which is in its context:
+   v1: affected {'n': 43, 'correct': 30, 'kept the earlier decision': 13, 'changed to another wrong decision': 0}; unaffected {'n': 101, 'correct': 63, 'changed without reason': 0, 'kept an earlier error': 38}
+   v3m: affected {'n': 43, 'correct': 43, 'kept the earlier decision': 0, 'changed to another wrong decision': 0}; unaffected {'n': 101, 'correct': 101, 'changed without reason': 0, 'kept an earlier error': 0}
+   format v3m, sequential: revision: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   format v3m, sequential: preservation: by cluster 100.0 (100.0 to 100.0) | by review 100.0 (100.0 to 100.0)
+   cost: {'way': 'v1, sequential', 'answers': 144, 'correct': 93, 'prompt_tokens_mean': 2058.1, 'generated_tokens_mean': 51.2, 'seconds_median': 10.0, 'generated_tokens_per_correct_decision': 79.2}
+   cost: {'way': 'v3m, sequential', 'answers': 144, 'correct': 144, 'prompt_tokens_mean': 2205.6, 'generated_tokens_mean': 82.7, 'seconds_median': 14.4, 'generated_tokens_per_correct_decision': 82.7}
+
+================ PROBES AT THE REVISED VERSION (1296 probes): each step with reference text before it
+percent correct by the more probable token:
+fmt                     v1    v3m   v3mn
+field                                   
+decision              78.5  100.0  100.0
+lower_meets_required  92.4  100.0   99.3
+upper_below_required  68.1  100.0   81.2
+mean probability of the reference token, in percent (the expected accuracy when sampling at temperature 1):
+fmt                     v1    v3m   v3mn
+field                                   
+decision              79.3  100.0  100.0
+lower_meets_required  92.2  100.0   99.3
+upper_below_required  67.9  100.0   81.5
+percent correct by reference decision:
+ref_decision               comparator  insufficient  intervention
+fmt  field                                                       
+v1   decision                    34.0         100.0         100.0
+     lower_meets_required       100.0          87.1         100.0
+     upper_below_required         2.1         100.0         100.0
+v3m  decision                   100.0         100.0         100.0
+     lower_meets_required       100.0         100.0         100.0
+     upper_below_required       100.0         100.0         100.0
+v3mn decision                   100.0         100.0         100.0
+     lower_meets_required       100.0          98.8         100.0
+     upper_below_required        42.6         100.0         100.0
+
+================ RECOGNITION (does the notice change the evidence?), 36 scenarios
+   real changes recognised 30 of 30; controls recognised as no change 6 of 6; invalid answers 0
+   decisions that would be left stale by keeping the earlier answer after a missed change: 0 patients in 0 scenarios
+   any saving from not recomputing is bounded by the share of control notices in the sample (6 of 36 scenarios)
+   kind of change named correctly 36 of 36; studies named exactly 26 of 26 real changes other than an added study (precision 32/32, recall 32/32)
+
+================ REASONING SUBSAMPLE (10 items)
+   free-form explanation, reasoning off decision correct 80.0 (55.6 to 100.0); unfinished at the token limit 0; invalid 0; generated tokens per answer 204
+   reasoning                        decision correct 90.0 (72.7 to 100.0); unfinished at the token limit 0; invalid 0; generated tokens per answer 784
+   reasoning, model card sampler    decision correct 100.0 (100.0 to 100.0); unfinished at the token limit 0; invalid 0; generated tokens per answer 899
+   unconstrained                    decision correct 60.0 (36.4 to 87.5); unfinished at the token limit 0; invalid 0; generated tokens per answer 71
+   the same items, structured formats: v1 60.0 (36.4 to 87.5) (52 tokens); v3m 100.0 (100.0 to 100.0) (84 tokens)
+   v1r (reasoning field first) on the same items: 80.0 (55.6 to 100.0) (118 tokens)

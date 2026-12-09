@@ -347,3 +347,165 @@ fresh     0    0.979   1.0  0.993           1.0           1.0              1.0  
 === [2026-12-09 09:33:31] START ../.venv/bin/python experiments/confirm.py --split dev --fmt v3m --think-per-stratum 2 --stage items sweep probes seq recognition think
 model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096} | plan eb73af1bc82ec196
 === stage items
+  25/864 calls (25 live, 10.7 s per live call, 4.4 min elapsed, about 149 min left)
+  50/864 calls (50 live, 10.1 s per live call, 8.4 min elapsed, about 137 min left)
+  75/864 calls (75 live, 10.1 s per live call, 12.6 min elapsed, about 132 min left)
+  100/864 calls (100 live, 10.0 s per live call, 16.7 min elapsed, about 128 min left)
+  125/864 calls (125 live, 10.1 s per live call, 21.1 min elapsed, about 125 min left)
+  150/864 calls (150 live, 10.2 s per live call, 25.4 min elapsed, about 121 min left)
+  175/864 calls (175 live, 10.1 s per live call, 29.6 min elapsed, about 116 min left)
+  200/864 calls (200 live, 10.2 s per live call, 34.0 min elapsed, about 113 min left)
+  225/864 calls (225 live, 10.2 s per live call, 38.1 min elapsed, about 108 min left)
+  250/864 calls (250 live, 10.1 s per live call, 42.3 min elapsed, about 104 min left)
+  275/864 calls (275 live, 10.2 s per live call, 46.5 min elapsed, about 100 min left)
+  300/864 calls (300 live, 10.1 s per live call, 50.7 min elapsed, about 95 min left)
+  325/864 calls (325 live, 10.1 s per live call, 54.9 min elapsed, about 91 min left)
+  350/864 calls (350 live, 10.1 s per live call, 58.8 min elapsed, about 86 min left)
+  375/864 calls (375 live, 10.0 s per live call, 62.6 min elapsed, about 82 min left)
+  400/864 calls (400 live, 10.0 s per live call, 66.7 min elapsed, about 77 min left)
+  425/864 calls (425 live, 10.0 s per live call, 70.6 min elapsed, about 73 min left)
+  450/864 calls (450 live, 9.9 s per live call, 74.4 min elapsed, about 68 min left)
+  475/864 calls (475 live, 9.9 s per live call, 78.4 min elapsed, about 64 min left)
+  500/864 calls (500 live, 9.9 s per live call, 82.5 min elapsed, about 60 min left)
+  525/864 calls (525 live, 9.9 s per live call, 86.2 min elapsed, about 56 min left)
+  550/864 calls (550 live, 9.8 s per live call, 89.9 min elapsed, about 51 min left)
+  575/864 calls (575 live, 9.8 s per live call, 93.7 min elapsed, about 47 min left)
+  600/864 calls (600 live, 9.7 s per live call, 97.5 min elapsed, about 43 min left)
+  625/864 calls (625 live, 9.7 s per live call, 101.3 min elapsed, about 39 min left)
+  650/864 calls (650 live, 9.7 s per live call, 105.0 min elapsed, about 35 min left)
+  675/864 calls (675 live, 9.7 s per live call, 108.9 min elapsed, about 30 min left)
+  700/864 calls (700 live, 9.6 s per live call, 112.4 min elapsed, about 26 min left)
+  725/864 calls (725 live, 9.6 s per live call, 116.0 min elapsed, about 22 min left)
+  750/864 calls (750 live, 9.6 s per live call, 119.5 min elapsed, about 18 min left)
+  775/864 calls (775 live, 9.5 s per live call, 123.1 min elapsed, about 14 min left)
+  800/864 calls (800 live, 9.5 s per live call, 126.8 min elapsed, about 10 min left)
+  825/864 calls (825 live, 9.5 s per live call, 130.6 min elapsed, about 6 min left)
+  850/864 calls (850 live, 9.5 s per live call, 134.2 min elapsed, about 2 min left)
+  864/864 calls (864 live, 9.5 s per live call, 136.3 min elapsed, about 0 min left)
+=== stage sweep
+  100/2370 probes (0.62 s each, 1.0 min elapsed)
+  200/2370 probes (0.62 s each, 2.1 min elapsed)
+  300/2370 probes (0.58 s each, 2.9 min elapsed)
+  400/2370 probes (0.57 s each, 3.8 min elapsed)
+  500/2370 probes (0.57 s each, 4.8 min elapsed)
+  600/2370 probes (0.57 s each, 5.7 min elapsed)
+  700/2370 probes (0.57 s each, 6.7 min elapsed)
+  800/2370 probes (0.57 s each, 7.6 min elapsed)
+  900/2370 probes (0.57 s each, 8.5 min elapsed)
+  1000/2370 probes (0.57 s each, 9.5 min elapsed)
+  1100/2370 probes (0.57 s each, 10.4 min elapsed)
+  1200/2370 probes (0.57 s each, 11.4 min elapsed)
+  1300/2370 probes (0.57 s each, 12.4 min elapsed)
+  1400/2370 probes (0.57 s each, 13.4 min elapsed)
+  1500/2370 probes (0.57 s each, 14.3 min elapsed)
+  1600/2370 probes (0.57 s each, 15.2 min elapsed)
+  1700/2370 probes (0.57 s each, 16.3 min elapsed)
+  1800/2370 probes (0.57 s each, 17.2 min elapsed)
+  1900/2370 probes (0.57 s each, 18.1 min elapsed)
+  2000/2370 probes (0.57 s each, 19.1 min elapsed)
+  2100/2370 probes (0.57 s each, 20.0 min elapsed)
+  2200/2370 probes (0.57 s each, 21.0 min elapsed)
+  2300/2370 probes (0.57 s each, 21.9 min elapsed)
+  2370/2370 probes (0.57 s each, 22.6 min elapsed)
+=== stage probes
+  100/1296 probes (0.57 s each, 0.9 min elapsed)
+  200/1296 probes (0.56 s each, 1.9 min elapsed)
+  300/1296 probes (0.57 s each, 2.8 min elapsed)
+  400/1296 probes (0.57 s each, 3.8 min elapsed)
+  500/1296 probes (0.56 s each, 4.7 min elapsed)
+  600/1296 probes (0.56 s each, 5.6 min elapsed)
+  700/1296 probes (0.57 s each, 6.7 min elapsed)
+  800/1296 probes (0.57 s each, 7.7 min elapsed)
+  900/1296 probes (0.57 s each, 8.6 min elapsed)
+  1000/1296 probes (0.57 s each, 9.5 min elapsed)
+  1100/1296 probes (0.57 s each, 10.5 min elapsed)
+  1200/1296 probes (0.57 s each, 11.4 min elapsed)
+  1296/1296 probes (0.57 s each, 12.3 min elapsed)
+=== stage seq
+sequential calls 288 of at most 288
+  25/288 calls (25 live, 13.0 s per live call, 5.4 min elapsed, about 57 min left)
+  50/288 calls (50 live, 12.8 s per live call, 10.7 min elapsed, about 51 min left)
+  75/288 calls (75 live, 12.7 s per live call, 15.9 min elapsed, about 45 min left)
+  100/288 calls (100 live, 12.6 s per live call, 21.0 min elapsed, about 39 min left)
+  125/288 calls (125 live, 12.5 s per live call, 26.1 min elapsed, about 34 min left)
+  150/288 calls (150 live, 12.4 s per live call, 31.1 min elapsed, about 29 min left)
+  175/288 calls (175 live, 12.5 s per live call, 36.3 min elapsed, about 23 min left)
+  200/288 calls (200 live, 12.5 s per live call, 41.6 min elapsed, about 18 min left)
+  225/288 calls (225 live, 12.5 s per live call, 46.8 min elapsed, about 13 min left)
+  250/288 calls (250 live, 12.6 s per live call, 52.3 min elapsed, about 8 min left)
+  275/288 calls (275 live, 12.7 s per live call, 58.1 min elapsed, about 3 min left)
+  288/288 calls (288 live, 12.7 s per live call, 61.1 min elapsed, about 0 min left)
+=== stage recognition
+recognition calls run 36
+=== stage think
+  5/40 calls (5 live, 77.7 s per live call, 6.5 min elapsed, about 45 min left)
+  10/40 calls (10 live, 59.9 s per live call, 10.0 min elapsed, about 30 min left)
+  15/40 calls (15 live, 55.3 s per live call, 13.8 min elapsed, about 23 min left)
+  20/40 calls (20 live, 53.0 s per live call, 17.7 min elapsed, about 18 min left)
+  25/40 calls (25 live, 54.9 s per live call, 22.9 min elapsed, about 14 min left)
+  30/40 calls (30 live, 57.2 s per live call, 28.6 min elapsed, about 10 min left)
+  35/40 calls (35 live, 53.5 s per live call, 31.2 min elapsed, about 4 min left)
+  40/40 calls (40 live, 52.0 s per live call, 34.6 min elapsed, about 0 min left)
+done
+=== [2026-12-09 14:03:51] END rc=0 ../.venv/bin/python experiments/confirm.py --split dev --fmt v3m --think-per-stratum 2 --stage items sweep probes seq recognition think
+=== [2026-12-09 14:03:51] START ../.venv/bin/python experiments/r6_controlled.py --wording v1s --every 25 --name r6_wording_v1s_smoke
+probes 143: {'full': 143}
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+  100/143 probes (1.25 s each, 2.1 min elapsed)
+  143/143 probes (1.22 s each, 2.9 min elapsed)
+done
+=== [2026-12-09 14:06:49] END rc=0 ../.venv/bin/python experiments/r6_controlled.py --wording v1s --every 25 --name r6_wording_v1s_smoke
+=== [2026-12-09 14:06:49] START ../.venv/bin/python experiments/r6_controlled.py --wording neutral --every 25 --name r6_wording_neutral_smoke
+probes 143: {'full': 143}
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+  100/143 probes (1.15 s each, 1.9 min elapsed)
+  143/143 probes (1.16 s each, 2.8 min elapsed)
+done
+=== [2026-12-09 14:09:37] END rc=0 ../.venv/bin/python experiments/r6_controlled.py --wording neutral --every 25 --name r6_wording_neutral_smoke
+=== [2026-12-09 14:09:38] START ../.venv/bin/python experiments/r6_controlled.py --wording v1b --every 25 --name r6_wording_v1b_smoke
+probes 143: {'full': 143}
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+  100/143 probes (1.37 s each, 2.3 min elapsed)
+  143/143 probes (1.32 s each, 3.1 min elapsed)
+done
+=== [2026-12-09 14:12:48] END rc=0 ../.venv/bin/python experiments/r6_controlled.py --wording v1b --every 25 --name r6_wording_v1b_smoke
+=== [2026-12-09 14:12:49] START ../.venv/bin/python experiments/r6_controlled.py --wording v1c --every 25 --name r6_wording_v1c_smoke
+probes 143: {'full': 143}
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+  100/143 probes (1.21 s each, 2.0 min elapsed)
+  143/143 probes (1.23 s each, 2.9 min elapsed)
+done
+=== [2026-12-09 14:15:47] END rc=0 ../.venv/bin/python experiments/r6_controlled.py --wording v1c --every 25 --name r6_wording_v1c_smoke
+=== [2026-12-09 14:15:47] START ../.venv/bin/python experiments/r4_explicit.py --stages P --fmt v1m --name r4_v1m
+model: {"tag": "medgemma2-e4b-q4km", "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f", "path": "/Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf", "server_build": "b12774-171527522", "n_ctx": 4096}
+stage P: 1728 probes on 576 items
+  100/1728 probes (0.80 s each, 1.3 min elapsed)
+  200/1728 probes (0.75 s each, 2.5 min elapsed)
+  300/1728 probes (0.73 s each, 3.7 min elapsed)
+  400/1728 probes (0.75 s each, 5.0 min elapsed)
+  500/1728 probes (0.75 s each, 6.3 min elapsed)
+  600/1728 probes (0.75 s each, 7.5 min elapsed)
+  700/1728 probes (0.75 s each, 8.7 min elapsed)
+  800/1728 probes (0.74 s each, 9.9 min elapsed)
+  900/1728 probes (0.74 s each, 11.1 min elapsed)
+  1000/1728 probes (0.74 s each, 12.4 min elapsed)
+  1100/1728 probes (0.74 s each, 13.5 min elapsed)
+  1200/1728 probes (0.74 s each, 14.7 min elapsed)
+  1300/1728 probes (0.74 s each, 15.9 min elapsed)
+  1400/1728 probes (0.73 s each, 17.1 min elapsed)
+  1500/1728 probes (0.74 s each, 18.4 min elapsed)
+  1600/1728 probes (0.74 s each, 19.6 min elapsed)
+  1700/1728 probes (0.73 s each, 20.8 min elapsed)
+  1728/1728 probes (0.73 s each, 21.1 min elapsed)
+done
+=== [2026-12-09 14:36:56] END rc=0 ../.venv/bin/python experiments/r4_explicit.py --stages P --fmt v1m --name r4_v1m
+=== [2026-12-09 14:36:57] START pkill -x llama-server; sleep 6; bash scripts/governed.sh tools/actx --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf --prompts runs/acts/sweep_clinical_full_a.prompts --out runs/acts/sweep_clinical_full_a --tokens " true| false" > runs/acts/extract_a.log 2>&1; ../.venv/bin/python mech/check_actx.py >> runs/acts/extract_a.log 2>&1; tail -4 runs/acts/extract_a.log; bash scripts/governed.sh tools/actx --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf --prompts runs/acts/controlled_a.prompts --out runs/acts/controlled_a --tokens " true| false" > runs/acts/extract_controlled.log 2>&1; tail -3 runs/acts/extract_controlled.log
+  790/790
+prompts compared 790 of 790; |difference in P(true)|: median 2.59e-07, 99th percentile 1.07e-02, max 1.89e-02
+same side of 0.5: 1.0000; top token is a boolean in 1.0000
+activations: 790 prompts x 42 layers x 2560; finite True; mean residual norm at layers 0, 10, 20, 30, 41: 61.3, 119.3, 90.1, 115.6, 58.2
+  1250/1344
+  1300/1344
+  1344/1344
+=== [2026-12-09 15:21:34] END rc=0 pkill -x llama-server; sleep 6; bash scripts/governed.sh tools/actx --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf --prompts runs/acts/sweep_clinical_full_a.prompts --out runs/acts/sweep_clinical_full_a --tokens " true| false" > runs/acts/extract_a.log 2>&1; ../.venv/bin/python mech/check_actx.py >> runs/acts/extract_a.log 2>&1; tail -4 runs/acts/extract_a.log; bash scripts/governed.sh tools/actx --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-Q4_K_M.gguf --prompts runs/acts/controlled_a.prompts --out runs/acts/controlled_a --tokens " true| false" > runs/acts/extract_controlled.log 2>&1; tail -3 runs/acts/extract_controlled.log
+=== [2026-12-09 15:21:34] queue runner finished (remaining lines: 0)

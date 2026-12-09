@@ -233,6 +233,11 @@
   .seg button + button {
     border-left: 1px solid var(--rule);
   }
+  .seg button:disabled {
+    color: var(--muted);
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
   .seg button[aria-pressed="true"] {
     background: var(--ink);
     color: var(--bg);
@@ -622,6 +627,12 @@
     </div>
     <div class="col">
       <h3 id="wrote-h"></h3>
+      <div class="bar" id="compare-bar">
+        <div class="field">
+          <span class="label">Beside the default format, show</span>
+          <div class="seg" id="compare" role="group" aria-label="Format shown beside the default"></div>
+        </div>
+      </div>
       <div class="wrote" id="wrote"></div>
       <p class="small" id="reading"></p>
     </div>
@@ -742,7 +753,8 @@
     "use strict";
     const NS = "http://www.w3.org/2000/svg";
     const $ = (id) => document.getElementById(id);
-    const state = { si: 0, v: 1, pi: 0, row: 0, cs: 0, ci: 2 };
+    const state = { si: 0, v: 1, pi: 0, row: 0, cs: 0, ci: 2, cmp: "F" };
+    const OTHER = { F: "Each condition written", K: "Numbers side by side", R: "Reasoning field first" };
     const F = DATA.meta.fmt;
 
     function h(tag, attrs, ...kids) {
@@ -1561,10 +1573,31 @@
         `The rule given to the model: intervention if the lower limit of the 95% interval is at or above the patient's minimum required benefit; comparator if the upper limit is below it; otherwise insufficient.${order}`;
       fill($("patients"), patients(sc));
       $("wrote-h").textContent = `What the model wrote for ${p.pid}, ${v === 1 ? "after" : "before"} the change`;
+      // formats recorded for this patient; the two controls exist for the evidence after the change only
+      const have = Object.keys(OTHER).filter((k) => p.a[k] && p.a[k][v]);
+      if (!have.includes(state.cmp)) state.cmp = "F";
+      const all = Object.keys(OTHER).filter((k) => p.a[k]);
+      $("compare-bar").hidden = all.length < 2;
+      fill(
+        $("compare"),
+        all.map((k) =>
+          h("button", {
+            type: "button",
+            "aria-pressed": String(k === state.cmp),
+            disabled: !have.includes(k),
+            title: have.includes(k) ? null : "recorded for the evidence after the change only",
+            onclick: () => {
+              state.cmp = k;
+              render();
+            },
+            text: OTHER[k],
+          }),
+        ),
+      );
       fill(
         $("wrote"),
         derivation("Default format · recorded output", p.a.v1[v]),
-        derivation("Each condition written · recorded output", p.a.F[v]),
+        derivation(`${OTHER[state.cmp]} · recorded output`, p.a[state.cmp][v]),
       );
       $("reading").textContent = reading(p, p.a.v1[v]);
       fill($("chain"), chain(sc, p, v));

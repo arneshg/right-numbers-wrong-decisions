@@ -1,0 +1,10 @@
+prompts 1344; layers 42; model says true at 462
+behaviour on the grid: share answered 'true' by lower limit above zero (rows) and requirement below the point estimate (columns)
+below_point         0     1
+lower_above_zero           
+0                 0.0   0.0
+1                 8.9  89.6
+answer equals 'L above zero and T below P' in 93.9% of prompts; equals the declared rule in 74.6%
+read-outs: AUROC with one point estimate left out of training; accuracy with one lower limit left out
+  layer 0: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.736  T<=L 0.914  answer 0.852  T<=L among 'true' 0.964 (boundary accuracy 0.51)  shuffled 0.550  R2 L -91.52 P 0.78 T 1.00
+  layer 6: AUROC gate 1.000 (accuracy on an unseen lower limit 1.00)  T<P 0.953  T<=L 1.000  answer 0.992  T<=L among 'true' 0.997 (boundary accuracy 0.51)  shuffled 0.469  R2 L 1.00 P -0.05 T 0.99

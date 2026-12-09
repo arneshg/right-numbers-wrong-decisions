@@ -224,7 +224,8 @@ five).
 
 ## 8. Forecast and development estimates
 
-**[To be completed from the rehearsal before freezing; the forecast below is written now, before the rehearsal.]**
+The forecast below was written before the rehearsal; the development estimates under it were added from the
+rehearsal on 2026-12-09, before freezing.
 
 Forecast for the held-out items, decision correct by position of the requirement (`plans.STRATA`):
 
@@ -238,6 +239,36 @@ Forecast for the held-out items, decision correct by position of the requirement
 
 With these counts the forecast is a BSRA of about 45% to 60% for v1 and above 90% for v3m. If v1's held-out result
 is far from this, the development account of v1 was wrong, whatever H1 shows.
+
+**Development estimates from the rehearsal** (36 development topics, 30 clusters, one scenario per topic, 144
+patients at the revised version, of whom 43 have a decision that changes; ledger R7; the full output of the analysis
+is `results/confirm_dev_report_medgemma2-e4b-q4km.txt`). Intervals are by evidence cluster; with 30 clusters they are
+too narrow.
+
+| Quantity                                                               | On development topics                                                                   |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Decision correct by position, v1                                       | A 3 of 14, B 9 of 9, C 1 of 47, D 62 of 62, E 12 of 12                                  |
+| Decision correct by position, v3m                                      | 144 of 144                                                                              |
+| BSRA, v1                                                               | 61.8 (52.8 to 70.0); best answer that needs no model 59.4 (always "insufficient")       |
+| H1: BSRA, v3m minus v1                                                 | 38.2 (30.0 to 47.2); absolute levels of v3m all 100                                     |
+| Control format v3mn, BSRA; v3m minus v3mn                              | 79.5 (68.7 to 87.8); 20.5 (12.2 to 31.3)                                                |
+| Generic reasoning field v1r, BSRA; v3m minus v1r                       | 70.8 (61.6 to 79.0); 29.2 (21.0 to 38.4)                                                |
+| H2: `p_in`, `p_out`, `p_gate` (not testable here: 11 clusters)         | 119 of 136 (87.5%), 31 of 99 (31.3%), 1 of 116 (0.9%)                                   |
+| H3: comparison b affirmed where true                                   | 12.8 (5.9 to 20.1); by line of "insufficient": first 30 of 80, second 0 of 75, last 0 of 80 |
+| H4: errors of v1 on "insufficient" items (not testable here: under 30) | 11, all "intervention"                                                                  |
+| H5: sequential, v3m                                                    | 144 of 144; sequential minus fresh 0.0; evidence-blind answer 56.9                      |
+| Sequential, v1 (reported)                                              | BSRA 66.1 (58.2 to 73.5); sequential minus fresh +4.2 (0.7 to 9.6)                      |
+| Recognition                                                            | 30 of 30 changes and 6 of 6 controls recognised; kind 36 of 36                          |
+| Ten-item subsample, decision correct (new tokens)                      | reasoning greedy 9 (784), reasoning sampled 10 (899), object without grammar 6 (71), free-form 8 (204), v1r 8 (118), v1 6 (52), v3m 10 (84) |
+
+Two things in these estimates differ from the forecast and are stated so that the held-out result can be read
+against them. v1 did better than forecast (61.8 against 45 to 60), because this sample has fewer patients above the
+upper limit than the two kinds of scenario used earlier. And `p_out` is 31%, not far enough below one half for its
+criterion to be safe: H2 may fail on that condition alone, in which case it is reported as not confirmed with its
+three conditions shown separately.
+
+No criterion, sample or prompt was changed after these numbers were seen. Changes made on the day of the rehearsal
+(section 12, items 13 to 19) were all made before it started.
 
 ## 9. Procedure
 
@@ -300,7 +331,12 @@ and anything about cost are descriptive.
 At most ten revisions of the intervention were allowed. Three were used: v2 (the comparison written with a chosen
 operator), v3 (the rule's condition written with the numbers, operator fixed), v3m (v3 with the decision described
 as a function of the two booleans). v1b, v1c, v1m, v1s and v3mn are controls and were never candidates. Number of
-rehearsals of this pipeline on development topics: **[to be entered]**.
+rehearsals of this pipeline on development topics: **one** (2026-12-09, experiment code at commit `4e5c171`, plan
+`eb73af1b…`), complete in all six stages, analysed once. Between the start of the rehearsal and its analysis the
+analysis file gained three descriptive tables (what became of the model's own earlier decision, results by distance
+from a decision boundary, and whether the changed studies were named) and was made to run on a sample without both
+roles; none of this enters a criterion. The four wording arms were run on the first controlled set only as a smoke
+test of the code (143 probes each).
 
 ## 12. Changes since the first draft, and what is open
 

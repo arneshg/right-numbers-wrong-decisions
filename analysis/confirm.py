@@ -63,13 +63,14 @@ CONTEXT_MARGIN = 0.05
 def read(path: Path) -> pd.DataFrame:
     if not path.exists():
         return pd.DataFrame()
-    d = pd.DataFrame([json.loads(x) for x in open(path) if x.strip().endswith("}")])
+    with open(path, encoding="utf-8") as fh:
+        d = pd.DataFrame([json.loads(x) for x in fh if x.strip().endswith("}")])
     return d.drop_duplicates("call_id", keep="first") if len(d) else d
 
 
 def topic_table() -> pd.DataFrame:
     rows = []
-    for line in open(ROOT / "benchmark" / "topics.jsonl"):
+    for line in (ROOT / "benchmark" / "topics.jsonl").read_text(encoding="utf-8").splitlines():
         t = json.loads(line)
         bad = sum(1 for s in t["studies"] if (m := re.search(r"(19|20)\d{2}", s["name"])) and int(m.group(0)) != int(s["year"]))
         rows.append({"topic_id": t["topic_id"], "split": t["split"], "cluster": t["cluster"], "review": f"R{t['source_ma_id']}", "year_conflict": bad >= 2})
@@ -131,7 +132,7 @@ def item_table(gen: pd.DataFrame, fmt: str, control: str, topics: pd.DataFrame) 
     for c in ("valid", "decision_ok", "read_ok", "a_ok", "b_ok", "rule_consistent"):
         gen[c] = gen[c].fillna(False).astype(bool)
     base = gen[(gen.v == 1) & (gen.fmt == "v1")].set_index("item")
-    w = base[["scenario_id", "pid", "topic_id", "kind", "ref_decision", "prev_ref_decision", "rule_order", "arr_point", "truth"]].copy()
+    w = base[["scenario_id", "pid", "topic_id", "kind", "ref_decision", "prev_ref_decision", "rule_order", "arr_point", "truth", "margin_class"]].copy()
     w["role"] = np.where(w.ref_decision != w.prev_ref_decision, "affected", "unaffected")
     w["position"] = w.rule_order.apply(lambda r: ("first", "second", "last")[list(r).index("insufficient")])
     w["stratum_label"] = [stratum(t, p) for t, p in zip(w.truth, w.arr_point, strict=True)]
@@ -155,7 +156,7 @@ def h1(w: pd.DataFrame) -> dict:
     """Primary: BSRA of the chosen format minus BSRA of the default, same items, fresh, at the revised version."""
     d = both(bsra_diff_ci, w, "ok_F", "ok_v1")
     lines = reference_lines(w)
-    best_line = max(v[2] for v in lines.values() if v[2] == v[2])
+    best_line = max((v[2] for v in lines.values() if v[2] == v[2]), default=float("nan"))  # undefined without both roles
     f = {"bsra": both(bsra_ci, w, "ok_F"), "revision": both(rate_ci, w[w.role == "affected"], "ok_F"), "preservation": both(rate_ci, w[w.role == "unaffected"], "ok_F")}
     met = min(units_in(w).values()) >= MIN_UNITS and end_above(d, 0.0)
     restore = met and all(end_above(f[k], RESTORE_LEVEL) for k in f) and end_above(f["bsra"], best_line)
@@ -222,7 +223,8 @@ def h2(a: pd.DataFrame) -> dict:
     pos, neg = inside[inside.lower > 0], inside[inside.lower <= 0]
     p_in_df, p_out_df = pos[pos.required <= pos.point], pos[pos.required > pos.point]
     neg_in = neg[neg.required <= neg.point]
-    out = {"n": {"in": len(p_in_df), "out": len(p_out_df), "gate": len(neg_in)}, "units": units_in(pos)}
+    out = {"n": {"in": len(p_in_df), "out": len(p_out_df), "gate": len(neg_in)}, "units": units_in(pos),
+           "affirmed": {"in": int(p_in_df.says.sum()), "out": int(p_out_df.says.sum()), "gate": int(neg_in.says.sum())}}  # fmt: skip
     if min(units_in(pos).values()) < MIN_UNITS or len(p_in_df) == 0 or len(p_out_df) == 0 or len(neg_in) == 0:
         return {**out, "tested": False, "met": False, "why": f"fewer than {MIN_UNITS} units with a lower limit above zero"}
     p_in, p_out, p_gate = both(rate_ci, p_in_df, "says", **KEY), both(rate_ci, p_out_df, "says", **KEY), both(rate_ci, neg_in, "says", **KEY)
@@ -315,6 +317,24 @@ def report_fidelity(w: pd.DataFrame, col: str, init: str, label: str) -> dict:
     print(f"   earlier answer wrong ({len(x)}): {int(xa[col].sum())} of {len(xa)} affected right from a wrong start; {int(xu[col].sum())} of {len(xu)} unaffected corrected")
     res["from_wrong_start"] = [int(xa[col].sum()), len(xa), int(xu[col].sum()), len(xu)]
     return res
+
+
+def transitions(x: pd.DataFrame, earlier: str, now: str, ok: str) -> dict:
+    """What became of the model's own earlier decision, by role. ``earlier`` and ``now`` are columns of decisions.
+
+    Affected items: correct; wrong and equal to the earlier decision (a decision kept that should have changed); wrong
+    and different. Unaffected items: correct; wrong and different from the earlier decision (changed without reason);
+    wrong and equal to it (an earlier error kept).
+    """
+    out = {}
+    for role, g in x.groupby("role"):
+        good = g[ok].astype(bool)
+        same = (g[now] == g[earlier]) & g[now].notna()
+        if role == "affected":
+            out[role] = {"n": len(g), "correct": int(good.sum()), "kept the earlier decision": int((~good & same).sum()), "changed to another wrong decision": int((~good & ~same).sum())}
+        else:
+            out[role] = {"n": len(g), "correct": int(good.sum()), "changed without reason": int((~good & ~same).sum()), "kept an earlier error": int((~good & same).sum())}
+    return out
 
 
 def cost_row(label: str, ok, prompt_tokens, gen_tokens, seconds) -> dict:
@@ -442,6 +462,16 @@ def main() -> None:
             ga, gu = g[g.role == "affected"], g[g.role == "unaffected"]
             out["by_kind"][kind] = {"affected": len(ga), "unaffected": len(gu), "v1": [int(ga.ok_v1.sum()), int(gu.ok_v1.sum())], "F": [int(ga.ok_F.sum()), int(gu.ok_F.sum())]}
             print(f"   {kind:18s} v1 {int(ga.ok_v1.sum())}/{len(ga)}; {int(gu.ok_v1.sum())}/{len(gu)}   {F} {int(ga.ok_F.sum())}/{len(ga)}; {int(gu.ok_F.sum())}/{len(gu)}")
+        print("by distance of the requirement from the nearest decision boundary (correct / n among affected; among unaffected):")
+        out["by_margin"] = {}
+        for margin, g in w.groupby("margin_class"):
+            ga, gu = g[g.role == "affected"], g[g.role == "unaffected"]
+            out["by_margin"][margin] = {"affected": len(ga), "unaffected": len(gu), "v1": [int(ga.ok_v1.sum()), int(gu.ok_v1.sum())], "F": [int(ga.ok_F.sum()), int(gu.ok_F.sum())]}
+            print(f"   {margin:6s} v1 {int(ga.ok_v1.sum())}/{len(ga)}; {int(gu.ok_v1.sum())}/{len(gu)}   {F} {int(ga.ok_F.sum())}/{len(ga)}; {int(gu.ok_F.sum())}/{len(gu)}")
+        out["transitions_fresh"] = {"v1": transitions(w, "decv0_v1", "dec_v1", "ok_v1"), F: transitions(w, "decv0_F", "dec_F", "ok_F")}
+        print("the model's decision at the revised version against its own decision at the earlier version (two separate prompts):")
+        for name, tr in out["transitions_fresh"].items():
+            print(f"   {name}: " + "; ".join(f"{role} {d}" for role, d in tr.items()))
         print("steps in free generation (percent): " + "; ".join(
             f"{name}: numbers read {100 * w[f'read_ok_{n}'].mean():.1f}, a {100 * w[f'a_ok_{n}'].mean():.1f}, b {100 * w[f'b_ok_{n}'].mean():.1f}, "
             f"decision follows own comparisons {100 * w[f'rule_consistent_{n}'].mean():.1f}" for name, n in (("v1", "v1"), (F, "F"), (K, "K"), (GENERIC, "R"))))  # fmt: skip
@@ -462,7 +492,7 @@ def main() -> None:
         print(f"\n================ SWEEP ({len(a)} thresholds, {a.topic_id.nunique()} topics)")
         r = h2(a)
         out["H2"] = r
-        print(f"H2: comparison a where the rule says false; thresholds {r['n']}; units with a lower limit above zero {r['units']}; one-sided 0.625%")
+        print(f"H2: comparison a where the rule says false; thresholds {r['n']}, of which affirmed {r['affirmed']}; units with a lower limit above zero {r['units']}; one-sided 0.625%")
         if r["tested"]:
             show("p_in: lower limit above zero, requirement between lower limit and point estimate", r["p_in"])
             show("p_out: lower limit above zero, requirement between point estimate and upper limit", r["p_out"])
@@ -510,6 +540,14 @@ def main() -> None:
         wa = aff[~aff.seq_ok & aff.seq_dec.notna()]
         print(f"   affected and wrong {len(wa)} (equal to the earlier reference decision: {int((wa.seq_dec == wa.prev_ref_decision).sum())}); "
               f"wrong here and right fresh {int((~x.seq_ok & x.ok_v1).sum())}; right here and wrong fresh {int((x.seq_ok & ~x.ok_v1).sum())}")  # fmt: skip
+        xf2 = wi.set_index("item").copy()
+        sF2 = sq[sq.fmt == F].assign(item=lambda q: q.scenario_id + "|" + q.pid).set_index("item")
+        xf2["seq_ok"] = sF2.decision_ok.reindex(xf2.index).fillna(False).astype(bool)
+        xf2["seq_dec"] = sF2.decision.reindex(xf2.index)
+        out["transitions_sequential"] = {"v1": transitions(x, "decv0_v1", "seq_dec", "seq_ok"), F: transitions(xf2, "decv0_F", "seq_dec", "seq_ok")}
+        print("the decision in the sequential condition against the model's own earlier decision, which is in its context:")
+        for name, tr in out["transitions_sequential"].items():
+            print(f"   {name}: " + "; ".join(f"{role} {d}" for role, d in tr.items()))
         out["sequential_v1"] = {"bsra": both(bsra_ci, x, "seq_ok"), "revision": both(rate_ci, x[x.role == "affected"], "seq_ok"), "preservation": both(rate_ci, x[x.role == "unaffected"], "seq_ok")}
         xf = wi.set_index("item").copy()
         sF = sq[sq.fmt == F].assign(item=lambda q: q.scenario_id + "|" + q.pid).set_index("item")
@@ -581,7 +619,16 @@ def main() -> None:
               f"invalid answers {int((~rec.valid).sum())}")  # fmt: skip
         print(f"   decisions that would be left stale by keeping the earlier answer after a missed change: {stale} patients in {len(missed)} scenarios")
         print(f"   any saving from not recomputing is bounded by the share of control notices in the sample ({int((~tc).sum())} of {len(tc)} scenarios)")
-        out["recognition"] = {"changes_recognised": [int((tc & sc).sum()), int(tc.sum())], "controls_recognised": [int((~tc & ~sc).sum()), int((~tc).sum())], "stale_if_missed": stale}
+        real = rec[rec.truth.apply(lambda t: bool(t["changes_evidence"])) & rec.valid.fillna(False).astype(bool)]
+        named = [(set(r.resp["studies"]), set(r.truth["studies"])) for r in real.itertuples() if r.kind != "add_new"]  # an added study has no identifier yet
+        tp = sum(len(a & b) for a, b in named)
+        said, true_n = sum(len(a) for a, _ in named), sum(len(b) for _, b in named)
+        exact = sum(a == b for a, b in named)
+        kind_ok = int(rec.kind_ok.fillna(False).astype(bool).sum())
+        print(f"   kind of change named correctly {kind_ok} of {len(rec)}; studies named exactly {exact} of {len(named)} real changes other than an added study "
+              f"(precision {tp}/{said}, recall {tp}/{true_n})")  # fmt: skip
+        out["recognition"] = {"changes_recognised": [int((tc & sc).sum()), int(tc.sum())], "controls_recognised": [int((~tc & ~sc).sum()), int((~tc).sum())], "stale_if_missed": stale,
+                              "kind_correct": [kind_ok, len(rec)], "studies_exact": [exact, len(named)], "studies_precision": [tp, said], "studies_recall": [tp, true_n]}  # fmt: skip
 
     # ------------------------------------------------------------------ reasoning subsample (reported)
     th = read(path("think"))
@@ -633,7 +680,7 @@ def dev_training_items() -> pd.DataFrame:
     result is fitted on these.
     """
     rows = []
-    for line in open(ROOT / "benchmark" / "scenarios_dev.jsonl"):
+    for line in (ROOT / "benchmark" / "scenarios_dev.jsonl").read_text(encoding="utf-8").splitlines():
         s = json.loads(line)
         if len(s["versions"]) != 2:
             continue

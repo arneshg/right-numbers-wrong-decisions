@@ -565,3 +565,134 @@ limit) 12, 121 and 121 of 121; D 107 of 107 and E 22 of 22 in all three.
   288 items from 15 clusters give intervals that are too narrow.
 * Seconds per answer are not compared: the three runs were made under different loads on the machine (medians 4.4,
   10.7 and 11.9 s).
+
+### R4, control — the decision mapping alone, format v1m (2026-12-09)
+
+**Change.** v1 with the one sentence that v3m adds to v3: the decision field described as a function of the two
+booleans. No condition is written. A control, never a candidate. Probes on the 576 items of R1; file
+`runs/r4_v1m_probes_medgemma2-e4b-q4km.jsonl`; analysis `analysis/r4_probes.py r4_v1m`.
+
+**Result, percent correct with reference text before each step.** Comparison a 92.5 (v1: 91.8); comparison b 59.2
+(v1: 61.1), on "comparator" items 4.9; decision 100 (v1: 78.5); every step 51.7 (47.2 to 55.5) against 53.0 for v1,
+difference −1.2 (−2.7 to 0.4).
+
+**Reading.** Stating the mapping repairs the decision step completely and leaves both comparisons as they were. The
+gain of v3m over v1 is therefore not the mapping: it needs the written conditions, and the mapping then removes the
+last errors (R4 continued).
+
+### R6, smoke runs — the four wording arms on the first controlled set (2026-12-09)
+
+**Purpose.** To run, before the freeze, the code that the confirmatory stage uses on the second controlled set. Every
+25th probe of each arm on the first set (143 probes per arm). Files `runs/r6_wording_<arm>_smoke_…jsonl`; analysis
+`analysis/r6_wording_smoke.py`. The numbers are a first look on a handful of probes.
+
+| Arm | Comparison a affirmed, lower limit above zero and requirement between it and the point estimate (wrong) | Comparison b affirmed where true |
+|---|---|---|
+| v1b: the first boolean renamed | 6 of 7 | 0 of 20 |
+| v1c: its definition written with ">=" | 6 of 7 | 1 of 20 |
+| v1s: the two booleans in the other order | 2 of 7 | 3 of 20 |
+| neutral: a manufacturing frame, no clinical word | 7 of 7 | 19 of 20 |
+
+In every arm comparison a is affirmed where it is true (3 of 3), almost never above the point estimate (0 or 1 of
+25) and never with a lower limit at or below zero (0 of 13); comparison b is never affirmed where false.
+
+**Reading, with the caution the counts demand.** All four code paths run and the candidate tokens hold the
+probability mass (at least 0.998). The wrong affirmation of comparison a appears under every wording, the
+manufacturing frame included. Comparison b is affirmed in the manufacturing frame and not in clinical wording, on 20
+probes. If the second set bears that out, the two failures have different sources: the first travels with the form
+of the task, the second with its clinical wording. Nothing is concluded from 20 probes.
+
+### R7 — rehearsal of the confirmatory pipeline on development topics (2026-12-09)
+
+**What ran.** `experiments/confirm.py --split dev --fmt v3m`, all six stages, experiment code at commit `4e5c171`,
+plan `eb73af1b…`, 09:33 to 14:03 (items 2 h 16 min, sweep 22 min, probes 12 min, sequential 61 min, recognition 3
+min, subsample 34 min). One scenario for each of the 36 development topics (30 clusters), of the ten kinds with a
+single update: 144 patients, 43 with a decision that changes. Analysis `analysis/confirm.py --split dev --fmt v3m`,
+run once on the complete output; its full text is `results/confirm_dev_report_medgemma2-e4b-q4km.txt` and every
+number below is printed there. The subsample here has 2 items per position (10 items), not 12.
+
+**Purpose.** To run the pipeline and the analysis end to end before freezing, and to give the development estimates
+of protocol section 8. It is not a test: the formats were designed on these topics.
+
+**Free generation, fresh, at the revised version (144 items; no invalid answer in any format).**
+
+| Format | Decision correct | Revision (43) | Preservation (101) | BSRA (95% interval by cluster) | New tokens, mean | New tokens per correct decision |
+|---|---|---|---|---|---|---|
+| v1, default | 87 | 65.1 | 58.4 | 61.8 (52.8 to 70.0) | 52 | 86 |
+| v1r, a free-text reasoning field first | 104 | 67.4 | 74.3 | 70.8 (61.6 to 79.0) | 124 | 172 |
+| v3mn, the two numbers side by side | 116 | 76.7 | 82.2 | 79.5 (68.7 to 87.8) | 88 | 109 |
+| v3m, each condition written | 144 | 100 | 100 | 100 | 84 | 84 |
+
+Answers that need no model: never change 50.0, always "insufficient" 59.4, always "comparator" 31.9, always
+"intervention" 8.6. Paired differences of BSRA: v3m minus v1 38.2 (30.0 to 47.2); v3m minus v3mn 20.5 (12.2 to
+31.3); v3m minus v1r 29.2 (21.0 to 38.4); the intervals by source review are nearly the same.
+
+By position of the requirement, decision correct (v1, v1r, v3mn, v3m): A, between lower limit and point estimate
+with a lower limit above zero, 3, 11, 13 and 14 of 14; B, the same with a lower limit not above zero, 9, 7, 9 and 9
+of 9; C, above the upper limit, 1, 17, 20 and 47 of 47; D, between point estimate and upper limit, 62, 57, 62 and 62
+of 62; E, at or below the lower limit, 12 of 12 in all.
+
+**The default format's errors are recomputed, not remembered.** Its 57 wrong decisions fail first at comparison b
+(46) or comparison a (11); the numbers are read correctly in all 144 and the decision follows the model's own
+comparisons in all 144. Of the 43 patients whose decision should change, 15 are wrong, and all 15 give the decision
+the model gave for the earlier evidence, in a separate prompt that showed only the revised evidence. Of the 101
+whose decision should stay, 42 are wrong: 40 repeat an earlier error and 2 change without reason. With a correct
+earlier answer: revision 4 of 19, preservation 56 of 58.
+
+**What the reasoning field contains** (`analysis/r7_reasoning_text.py`, a count by string matching). In v1r the
+reasoning sentence contains the lower limit and the requirement in 144 of 144 answers and the upper limit in 37
+(25.7%); on the 30 "comparator" items it gets wrong, in 4. The model writes that the lower limit is below the
+requirement and stops there. Its decision then departs from its own two booleans in 21 of 144 answers.
+
+**Probes at the revised version** (1,296). v1: a 92.4, b 68.1 (on "comparator" items 2.1), decision 78.5. v3mn: a
+99.3, b 81.2 (on "comparator" items 42.6), decision 100. v3m: 100 at every step.
+
+**Sweep** (790 requirements). Comparison a, where the rule says "false": affirmed at 119 of 136 requirements between
+the lower limit and the point estimate when the lower limit is above zero, at 31 of 99 above the point estimate, and
+at 1 of 116 between lower limit and point estimate when the lower limit is not above zero (12 topics, 11 clusters
+have a lower limit above zero, so H2 is not testable here). Comparison b where true: 12.8% (5.9 to 20.1), 30 of 80
+when "insufficient" is the first line of the rule, 0 of 155 otherwise; never where false (555).
+
+**Sequential, with the earlier evidence, the model's own earlier answer and the notice in context.** v3m: 144 of 144,
+the same as fresh. v1: BSRA 66.1 (58.2 to 73.5), 4.2 points (0.7 to 9.6) above fresh; 13 of 43 affected decisions
+wrong, all 13 equal to the model's own earlier decision; none of the 101 unaffected decisions changed without
+reason. An answer that uses only the kind of update and the earlier reference decision scores 56.9.
+
+**Recognition** (36 scenarios). All 30 changes and all 6 control notices recognised; kind of change named in 36;
+the changed studies named exactly in 26 of 26 changes other than an added study.
+
+**Subsample of 10 items, decision correct (mean new tokens).** Reasoning mode greedy 9 (784), with the model card's
+sampler 10 (899), none unfinished; the default object without a grammar 6 (71), the same six as v1 under its grammar
+(52); free-form explanation with reasoning off 8 (204); v1r 8 (118); v3m 10 (84).
+
+**What this does and does not show.**
+
+* Shown: the pipeline, the lock and the analysis run from end to end; no prompt came near the context limit; the
+  planned call counts are met exactly.
+* Shown, on development topics: a free-text reasoning field before the answer, the remedy that work on structured
+  output prescribes, moves the default format from 61.8 to 70.8 and no further, and makes it worse where it was
+  right (positions B and D). Two numbers side by side reach 79.5. Only the written condition reaches the rule. The
+  object without a grammar fails as the object with one does, on the same items: the decoder's mask is not the
+  cause.
+* Shown, on development topics: in the default format, a decision that fails to change is not carried over from an
+  earlier answer. It is recomputed from the revised evidence by a rule that does not register what changed. Having
+  the earlier answer in context does not make it worse.
+* Not shown: anything on held-out topics. The formats were built on these 36 topics; 144 items from 30 clusters
+  give intervals that are too narrow; the subsample has 10 items; the string count describes the reasoning text and
+  does not explain the model.
+* Consequence for the protocol: none after the fact. The development estimates were entered in section 8 and the
+  number of rehearsals in section 11. `p_out` is 31% here, so H2's second condition is not safe.
+
+### R8 — activations at the first comparison: extraction and check (2026-12-09)
+
+**What ran.** `tools/actx` on two prompt files, each prompt ending where the model produces the first comparison:
+the 790 requirements of the development sweep (R2's frame) and a factorial grid of 1,344 controlled intervals (eight
+lower limits by four point estimates by fourteen requirements by three orders of the rule; `mech/prepare_controlled.py`).
+For every prompt the residual stream after each of the 42 layers at the last token (width 2,560) and the
+probability of " true" and " false". Files under `runs/acts/` (not committed; rebuilt by the scripts); 45 minutes.
+
+**Check** (`mech/check_actx.py`). On the 790 sweep prompts the tool's probability of "true" agrees with the server's
+from R2: median absolute difference 2.6e-7, 99th percentile 0.011, largest 0.019; the same side of one half in 790 of
+790. All activations finite.
+
+**What this is.** The input of the read-out and patching analyses, which are descriptive. No result yet.

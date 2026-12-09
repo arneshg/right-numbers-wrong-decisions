@@ -1,0 +1,6 @@
+{"stage": "items", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "4e5c1717a9007b38e4e5ac18a8e79cdbc2cfff94", "started": "2026-12-09 09:33:44"}
+{"stage": "sweep", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "7cdf9c8fbe7adcc22b17764b6941227cf3cbc1b5", "started": "2026-12-09 11:50:05"}
+{"stage": "probes", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "7cdf9c8fbe7adcc22b17764b6941227cf3cbc1b5", "started": "2026-12-09 12:12:39"}
+{"stage": "seq", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "7cdf9c8fbe7adcc22b17764b6941227cf3cbc1b5", "started": "2026-12-09 12:24:55"}
+{"stage": "recognition", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "7cdf9c8fbe7adcc22b17764b6941227cf3cbc1b5", "started": "2026-12-09 13:25:59"}
+{"stage": "think", "plan_sha256": "eb73af1bc82ec196e07d7d48f431b1072acdfbcda3855ecee6186dd3c12b46e4", "git_head": "7cdf9c8fbe7adcc22b17764b6941227cf3cbc1b5", "started": "2026-12-09 13:29:11"}

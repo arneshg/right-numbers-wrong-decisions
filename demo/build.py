@@ -140,8 +140,9 @@ def build_scenarios(split: str, files: list[Path], fmt: str, control: str, sweep
         for p in sc["patients"]:
             rec = {"pid": p["pid"], "p0": p["p0_pct"], "T": p["threshold_pp"], "role": p["role"], "ref": [WORD[d] for d in p["decisions"][:2]],
                    "a": {name: [answer(a[(f, p["pid"], v)]) for v in (0, 1)] for name, f in (("v1", "v1"), ("F", fmt))}}  # fmt: skip
-            if (control, p["pid"], 1) in a:
-                rec["a"]["K"] = [None, answer(a[(control, p["pid"], 1)])]
+            for name, f in (("K", control), ("R", "v1r")):  # the two controls are answered at the revised version only
+                if (f, p["pid"], 1) in a:
+                    rec["a"][name] = [None, answer(a[(f, p["pid"], 1)])]
             patients.append(rec)
             totals["items"] += 1
             totals["v1"] += rec["a"]["v1"][1]["ok"]

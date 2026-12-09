@@ -138,6 +138,12 @@ for (let i = 0; i < DATA.scenarios.length; i++) {
       ])
         nonEmpty(id);
       if (ids.wrote.children.length !== 2) throw new Error("two derivations expected");
+      for (const b of buttons("compare")) {
+        if (!b.attrs.disabled) {
+          b.fire("click");
+          nonEmpty("wrote");
+        }
+      }
     }
   }
   if (!ids["sweep-col"].hidden) {
