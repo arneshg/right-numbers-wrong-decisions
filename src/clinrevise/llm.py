@@ -74,36 +74,74 @@ class ModelIdentity:
 
 
 class Cache:
-    """Append-only JSONL cache: one line per (key, result). Safe to interrupt; reloads on start."""
+    """Append-only JSONL cache: one line per (key, result). Safe to interrupt; reloads on start.
+
+    Only the position of each record is held in memory; a result is read from the file when it is asked for. A run
+    of tens of thousands of probes, each with thirty alternatives, would otherwise keep gigabytes of parsed JSON in
+    the memory of a machine that has none to spare.
+    """
+
+    _HEAD = b'{"key": "'
 
     def __init__(self, path: str | Path):
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._mem: dict[str, dict] = {}
-        if self.path.exists():
-            opener = gzip.open if self.path.suffix == ".gz" else open
-            with opener(self.path, "rt", encoding="utf-8") as fh:
+        self._idx: dict[str, tuple[int, int]] = {}
+        self._mem: dict[str, dict] = {}  # used only for compressed snapshots, which cannot be read by position
+        self._fh = None
+        if not self.path.exists():
+            return
+        if self.path.suffix == ".gz":
+            with gzip.open(self.path, "rt", encoding="utf-8") as fh:
                 for line in fh:
-                    line = line.strip()
-                    if not line:
-                        continue
                     try:
                         rec = json.loads(line)
                     except json.JSONDecodeError:
-                        continue  # a torn final line from an interrupted run
+                        continue
                     self._mem[rec["key"]] = rec["result"]
+            return
+        pos = 0
+        with open(self.path, "rb") as fh:
+            for line in fh:
+                n = len(line)
+                # a complete record starts with the key and ends with "}" and a newline; a torn line is skipped
+                end = line.find(b'"', 9)
+                if line.startswith(self._HEAD) and line.endswith(b"}\n") and end > 9:
+                    self._idx[line[9:end].decode("utf-8", "replace")] = (pos, n)
+                pos += n
 
     def __len__(self) -> int:
-        return len(self._mem)
+        return len(self._idx) + len(self._mem)
+
+    def __contains__(self, key: str) -> bool:
+        return key in self._idx or key in self._mem
 
     def get(self, key: str) -> dict | None:
-        return self._mem.get(key)
+        if key in self._mem:
+            return self._mem[key]
+        loc = self._idx.get(key)
+        if loc is None:
+            return None
+        if self._fh is None:
+            self._fh = open(self.path, "rb")  # noqa: SIM115 - kept open for the life of the cache
+        self._fh.seek(loc[0])
+        try:
+            rec = json.loads(self._fh.read(loc[1]))
+        except json.JSONDecodeError:
+            del self._idx[key]  # a damaged record is treated as absent and will be recomputed
+            return None
+        return rec["result"] if rec.get("key") == key else None
 
     def put(self, key: str, result: dict) -> None:
-        self._mem[key] = result
+        if self.path.suffix == ".gz":
+            raise RuntimeError("a compressed cache snapshot is read-only")
+        data = (json.dumps({"key": key, "result": result}, ensure_ascii=False) + "\n").encode("utf-8")
         with open_append(self.path) as fh:
-            fh.write(json.dumps({"key": key, "result": result}, ensure_ascii=False) + "\n")
             fh.flush()
+            pos = fh.tell()
+            fh.buffer.write(data)
+            fh.flush()
+        self._idx[key] = (pos, len(data))
 
 
 class LlamaServer:
