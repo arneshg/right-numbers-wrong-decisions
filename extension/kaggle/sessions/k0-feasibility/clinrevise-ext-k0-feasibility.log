@@ -1,50 +1,181 @@
-[{"stream_name":"stdout","time":1.194177869,"data":"$ nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv\n"}
-,{"stream_name":"stdout","time":1.224343016,"data":"index, name, memory.total [MiB], memory.used [MiB]\n"}
-,{"stream_name":"stdout","time":1.224373061,"data":"0, Tesla T4, 15360 MiB, 0 MiB\n"}
-,{"stream_name":"stdout","time":1.224410555,"data":"1, Tesla T4, 15360 MiB, 0 MiB\n"}
-,{"stream_name":"stdout","time":1.2308130959999999,"data":"$ nproc; free -g | head -n 2; df -h /kaggle/working /tmp | cat; cmake --version | head -n 1; gcc --version | head -n 1; nvcc --version | tail -n 2\n"}
-,{"stream_name":"stdout","time":1.235167898,"data":"4\n"}
-,{"stream_name":"stdout","time":1.256897943,"data":"               total        used        free      shared  buff/cache   available\n"}
-,{"stream_name":"stdout","time":1.256916973,"data":"Mem:              31           1          25           0           4          30\n"}
-,{"stream_name":"stdout","time":1.2630912570000001,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
-,{"stream_name":"stdout","time":1.263108435,"data":"/dev/loop2       20G  112K   20G   1% /kaggle/working\n"}
-,{"stream_name":"stdout","time":1.263113608,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
-,{"stream_name":"stdout","time":1.660749417,"data":"cmake version 3.31.10\n"}
-,{"stream_name":"stdout","time":1.68111517,"data":"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n"}
-,{"stream_name":"stdout","time":1.702233782,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
-,{"stream_name":"stdout","time":1.70225296,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
-,{"stream_name":"stdout","time":1.7025918660000001,"data":"$ git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp\n"}
-,{"stream_name":"stdout","time":41.615315249,"data":"$ cd /tmp/llama.cpp \u0026\u0026 git checkout -q 171527522 \u0026\u0026 echo commits=$(git rev-list --count HEAD) head=$(git rev-parse HEAD)\n"}
-,{"stream_name":"stdout","time":42.298538526,"data":"commits=12774 head=171527522610996f5f0acf12334e185156ca8f44\n"}
-,{"stream_name":"stdout","time":42.298706967,"data":"$ cd /tmp/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release \u003e /kaggle/working/cmake.log 2\u003e\u00261 \u0026\u0026 cmake --build build --config Release -j 4 --target llama-server \u003e /kaggle/working/build.log 2\u003e\u00261\n"}
-,{"stream_name":"stdout","time":53.847109978,"data":"$ tail -n 5 /kaggle/working/build.log; ls -l /tmp/llama.cpp/build/bin/ | head -n 12\n"}
-,{"stream_name":"stderr","time":53.849039974,"data":"tail: cannot open '/kaggle/working/build.log' for reading: No such file or directory\n"}
-,{"stream_name":"stdout","time":53.860310903,"data":"total 0\n"}
-,{"stream_name":"stdout","time":53.860730992,"data":"$ curl -L --fail --retry 10 -sS -o /tmp/m.gguf 'https://huggingface.co/bartowski/HuatuoGPT-o1-7B-GGUF/resolve/5b481e71fa41e2ccffdd863dc01f27be48075bd1/HuatuoGPT-o1-7B-Q4_K_M.gguf'\n"}
-,{"stream_name":"stdout","time":470.715653547,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
-,{"stream_name":"stdout","time":470.747402487,"data":"0, 0 MiB\n"}
-,{"stream_name":"stdout","time":470.747433422,"data":"1, 0 MiB\n"}
-,{"stream_name":"stdout","time":475.754144386,"data":"$ pkill -f llama-server; sleep 2\n"}
-,{"stream_name":"stdout","time":835.823759529,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
-,{"stream_name":"stdout","time":835.856302594,"data":"0, 0 MiB\n"}
-,{"stream_name":"stdout","time":835.856340658,"data":"1, 0 MiB\n"}
-,{"stream_name":"stdout","time":840.863352382,"data":"$ pkill -f llama-server; sleep 2\n"}
-,{"stream_name":"stdout","time":840.868037439,"data":"{\n"}
-,{"stream_name":"stdout","time":840.868056442,"data":" \"build_rc\": 1,\n"}
-,{"stream_name":"stdout","time":840.868060777,"data":" \"build_minutes\": 0.9,\n"}
-,{"stream_name":"stdout","time":840.868064464,"data":" \"sha256_ok\": true,\n"}
-,{"stream_name":"stdout","time":840.868071694,"data":" \"download_minutes\": 0.9,\n"}
-,{"stream_name":"stdout","time":840.868075012,"data":" \"gpus_0\": {\n"}
-,{"stream_name":"stdout","time":840.868094061,"data":"  \"ready\": false\n"}
-,{"stream_name":"stdout","time":840.868098368,"data":" },\n"}
-,{"stream_name":"stdout","time":840.868102152,"data":" \"gpus_0,1\": {\n"}
-,{"stream_name":"stdout","time":840.868105937,"data":"  \"ready\": false\n"}
-,{"stream_name":"stdout","time":840.868109872,"data":" }\n"}
-,{"stream_name":"stdout","time":840.868113792,"data":"}\n"}
-,{"stream_name":"stderr","time":843.374646335,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
-,{"stream_name":"stderr","time":843.374699256,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
-,{"stream_name":"stderr","time":843.727436556,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
-,{"stream_name":"stderr","time":843.727462502,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
-,{"stream_name":"stderr","time":846.219636422,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
-,{"stream_name":"stderr","time":847.270957389,"data":"[NbConvertApp] Writing 298504 bytes to __results__.html\n"}
+[{"stream_name":"stdout","time":1.3212923970000001,"data":"$ nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv\n"}
+,{"stream_name":"stdout","time":1.353650563,"data":"index, name, memory.total [MiB], memory.used [MiB]\n"}
+,{"stream_name":"stdout","time":1.353878471,"data":"0, Tesla T4, 15360 MiB, 0 MiB\n"}
+,{"stream_name":"stdout","time":1.354046007,"data":"1, Tesla T4, 15360 MiB, 0 MiB\n"}
+,{"stream_name":"stdout","time":1.361572975,"data":"$ nproc; free -g | head -n 2; df -h /kaggle/working /tmp | cat; cmake --version | head -n 1; gcc --version | head -n 1; nvcc --version | tail -n 2\n"}
+,{"stream_name":"stdout","time":1.365995942,"data":"4\n"}
+,{"stream_name":"stdout","time":1.38891856,"data":"               total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":1.38894468,"data":"Mem:              31           1          25           0           4          30\n"}
+,{"stream_name":"stdout","time":1.395122629,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":1.395145357,"data":"/dev/loop2       20G  112K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.395150739,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.806884181,"data":"cmake version 3.31.10\n"}
+,{"stream_name":"stdout","time":1.8287701680000001,"data":"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n"}
+,{"stream_name":"stdout","time":1.842419242,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
+,{"stream_name":"stdout","time":1.842465289,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
+,{"stream_name":"stdout","time":1.84283851,"data":"$ git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp\n"}
+,{"stream_name":"stdout","time":40.988519392,"data":"$ cd /tmp/llama.cpp \u0026\u0026 git checkout -q 171527522 \u0026\u0026 echo commits=$(git rev-list --count HEAD) head=$(git rev-parse HEAD)\n"}
+,{"stream_name":"stdout","time":41.583875291,"data":"commits=12774 head=171527522610996f5f0acf12334e185156ca8f44\n"}
+,{"stream_name":"stdout","time":41.583925331,"data":"$ LIBCUDA=$(ls /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/targets/x86_64-linux/lib/stubs/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so.1 /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib64/libcuda.so.1 2\u003e/dev/null | head -n 1); echo libcuda=$LIBCUDA; mkdir -p /tmp/cudastub \u0026\u0026 ln -sf \"$LIBCUDA\" /tmp/cudastub/libcuda.so\n"}
+,{"stream_name":"stdout","time":41.593146631,"data":"libcuda=/usr/local/nvidia/lib64/libcuda.so.1\n"}
+,{"stream_name":"stdout","time":41.599746069,"data":"$ cd /tmp/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCUDA_cuda_driver_LIBRARY=/tmp/cudastub/libcuda.so \u003e /kaggle/working/cmake.log 2\u003e\u00261 \u0026\u0026 cmake --build build --config Release -j 4 --target llama-server \u003e /kaggle/working/build.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":2171.666653235,"data":"$ tail -n 5 /kaggle/working/build.log; ls -l /tmp/llama.cpp/build/bin/ | head -n 12\n"}
+,{"stream_name":"stdout","time":2171.668810826,"data":"[100%] Linking CXX shared library ../../bin/libllama-server-impl.so\n"}
+,{"stream_name":"stdout","time":2171.668832127,"data":"[100%] Built target llama-server-impl\n"}
+,{"stream_name":"stdout","time":2171.66883761,"data":"[100%] Building CXX object tools/server/CMakeFiles/llama-server.dir/main.cpp.o\n"}
+,{"stream_name":"stdout","time":2171.668843859,"data":"[100%] Linking CXX executable ../../bin/llama-server\n"}
+,{"stream_name":"stdout","time":2171.668851344,"data":"[100%] Built target llama-server\n"}
+,{"stream_name":"stdout","time":2171.674072094,"data":"total 83976\n"}
+,{"stream_name":"stdout","time":2171.674098318,"data":"lrwxrwxrwx 1 root root       17 Dec 10 20:14 libggml-base.so -\u003e libggml-base.so.1\n"}
+,{"stream_name":"stdout","time":2171.67410362,"data":"lrwxrwxrwx 1 root root       21 Dec 10 20:14 libggml-base.so.1 -\u003e libggml-base.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.674107925,"data":"-rwxr-xr-x 1 root root   979072 Dec 10 20:14 libggml-base.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.67411509,"data":"lrwxrwxrwx 1 root root       16 Dec 10 20:15 libggml-cpu.so -\u003e libggml-cpu.so.1\n"}
+,{"stream_name":"stdout","time":2171.674119108,"data":"lrwxrwxrwx 1 root root       20 Dec 10 20:15 libggml-cpu.so.1 -\u003e libggml-cpu.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.674123449,"data":"-rwxr-xr-x 1 root root  1592976 Dec 10 20:15 libggml-cpu.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.674127266,"data":"lrwxrwxrwx 1 root root       17 Dec 10 20:43 libggml-cuda.so -\u003e libggml-cuda.so.1\n"}
+,{"stream_name":"stdout","time":2171.674131414,"data":"lrwxrwxrwx 1 root root       21 Dec 10 20:43 libggml-cuda.so.1 -\u003e libggml-cuda.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.67413563,"data":"-rwxr-xr-x 1 root root 59248072 Dec 10 20:43 libggml-cuda.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.674139598,"data":"lrwxrwxrwx 1 root root       12 Dec 10 20:43 libggml.so -\u003e libggml.so.1\n"}
+,{"stream_name":"stdout","time":2171.674143596,"data":"lrwxrwxrwx 1 root root       16 Dec 10 20:43 libggml.so.1 -\u003e libggml.so.1.1.1\n"}
+,{"stream_name":"stdout","time":2171.674494364,"data":"$ mkdir -p /tmp/llama \u0026\u0026 cp -r /tmp/llama.cpp/build/bin /tmp/llama/ \u0026\u0026 tar -czf /kaggle/working/llama_bin.tar.gz -C /tmp/llama bin \u0026\u0026 ls -l /kaggle/working/llama_bin.tar.gz\n"}
+,{"stream_name":"stdout","time":2174.851612616,"data":"-rw-r--r-- 1 root root 38561168 Dec 10 20:49 /kaggle/working/llama_bin.tar.gz\n"}
+,{"stream_name":"stdout","time":2174.852090298,"data":"$ curl -L --fail --retry 10 -sS -o /tmp/m.gguf 'https://huggingface.co/bartowski/HuatuoGPT-o1-7B-GGUF/resolve/5b481e71fa41e2ccffdd863dc01f27be48075bd1/HuatuoGPT-o1-7B-Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":2234.318800127,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":2234.347740522,"data":"0, 4673 MiB\n"}
+,{"stream_name":"stdout","time":2234.347791054,"data":"1, 0 MiB\n"}
+,{"stream_name":"stdout","time":2239.354236607,"data":"$ pkill -f llama-server; sleep 2\n"}
+,{"stream_name":"stdout","time":2245.804655507,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":2245.832558463,"data":"0, 2487 MiB\n"}
+,{"stream_name":"stdout","time":2245.832597396,"data":"1, 2587 MiB\n"}
+,{"stream_name":"stdout","time":2250.837672937,"data":"$ pkill -f llama-server; sleep 2\n"}
+,{"stream_name":"stdout","time":2250.844627777,"data":"{\n"}
+,{"stream_name":"stdout","time":2250.844651752,"data":" \"build_rc\": 0,\n"}
+,{"stream_name":"stdout","time":2250.844657611,"data":" \"build_minutes\": 36.2,\n"}
+,{"stream_name":"stdout","time":2250.844663125,"data":" \"sha256_ok\": true,\n"}
+,{"stream_name":"stdout","time":2250.844668261,"data":" \"download_minutes\": 0.8,\n"}
+,{"stream_name":"stdout","time":2250.844673499,"data":" \"gpus_0\": {\n"}
+,{"stream_name":"stdout","time":2250.844678972,"data":"  \"ready\": true,\n"}
+,{"stream_name":"stdout","time":2250.844683945,"data":"  \"build_info\": \"b12774-171527522\",\n"}
+,{"stream_name":"stdout","time":2250.844689726,"data":"  \"n_ctx\": 4096,\n"}
+,{"stream_name":"stdout","time":2250.844694979,"data":"  \"total_slots\": 1,\n"}
+,{"stream_name":"stdout","time":2250.844700202,"data":"  \"model_path\": \"/tmp/m.gguf\",\n"}
+,{"stream_name":"stdout","time":2250.844712378,"data":"  \"chat_template_sha256\": \"baf29f9669a45b8514ba339f4b03b7498246105aff9b7bbaa165e2f11eaf435e\",\n"}
+,{"stream_name":"stdout","time":2250.844718181,"data":"  \"chat_template_head\": \"{%- if tools %}\\n    {{- '\u003c|im_start|\u003esystem\\\\n' }}\\n    {%- if messages[0]['role'] == 'system' %}\\n        {{- messages[0]['content'] }}\\n    {%- else %}\\n        {{- 'You are HuatuoGPT-o1, created by The Chinese University of Hong Kong, Shenzhen. You are a helpful assistant.' }}\\n    {%- endif %}\\n    {{- \\\"\\\\n\\\\n# Tools\\\\n\\\\nYou may call one or more functions to assist with the user query.\\\\n\\\\nYou are provided with function signatures within \u003ctools\u003e\u003c/tools\u003e XML tags:\\\\n\u003ctools\u003e\\\" }}\\n    {%- for tool in tools %}\\n        {{- \\\"\\\\n\\\" }}\\n        {{- tool | tojson }}\\n    {%- endfor %}\\n    {{- \\\"\\\\n\u003c/tools\u003e\\\\n\\\\nFor each function call, return a json object with function name and arguments within \u003ctool_call\u003e\u003c/tool_call\u003e XML tags:\\\\n\u003ctool_call\u003e\\\\n{\\\\\\\"name\\\\\\\": \u003cfunction-name\u003e, \\\\\\\"arguments\\\\\\\": \u003cargs-json-object\u003e}\\\\n\u003c/tool_call\u003e\u003c|im_end|\u003e\\\\n\\\" }}\\n{%- else %}\\n    {%- if messages[0]['role'] == 'system' %}\\n        {{- '\u003c|im_start\",\n"}
+,{"stream_name":"stdout","time":2250.844733523,"data":"  \"system_and_grammar\": {\n"}
+,{"stream_name":"stdout","time":2250.844737595,"data":"   \"content\": \"{\\\"answer\\\": false}\",\n"}
+,{"stream_name":"stdout","time":2250.844742039,"data":"   \"reasoning\": \"\",\n"}
+,{"stream_name":"stdout","time":2250.844746268,"data":"   \"finish\": \"stop\",\n"}
+,{"stream_name":"stdout","time":2250.844750365,"data":"   \"usage\": {\n"}
+,{"stream_name":"stdout","time":2250.844754341,"data":"    \"completion_tokens\": 6,\n"}
+,{"stream_name":"stdout","time":2250.844758683,"data":"    \"prompt_tokens\": 1479,\n"}
+,{"stream_name":"stdout","time":2250.84476279,"data":"    \"total_tokens\": 1485,\n"}
+,{"stream_name":"stdout","time":2250.844766783,"data":"    \"prompt_tokens_details\": {\n"}
+,{"stream_name":"stdout","time":2250.84477092,"data":"     \"cached_tokens\": 0\n"}
+,{"stream_name":"stdout","time":2250.84477513,"data":"    }\n"}
+,{"stream_name":"stdout","time":2250.844779105,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.844783113,"data":"   \"timings\": {\n"}
+,{"stream_name":"stdout","time":2250.844787076,"data":"    \"cache_n\": 0,\n"}
+,{"stream_name":"stdout","time":2250.844791048,"data":"    \"prompt_n\": 1479,\n"}
+,{"stream_name":"stdout","time":2250.844795104,"data":"    \"prompt_ms\": 1248.447,\n"}
+,{"stream_name":"stdout","time":2250.844798931,"data":"    \"prompt_per_token_ms\": 0.8441156186612575,\n"}
+,{"stream_name":"stdout","time":2250.844803199,"data":"    \"prompt_per_second\": 1184.6718362894062,\n"}
+,{"stream_name":"stdout","time":2250.84480703,"data":"    \"predicted_n\": 6,\n"}
+,{"stream_name":"stdout","time":2250.844811283,"data":"    \"predicted_ms\": 126.207,\n"}
+,{"stream_name":"stdout","time":2250.844815362,"data":"    \"predicted_per_token_ms\": 25.2414,\n"}
+,{"stream_name":"stdout","time":2250.844819467,"data":"    \"predicted_per_second\": 39.61745386547498\n"}
+,{"stream_name":"stdout","time":2250.84482355,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.844827458,"data":"   \"wall_s\": 1.38\n"}
+,{"stream_name":"stdout","time":2250.844831695,"data":"  },\n"}
+,{"stream_name":"stdout","time":2250.844835617,"data":"  \"free_text_80\": {\n"}
+,{"stream_name":"stdout","time":2250.844840737,"data":"   \"content\": \"## Thinking\\n\\nOkay, let's see what's going on here. We've got a bunch of odds ratios from different studies, and they're all kind of in the 0.70 to 0.94 range. That's interesting, but not really what we're focusing on right now.\\n\\nThe question is asking if 8.0 is at or above 9.5.\",\n"}
+,{"stream_name":"stdout","time":2250.844849169,"data":"   \"reasoning\": \"\",\n"}
+,{"stream_name":"stdout","time":2250.844853397,"data":"   \"finish\": \"length\",\n"}
+,{"stream_name":"stdout","time":2250.844857381,"data":"   \"usage\": {\n"}
+,{"stream_name":"stdout","time":2250.844861346,"data":"    \"completion_tokens\": 80,\n"}
+,{"stream_name":"stdout","time":2250.844865415,"data":"    \"prompt_tokens\": 1497,\n"}
+,{"stream_name":"stdout","time":2250.844869307,"data":"    \"total_tokens\": 1577,\n"}
+,{"stream_name":"stdout","time":2250.844876233,"data":"    \"prompt_tokens_details\": {\n"}
+,{"stream_name":"stdout","time":2250.844880465,"data":"     \"cached_tokens\": 4\n"}
+,{"stream_name":"stdout","time":2250.844884545,"data":"    }\n"}
+,{"stream_name":"stdout","time":2250.844888663,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.844892629,"data":"   \"timings\": {\n"}
+,{"stream_name":"stdout","time":2250.844896696,"data":"    \"cache_n\": 4,\n"}
+,{"stream_name":"stdout","time":2250.844900667,"data":"    \"prompt_n\": 1493,\n"}
+,{"stream_name":"stdout","time":2250.844904967,"data":"    \"prompt_ms\": 1126.082,\n"}
+,{"stream_name":"stdout","time":2250.844909236,"data":"    \"prompt_per_token_ms\": 0.7542411252511723,\n"}
+,{"stream_name":"stdout","time":2250.844913286,"data":"    \"prompt_per_second\": 1325.8359515559257,\n"}
+,{"stream_name":"stdout","time":2250.844920621,"data":"    \"predicted_n\": 80,\n"}
+,{"stream_name":"stdout","time":2250.844924835,"data":"    \"predicted_ms\": 1917.211,\n"}
+,{"stream_name":"stdout","time":2250.844929006,"data":"    \"predicted_per_token_ms\": 24.268493670886077,\n"}
+,{"stream_name":"stdout","time":2250.844933268,"data":"    \"predicted_per_second\": 41.205688888703435\n"}
+,{"stream_name":"stdout","time":2250.844937352,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.844941663,"data":"   \"wall_s\": 3.05\n"}
+,{"stream_name":"stdout","time":2250.845563217,"data":"  }\n"}
+,{"stream_name":"stdout","time":2250.84556805,"data":" },\n"}
+,{"stream_name":"stdout","time":2250.845571719,"data":" \"gpus_0,1\": {\n"}
+,{"stream_name":"stdout","time":2250.845575779,"data":"  \"ready\": true,\n"}
+,{"stream_name":"stdout","time":2250.845579621,"data":"  \"build_info\": \"b12774-171527522\",\n"}
+,{"stream_name":"stdout","time":2250.845583935,"data":"  \"n_ctx\": 4096,\n"}
+,{"stream_name":"stdout","time":2250.84558783,"data":"  \"total_slots\": 1,\n"}
+,{"stream_name":"stdout","time":2250.845593671,"data":"  \"model_path\": \"/tmp/m.gguf\",\n"}
+,{"stream_name":"stdout","time":2250.845660138,"data":"  \"chat_template_sha256\": \"baf29f9669a45b8514ba339f4b03b7498246105aff9b7bbaa165e2f11eaf435e\",\n"}
+,{"stream_name":"stdout","time":2250.845665236,"data":"  \"chat_template_head\": \"{%- if tools %}\\n    {{- '\u003c|im_start|\u003esystem\\\\n' }}\\n    {%- if messages[0]['role'] == 'system' %}\\n        {{- messages[0]['content'] }}\\n    {%- else %}\\n        {{- 'You are HuatuoGPT-o1, created by The Chinese University of Hong Kong, Shenzhen. You are a helpful assistant.' }}\\n    {%- endif %}\\n    {{- \\\"\\\\n\\\\n# Tools\\\\n\\\\nYou may call one or more functions to assist with the user query.\\\\n\\\\nYou are provided with function signatures within \u003ctools\u003e\u003c/tools\u003e XML tags:\\\\n\u003ctools\u003e\\\" }}\\n    {%- for tool in tools %}\\n        {{- \\\"\\\\n\\\" }}\\n        {{- tool | tojson }}\\n    {%- endfor %}\\n    {{- \\\"\\\\n\u003c/tools\u003e\\\\n\\\\nFor each function call, return a json object with function name and arguments within \u003ctool_call\u003e\u003c/tool_call\u003e XML tags:\\\\n\u003ctool_call\u003e\\\\n{\\\\\\\"name\\\\\\\": \u003cfunction-name\u003e, \\\\\\\"arguments\\\\\\\": \u003cargs-json-object\u003e}\\\\n\u003c/tool_call\u003e\u003c|im_end|\u003e\\\\n\\\" }}\\n{%- else %}\\n    {%- if messages[0]['role'] == 'system' %}\\n        {{- '\u003c|im_start\",\n"}
+,{"stream_name":"stdout","time":2250.84568442,"data":"  \"system_and_grammar\": {\n"}
+,{"stream_name":"stdout","time":2250.845688336,"data":"   \"content\": \"{\\\"answer\\\": false}\",\n"}
+,{"stream_name":"stdout","time":2250.845692981,"data":"   \"reasoning\": \"\",\n"}
+,{"stream_name":"stdout","time":2250.845697269,"data":"   \"finish\": \"stop\",\n"}
+,{"stream_name":"stdout","time":2250.845703973,"data":"   \"usage\": {\n"}
+,{"stream_name":"stdout","time":2250.845707763,"data":"    \"completion_tokens\": 6,\n"}
+,{"stream_name":"stdout","time":2250.845711853,"data":"    \"prompt_tokens\": 1479,\n"}
+,{"stream_name":"stdout","time":2250.845715749,"data":"    \"total_tokens\": 1485,\n"}
+,{"stream_name":"stdout","time":2250.845887629,"data":"    \"prompt_tokens_details\": {\n"}
+,{"stream_name":"stdout","time":2250.845893568,"data":"     \"cached_tokens\": 0\n"}
+,{"stream_name":"stdout","time":2250.845898034,"data":"    }\n"}
+,{"stream_name":"stdout","time":2250.845901715,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.845905718,"data":"   \"timings\": {\n"}
+,{"stream_name":"stdout","time":2250.84590965,"data":"    \"cache_n\": 0,\n"}
+,{"stream_name":"stdout","time":2250.845913989,"data":"    \"prompt_n\": 1479,\n"}
+,{"stream_name":"stdout","time":2250.845917779,"data":"    \"prompt_ms\": 858.835,\n"}
+,{"stream_name":"stdout","time":2250.845921832,"data":"    \"prompt_per_token_ms\": 0.5806862745098039,\n"}
+,{"stream_name":"stdout","time":2250.845925629,"data":"    \"prompt_per_second\": 1722.1002870167144,\n"}
+,{"stream_name":"stdout","time":2250.845929764,"data":"    \"predicted_n\": 6,\n"}
+,{"stream_name":"stdout","time":2250.845933488,"data":"    \"predicted_ms\": 117.14,\n"}
+,{"stream_name":"stdout","time":2250.845937599,"data":"    \"predicted_per_token_ms\": 23.428,\n"}
+,{"stream_name":"stdout","time":2250.84594167,"data":"    \"predicted_per_second\": 42.68396790165614\n"}
+,{"stream_name":"stdout","time":2250.845945482,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.845949147,"data":"   \"wall_s\": 0.98\n"}
+,{"stream_name":"stdout","time":2250.846035849,"data":"  },\n"}
+,{"stream_name":"stdout","time":2250.846040142,"data":"  \"free_text_80\": {\n"}
+,{"stream_name":"stdout","time":2250.846044519,"data":"   \"content\": \"## Thinking\\n\\nOkay, let's see what's going on here. We've got a bunch of odds ratios from different studies, and they're all kind of in the 0.70 to 0.94 range. That's interesting, but not really what we're focusing on right now.\\n\\nThe question is asking if 8.0 is at or above 9.5.\",\n"}
+,{"stream_name":"stdout","time":2250.846049779,"data":"   \"reasoning\": \"\",\n"}
+,{"stream_name":"stdout","time":2250.846053611,"data":"   \"finish\": \"length\",\n"}
+,{"stream_name":"stdout","time":2250.846057937,"data":"   \"usage\": {\n"}
+,{"stream_name":"stdout","time":2250.846062253,"data":"    \"completion_tokens\": 80,\n"}
+,{"stream_name":"stdout","time":2250.846066332,"data":"    \"prompt_tokens\": 1497,\n"}
+,{"stream_name":"stdout","time":2250.846070069,"data":"    \"total_tokens\": 1577,\n"}
+,{"stream_name":"stdout","time":2250.846074243,"data":"    \"prompt_tokens_details\": {\n"}
+,{"stream_name":"stdout","time":2250.846078109,"data":"     \"cached_tokens\": 4\n"}
+,{"stream_name":"stdout","time":2250.846088468,"data":"    }\n"}
+,{"stream_name":"stdout","time":2250.846092777,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.846480527,"data":"   \"timings\": {\n"}
+,{"stream_name":"stdout","time":2250.846485239,"data":"    \"cache_n\": 4,\n"}
+,{"stream_name":"stdout","time":2250.846489144,"data":"    \"prompt_n\": 1493,\n"}
+,{"stream_name":"stdout","time":2250.84649249,"data":"    \"prompt_ms\": 782.222,\n"}
+,{"stream_name":"stdout","time":2250.846496451,"data":"    \"prompt_per_token_ms\": 0.5239263228399196,\n"}
+,{"stream_name":"stdout","time":2250.846500653,"data":"    \"prompt_per_second\": 1908.665314961737,\n"}
+,{"stream_name":"stdout","time":2250.84650461,"data":"    \"predicted_n\": 80,\n"}
+,{"stream_name":"stdout","time":2250.846508676,"data":"    \"predicted_ms\": 1673.228,\n"}
+,{"stream_name":"stdout","time":2250.846512535,"data":"    \"predicted_per_token_ms\": 21.180101265822785,\n"}
+,{"stream_name":"stdout","time":2250.846516761,"data":"    \"predicted_per_second\": 47.214127423160505\n"}
+,{"stream_name":"stdout","time":2250.84652099,"data":"   },\n"}
+,{"stream_name":"stdout","time":2250.846524739,"data":"   \"wall_s\": 2.46\n"}
+,{"stream_name":"stdout","time":2250.846528916,"data":"  }\n"}
+,{"stream_name":"stdout","time":2250.846562392,"data":" }\n"}
+,{"stream_name":"stdout","time":2250.846566663,"data":"}\n"}
+,{"stream_name":"stderr","time":2257.274368261,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2257.274402698,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2257.625304472,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2257.625331558,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2259.948882855,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2261.078691425,"data":"[NbConvertApp] Writing 300521 bytes to __results__.html\n"}
 ]

@@ -47,19 +47,6 @@ CMAKE_BUILD_TYPE=Release
 -- Performing Test OPENSSL_VERSION_SUPPORTED - Success
 -- OpenSSL found: 3.0.13
 -- Generating embedded license file for target: llama-app
--- Configuring done (10.8s)
-CMake Error at ggml/src/ggml-cuda/CMakeLists.txt:180 (target_link_libraries):
-  Target "ggml-cuda" links to:
-
-    CUDA::cuda_driver
-
-  but the target was not found.  Possible reasons include:
-
-    * There is a typo in the target name.
-    * A find_package call is missing for an IMPORTED target.
-    * An ALIAS target is missing.
-
-
-
+-- Configuring done (11.1s)
 -- Generating done (0.5s)
-CMake Generate step failed.  Build files cannot be regenerated correctly.
+-- Build files have been written to: /tmp/llama.cpp/build

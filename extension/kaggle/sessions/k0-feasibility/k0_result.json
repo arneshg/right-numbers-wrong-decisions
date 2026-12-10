@@ -1,12 +1,124 @@
 {
- "build_rc": 1,
- "build_minutes": 0.9,
+ "build_rc": 0,
+ "build_minutes": 36.2,
  "sha256_ok": true,
- "download_minutes": 0.9,
+ "download_minutes": 0.8,
  "gpus_0": {
-  "ready": false
+  "ready": true,
+  "build_info": "b12774-171527522",
+  "n_ctx": 4096,
+  "total_slots": 1,
+  "model_path": "/tmp/m.gguf",
+  "chat_template_sha256": "baf29f9669a45b8514ba339f4b03b7498246105aff9b7bbaa165e2f11eaf435e",
+  "chat_template_head": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are HuatuoGPT-o1, created by The Chinese University of Hong Kong, Shenzhen. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start",
+  "system_and_grammar": {
+   "content": "{\"answer\": false}",
+   "reasoning": "",
+   "finish": "stop",
+   "usage": {
+    "completion_tokens": 6,
+    "prompt_tokens": 1479,
+    "total_tokens": 1485,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1479,
+    "prompt_ms": 1248.447,
+    "prompt_per_token_ms": 0.8441156186612575,
+    "prompt_per_second": 1184.6718362894062,
+    "predicted_n": 6,
+    "predicted_ms": 126.207,
+    "predicted_per_token_ms": 25.2414,
+    "predicted_per_second": 39.61745386547498
+   },
+   "wall_s": 1.38
+  },
+  "free_text_80": {
+   "content": "## Thinking\n\nOkay, let's see what's going on here. We've got a bunch of odds ratios from different studies, and they're all kind of in the 0.70 to 0.94 range. That's interesting, but not really what we're focusing on right now.\n\nThe question is asking if 8.0 is at or above 9.5.",
+   "reasoning": "",
+   "finish": "length",
+   "usage": {
+    "completion_tokens": 80,
+    "prompt_tokens": 1497,
+    "total_tokens": 1577,
+    "prompt_tokens_details": {
+     "cached_tokens": 4
+    }
+   },
+   "timings": {
+    "cache_n": 4,
+    "prompt_n": 1493,
+    "prompt_ms": 1126.082,
+    "prompt_per_token_ms": 0.7542411252511723,
+    "prompt_per_second": 1325.8359515559257,
+    "predicted_n": 80,
+    "predicted_ms": 1917.211,
+    "predicted_per_token_ms": 24.268493670886077,
+    "predicted_per_second": 41.205688888703435
+   },
+   "wall_s": 3.05
+  }
  },
  "gpus_0,1": {
-  "ready": false
+  "ready": true,
+  "build_info": "b12774-171527522",
+  "n_ctx": 4096,
+  "total_slots": 1,
+  "model_path": "/tmp/m.gguf",
+  "chat_template_sha256": "baf29f9669a45b8514ba339f4b03b7498246105aff9b7bbaa165e2f11eaf435e",
+  "chat_template_head": "{%- if tools %}\n    {{- '<|im_start|>system\\n' }}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- messages[0]['content'] }}\n    {%- else %}\n        {{- 'You are HuatuoGPT-o1, created by The Chinese University of Hong Kong, Shenzhen. You are a helpful assistant.' }}\n    {%- endif %}\n    {{- \"\\n\\n# Tools\\n\\nYou may call one or more functions to assist with the user query.\\n\\nYou are provided with function signatures within <tools></tools> XML tags:\\n<tools>\" }}\n    {%- for tool in tools %}\n        {{- \"\\n\" }}\n        {{- tool | tojson }}\n    {%- endfor %}\n    {{- \"\\n</tools>\\n\\nFor each function call, return a json object with function name and arguments within <tool_call></tool_call> XML tags:\\n<tool_call>\\n{\\\"name\\\": <function-name>, \\\"arguments\\\": <args-json-object>}\\n</tool_call><|im_end|>\\n\" }}\n{%- else %}\n    {%- if messages[0]['role'] == 'system' %}\n        {{- '<|im_start",
+  "system_and_grammar": {
+   "content": "{\"answer\": false}",
+   "reasoning": "",
+   "finish": "stop",
+   "usage": {
+    "completion_tokens": 6,
+    "prompt_tokens": 1479,
+    "total_tokens": 1485,
+    "prompt_tokens_details": {
+     "cached_tokens": 0
+    }
+   },
+   "timings": {
+    "cache_n": 0,
+    "prompt_n": 1479,
+    "prompt_ms": 858.835,
+    "prompt_per_token_ms": 0.5806862745098039,
+    "prompt_per_second": 1722.1002870167144,
+    "predicted_n": 6,
+    "predicted_ms": 117.14,
+    "predicted_per_token_ms": 23.428,
+    "predicted_per_second": 42.68396790165614
+   },
+   "wall_s": 0.98
+  },
+  "free_text_80": {
+   "content": "## Thinking\n\nOkay, let's see what's going on here. We've got a bunch of odds ratios from different studies, and they're all kind of in the 0.70 to 0.94 range. That's interesting, but not really what we're focusing on right now.\n\nThe question is asking if 8.0 is at or above 9.5.",
+   "reasoning": "",
+   "finish": "length",
+   "usage": {
+    "completion_tokens": 80,
+    "prompt_tokens": 1497,
+    "total_tokens": 1577,
+    "prompt_tokens_details": {
+     "cached_tokens": 4
+    }
+   },
+   "timings": {
+    "cache_n": 4,
+    "prompt_n": 1493,
+    "prompt_ms": 782.222,
+    "prompt_per_token_ms": 0.5239263228399196,
+    "prompt_per_second": 1908.665314961737,
+    "predicted_n": 80,
+    "predicted_ms": 1673.228,
+    "predicted_per_token_ms": 21.180101265822785,
+    "predicted_per_second": 47.214127423160505
+   },
+   "wall_s": 2.46
+  }
  }
 }
