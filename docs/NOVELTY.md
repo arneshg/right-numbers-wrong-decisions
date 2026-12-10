@@ -1,6 +1,7 @@
 # Novelty assessment
 
-Status: **working draft, revised 2026-12-09 after a second pass.** The first pass was cut short. The second
+Status: **working draft, revised 2026-12-09 after a second pass and on 2026-12-10 after a full-text pass (section
+4c).** The first pass was cut short. The second
 (section 4b) was run as an adversarial completeness check of seven areas the first had covered thinly, and it moved
 several findings from "not found" to "an instance of something known". Section 7 lists what is still not done.
 Nothing here is a verdict on novelty; that belongs to people who know the field and to a completed search.
@@ -190,6 +191,53 @@ Inform Med 2026, 10.1007/s10278-026-02178-6).
 (Sousa-Pinto et al., J Clin Epidemiol 2026), and delegating a deterministic mapping to a tool removes most of the
 corresponding failure elsewhere (Somov et al.). A language model converting risks to an absolute benefit is
 reported near ceiling (Jiao et al., Research Square 10.21203/rs.3.rs-11277331/v1).
+
+## 4c. What reading the cited works in full changed (2026-12-10)
+
+Until this date most of the works cited in the manuscript's related-work section were known from their abstracts.
+On 2026-12-10 two reading agents fetched and read each of the 31 works and wrote one record per work
+(`docs/literature/fulltext/`, with an index): 29 in full, two (the GRADE articles of Guyatt et al. and Sousa-Pinto
+et al.) from the abstract because the full text could not be obtained. Each record gives the place of every number
+it quotes and a verdict on each sentence the manuscript said about the work. The manuscript's sentences were marked
+"not supported" in 10 places and "needs rewording" in 23; section 2 was rewritten from the corrected sentences.
+
+What it changes in this assessment:
+
+- **The instance is still not found.** No work read shows a model substituting a significance-style reading for a
+  stated threshold rule. The nearest are named in the manuscript: the error class of Wang et al. ("numbers are
+  captured correctly, but their clinical meaning is misjudged", counted and not described), the endorsed misreading
+  of an interval in Rovetta et al., the exchanged relational operators of Thimmaiah et al., the supplied cutoffs of
+  He et al., and the complete triage rule of Srirag et al.
+- **A supplied complete rule is usually applied.** In He et al. supplying the cutoff, the comparator and the action
+  map raises action accuracy to 99.4% in five models. Our development finding goes the other way in one small
+  4-bit model under an answer-first format. The paper must not read as if models in general fail to apply stated
+  rules; the literature shows the reverse for larger models, and the extension asks how far ours reaches.
+- **The remedy has more precedents than the manuscript said.** Text written just before an answer repairs errors in
+  Guo et al. (the current value written again), in Park et al. (a reason before the answer, in a revision task, at
+  a cost to the answers that should change in Gemma3-4B) and in Yun et al. (a judgement asked for as the first key).
+  What remains ours is the specific content (the rule's own condition with the model's numbers) and the controls
+  that separate it from proximity of the numbers and from a generic reasoning field.
+- **"A reasoning field first repairs an answer-first object" was too simple.** Kumar et al. support it; the
+  reasoning-first objects of Tam et al. and of Lee et al. still lose, and what recovers accuracy there is reasoning
+  outside the formatted object. Our generic-reasoning-field control is therefore one of two remedies the literature
+  offers, and the manuscript now says so.
+- **Parts of the design have precedents.** Han et al. seal labels computed by an executable rule by hash and score
+  pairs that must change and pairs that must not; Wu et al. check that the stated condition was taken in; Lampinen,
+  Dasgupta et al. use a neutral-content control; Somov et al. write a corrected intermediate structure into the
+  answer and watch whether the decision follows.
+- **The rule and the convention.** GRADE guidance (from its abstract) compares an interval with a threshold of
+  importance, as our rule does, but takes the conclusion from the side on which the point estimate lies and lets a
+  crossing interval lower certainty. The reading the model applied on development material (significant, and the
+  point estimate clears the requirement) is close to that convention. The manuscript now describes the failure as a
+  convention applied where a different rule was stated. The full text of both GRADE articles should be obtained
+  before submission.
+- **About the model.** Toksöz and Işık show that the collapse of greedy decoding with thinking on belongs to
+  MedGemma 2 E4B at its released precision and not to its base model, and they did not test quantised weights;
+  Srirag et al. and Im et al. study Gemma-4-E4B, the base; Kumar et al., Park et al. and Fraile Navarro et al.
+  include Gemma 3 4B. None tests what we test.
+
+Not done by this pass: a new search. It read what was already cited. Works published since 2026-12-09, and works
+the earlier searches missed, are not covered.
 
 ## 5. What was not found
 
