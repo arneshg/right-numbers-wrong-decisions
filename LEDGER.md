@@ -1225,3 +1225,37 @@ same development files (1,001 of 1,001); the controlled stage went on from the r
 protocol's sections 7 and 9 cover an interrupted stage (previous entry). The interrupted step has a start line at
 18:16:44 without an end line, and the same command starts again at 19:16:23. About an hour was lost to this
 restart and the slow hour before it.
+
+### The confirmatory run: a third forced restart, four hours without a runner, and a restart at login (2026-12-10, 19:48 to 23:57)
+
+**Between the second and the third restart.** The base model's controlled stage ended at about 19:32 (the 2,882
+rows that were left took 15.9 minutes, 0.33 s a row; 4,275 rows in all). Its probes stage then wrote 660 of 1,896
+rows by 19:47, about 1.3 s a row: slow again.
+
+**The restart, and the gap.** The machine was restarted at about 19:48 (system report
+`ResetCounter-2026-12-10-194835.diag`; boot at 19:48:16). Nothing starts the runner after a restart, and the
+author's session was not resumed until 23:52, so the run stood still for four hours and five minutes. No step ran
+in that time and no file of the run was written.
+
+**State found at 23:52.** No runner and no server. No report and no summary of the held-out run. Google Chrome with
+25 processes held 1.15 GB of memory, 3.9 GB of 5.1 GB of swap was in use before any model was loaded, and the
+system's indexing workers were busy. Asked whether Chrome should be closed for the 25 minutes the run still needed,
+the owner chose to leave it open.
+
+**Resumption.** The base model's `@server` line was put back at the head of `runs/queue.txt` and the runner was
+started at 23:53:06. Server ready at 23:53:53; the gate passed for the third time on the same development files
+(1,001 of 1,001); the controlled stage was found complete and the probes stage went on: 744 rows at 23:55:20 and
+897 at 23:56:21.
+
+**So that a restart cannot strand the run again.** `scripts/resume_queue.sh` starts the runner if a queue is left
+and no runner is running, after a minute's wait; if the head of the queue is the gate line of one of the two other
+models it first puts that block's `@server` line back, which is the queue file's own instruction, and it changes
+nothing else. A login agent (`scripts/resume_queue.plist`, installed as
+`~/Library/LaunchAgents/local.clinrevise.resume-queue.plist` and loaded at 23:56:17) runs it at every login; its
+own lines go to `runs/resume_queue.log`. Tried before it was installed: on copies of the queue with five different
+heads without changing them, and at loading, when it found the running runner and did nothing. Neither file is
+among the hashed ones. To remove it: `launchctl bootout gui/$(id -u)/local.clinrevise.resume-queue` and delete the
+file; that is done when the queue has ended.
+
+**As before.** No output file was opened, edited or truncated by hand and no hashed file was changed. The
+interrupted step now has start lines at 18:16:44, 19:16:23 and 23:53:53 and will have one end line.

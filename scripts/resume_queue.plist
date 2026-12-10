@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Starts the ClinRevise queue runner again at login, if a queue is left and no runner is running
+  (scripts/resume_queue.sh). Installed on 2026-12-10 for the last stretch of the confirmatory run.
+
+  Install:  cp scripts/resume_queue.plist ~/Library/LaunchAgents/local.clinrevise.resume-queue.plist
+            launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/local.clinrevise.resume-queue.plist
+  Remove:   launchctl bootout gui/$(id -u)/local.clinrevise.resume-queue
+            rm ~/Library/LaunchAgents/local.clinrevise.resume-queue.plist
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>local.clinrevise.resume-queue</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>-lc</string>
+    <string>cd /Users/arneshgade/deepmind/clinrevise &amp;&amp; exec bash scripts/resume_queue.sh &gt;&gt; runs/resume_queue.log 2&gt;&amp;1</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>AbandonProcessGroup</key>
+  <true/>
+  <key>ProcessType</key>
+  <string>Interactive</string>
+</dict>
+</plist>
