@@ -8,7 +8,7 @@ independently in R, a harness that runs MedGemma 2 locally and records every ste
 of what was found. Everything was run on one laptop with no paid service.
 
 **Status (2026-12-11).** The confirmatory run is complete. The protocol was frozen on 2026-12-09 at 21:45
-(`docs/PROTOCOL.md`; commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of adversarial review by
+(`docs/PROTOCOL.md`; commit `55fe44d`, plan `473ab47de7cb92ea…`) after three reviews by
 language-model agents briefed by the author (not independent experts), run once on the held-out topics from 21:47,
 and analysed by the frozen analysis on 2026-12-11 at 00:05 (`results/confirm_heldout_report_*.txt`; `LEDGER.md`).
 The machine was force-restarted three times during the probe stages of the two other models; those stages resumed
@@ -16,9 +16,9 @@ from stored rows, as the protocol provides, and the main model's stages were com
 
 ## What the confirmatory run found
 
-On 632 held-out patient decisions (101 evidence clusters, 157 source reviews), in prompts that show one version of
-the evidence. BSRA is the mean of the share of decisions that should change and do and the share that should stay
-and do; never changing scores 50.
+On 632 held-out patient decisions (101 evidence clusters, 156 source reviews), in prompts that show one version of
+the evidence. BSRA is the mean of two shares of correct decisions at the revised version: among the decisions that
+should change, and among those that should stay; never changing scores 50.
 
 1. **Confirmed (H1, primary).** Writing each condition of the rule with its numbers before evaluating it raised
    BSRA from 63.0 to 99.8, a difference of 36.8 points (95% interval 32.6 to 41.6 by evidence cluster, 32.2 to 41.4
@@ -78,8 +78,10 @@ insufficient. It answers with a structured derivation: the numbers, two comparis
    this format is right on 286 (an earlier variant on 284, the default on 156).
 
 None of the general shapes here is new: a stated rule that loses to a familiar reading, an answer-first structured
-format that fails, and a reasoning-first schema that repairs it are all described in earlier work
-(`docs/NOVELTY.md`, section 4b). What this project offers is the instance: at which steps a medical model's
+format that fails, and text written before the answer that repairs it are all described in earlier work
+(`docs/NOVELTY.md`, section 4b). The first is claimed here only as far as H2 and H3 reach, since the exact reading
+found in development was not replicated, and the generic reasoning-first schema of that work did not repair the
+format here (BSRA 64.9 beside 63.0 for the default and 99.8 for the written condition). What this project offers is the instance: at which steps a medical model's
 derivation fails under a stated interval rule, what that does to decisions when evidence changes, and which part
 of the remedy is needed.
 

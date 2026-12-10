@@ -1,8 +1,8 @@
 # Revising the right decisions when the evidence changes: a frozen-protocol test of a medical foundation model
 
 **What a medical foundation model with unchanged weights does with a patient-level decision when the evidence behind
-it changes.** Two-page summary. Independent research on one laptop; not affiliated with, endorsed by or conducted
-with Google or Google DeepMind.
+it changes.** Summary. Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi, India. Independent
+research on one laptop; not affiliated with, endorsed by or conducted with Google or Google DeepMind.
 
 Confirmatory result on held-out topics (632 patient decisions; 101 evidence clusters), protocol frozen before the run.
 
@@ -25,10 +25,11 @@ reach the right decision for each patient, and if not, at which link does it go 
   patient's required benefit, comparator if the upper limit is below it, otherwise insufficient.
 - **Measurement.** MedGemma 2 E4B (4-bit, weights unchanged, run locally) answers in JSON under a grammar: the
   numbers it read, the rule's two checks as booleans, the decision. The format under test first writes each
-  condition with its numbers (for example "8.0 >= 9.5"). The endpoint, BSRA, is the mean of the share of decisions
-  that should change and do and the share that should stay and do; never changing scores 50.
+  condition with its numbers (for example "8.0 >= 9.5"). The endpoint, BSRA, is the mean of two shares of
+  correct decisions at the revised version: among the decisions that should change, and among those that should
+  stay; never changing scores 50.
 - **Frozen run.** Developed on 36 topics; protocol, code and every request were then bound by one hash (commit
-  `55fe44d`, pushed at 21:45 IST on 9 December 2026; first held-out request at 21:48) after two rounds of review by
+  `55fe44d`, pushed at 21:45 IST on 9 December 2026; first held-out request at 21:48) after three reviews by
   language-model agents briefed by the author, and the other 159 topics (101 evidence clusters) were used once.
   For a reader without access to the repository's activity log, that timing rests on the author's word.
 

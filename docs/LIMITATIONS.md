@@ -1,27 +1,32 @@
 # Limitations
 
 What this project cannot support, stated once and in one place. Each item names what was done about it, if
-anything. Status as of 2026-12-09: development complete, confirmatory run not yet made.
+anything. Status as of 2026-12-11: development complete; the confirmatory run was made once under the frozen protocol and
+analysed by the frozen analysis. H1 to H5 were met; the pre-specified replication of the functional form was not.
 
 ## The model
 
 - **One model in one 4-bit conversion.** Every free-generation result is from MedGemma 2 E4B in a community
   conversion to 4 bits (Q4_K_M). The official weights need about twice this machine's memory and the 26B checkpoint
-  far more. The model card says converted versions may behave differently and should be validated separately. A
-  second conversion of the same model and the base model are probed, which shows whether a finding depends on one
-  conversion file or on the medical tuning; it does not show what full precision does. _Open:_ the same probes on
+  far more. The model card says converted versions may behave differently and should be validated separately. A second conversion of the same model and the base model were probed in the default format, to show whether a
+  finding depends on one conversion file or on the medical tuning. They do not show it: by the protocol's
+  definition the verdict for both is "no conclusion", because the replication conditions hold in neither, and no
+  statement that another model shows the same pattern is made. Nor do the probes show what full precision does. _Open:_ the same probes on
   the official weights, which is a few hours on a machine with 24 GB.
 - **One decoding regime for the scored answers.** Structured answers are decoded greedily under a grammar with
   reasoning off. The model card recommends sampling. The probes give exact probabilities, so the expected accuracy
-  under sampling at temperature 1 is reported for every probed step, and reasoning mode, the recommended sampler,
-  the unconstrained answer, a free-form answer and a generic reasoning field are measured on a subsample. The
+  under sampling at temperature 1 is reported for every probed step, and reasoning mode, the recommended sampler, the unconstrained answer and a free-form answer are measured on a
+  subsample of 60 items (reported without a test); a generic reasoning field is measured on every item, with its
+  contrast registered under H1. The
   default structured format is a deliberate object of study (cheap structured extraction is how such models are
   often used), not the model's best effort.
 - **The default format is a known weak configuration.** An object whose answer fields come first, decoded greedily
   under a grammar, loses accuracy on reasoning tasks in general (Tam et al.; Lee et al.; Kumar et al.). That the
-  default format fails is therefore not a finding about statistics or medicine. The findings are what it does
-  instead of the rule and what removes it. How much of the failure belongs to the grammar, to the object or to the
-  order of its fields rests on 60 held-out items per comparator, reported without a test.
+  default format fails is therefore not a finding about statistics or medicine. The findings are at which requirements its two comparisons fail (H2 to H4) and which change of format removes the
+  failure (H1 and its further sentences). How much of the failure belongs to the grammar or to the object rests on
+  60 held-out items per comparator, reported without a test; the order of its fields (a reasoning field in front)
+  and the written condition against the numbers alone were compared on all 632 items, each with a contrast
+  registered under H1.
 - **No statement about other models.** Nothing here was run on another model family.
 
 ## The task
@@ -40,8 +45,8 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
   earlier evidence state is a reconstruction from publication years, with three topics whose year column is
   unreliable. The update notices are templates and assert nothing about the named studies.
 - **One update per conversation.** A conversation holding more than two versions of an evidence table does not fit
-  the context this machine allows, so chains of updates and reversals are evaluated only by recomputation at their
-  final version, not as revision in context.
+  the context this machine allows, so chains of updates and reversals were not run (protocol section 3: scenarios with several updates are not part of
+  the run; `docs/COVERAGE.md`, row G).
 - **One data source,** with odds ratios converted to absolute risks at assumed baseline risks. Topics with fewer
   than 5 or more than 15 studies are excluded.
 
@@ -100,8 +105,11 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
 
 ## The claims
 
-- The findings are instances of known classes: a stated rule that loses to a familiar reading, an answer-first
-  structured format that fails, a reasoning-first schema that repairs it. Only the instance is offered as new, and
+- The findings are instances of known classes: an answer-first structured format that fails, and text written
+  before the answer that repairs it. The generic member of the second class, a reasoning field before the object,
+  did not repair it here (BSRA 64.9 beside 63.0 for the default); writing each condition did (99.8). A stated rule
+  that loses to a familiar reading is a third known class; an instance of it is claimed only as far as H2 and H3
+  reach, because the exact reading found in development was not replicated. Only the instance is offered as new, and
   only as "not found in two searches" (`NOVELTY.md`).
 - A rule of this kind is better applied by code than by a model, and those who own such rules do so. The results
   describe what a model does when it is asked to apply one anyway; they are not an argument that it should be.

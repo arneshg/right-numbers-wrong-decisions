@@ -339,3 +339,21 @@ def test_no_piece_claims_affiliation_or_promises_anything():
         low = text.lower()
         for word in ("in collaboration with google", "endorsed by google deepmind.", "guarantee", "we are affiliated"):
             assert word not in low.replace(fx.NOT_AFFILIATED.lower(), ""), (name, word)
+
+
+def test_the_real_held_out_analysis_is_written_with_everything_that_did_not_hold():
+    """The stored analysis of the confirmatory run: H1 to H5 met, the replication not, no verdict for any model."""
+    S = json.loads((ROOT / "results" / "confirm_heldout_summary_medgemma2-e4b-q4km.json").read_text())
+    others = {t: json.loads((ROOT / "results" / f"confirm_heldout_summary_{t}.json").read_text()) for t in (CONV, BASE)}
+    out = pieces(S, others)
+    assert "a significance reflex" not in out["abstract"].splitlines()[0]
+    for name in ("abstract", "summary", "talk", "email"):
+        assert "no conclusion" in out[name], name
+    assert "Probe pattern by verdicts fixed in advance: this model, no conclusion" in out["email"]
+    assert "not replicated" in out["email"]
+    assert "the mean of two shares of correct decisions" in fx.BSRA and "should stay and do" not in fx.BSRA
+    fd = fx.Findings(S, others, "v3m")
+    section = section7.section(S, others, "v3m", "heldout", "medgemma2-e4b-q4km", ROOT / "runs")
+    assert "632 patients in 101 evidence clusters and 156 source reviews (the split from which they were sampled has 101 and 157)" in section
+    assert "Here they fail under every wording, the benchmark's included, so the functional form is stated for none." in section
+    assert fd.pattern_line() and fd.pattern_line() in fd.scoreboard()

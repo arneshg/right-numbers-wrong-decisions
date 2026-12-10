@@ -3,7 +3,7 @@
 ## Slide 1. The question
 
 - What a medical foundation model with unchanged weights does with a patient's decision when the evidence behind it changes
-- [Name], [affiliation]
+- Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi, India
 - Independent research; not affiliated with, endorsed by or conducted with Google or Google DeepMind.
 
 > Notes (about 20 seconds): One question: when a study is added, withdrawn or corrected, does the model change exactly the decisions it should, and keep the others? I will show where the default answer goes wrong and what a change of answer format does, measured on one laptop under a protocol frozen before the test.

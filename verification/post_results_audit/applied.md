@@ -31,3 +31,17 @@
 - B14 (notes_B.md) applied to `paper/manuscript.md`: Section 5, "Confirmatory design", lines 344 to 345. Category 4. Importance: low
 - B15 (notes_B.md) applied to `paper/manuscript.md`: Section 5, "Confirmatory design", lines 350 to 352. Category 1. Importance: low
 - B16 (notes_B.md) applied to `paper/manuscript.md`: Section 4, "Split", lines 295 to 297. Category 1. Importance: low
+- F1 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, line 4. Kind 4. Importance high.
+- F2 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, lines 10 to 12. Kind 3. Importance high.
+- F3 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, lines 16 to 17. Kind 4. Importance low.
+- F4 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, lines 22 to 24. Kind 4. Importance low.
+- F5 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, lines 42 to 44. Kind 4. Importance medium.
+- F6 (final_review.md) applied to `docs/LIMITATIONS.md`: `docs/LIMITATIONS.md`, lines 103 to 104. Kind 3. Importance medium.
+- F7 (final_review.md) applied to `README.md`: `README.md`, lines 80 to 82. Kind 3. Importance low.
+- F8 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, line 946 (section 9.1, "What kind of remedy this is"). Kind 3. Importance med
+- F9 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, lines 946 to 947 (section 9.1, the next sentence). Kind 3. Importance low.
+- F10 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, lines 953 to 954 (section 9.1, "Revision in context"). Kind 3. Importance low
+- F11 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, lines 956 to 957 (section 9.1, "Revision in context"). Kind 3. Importance med
+- F12 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, line 935 (section 9.1, "What was not confirmed"). Kind 3. Importance low.
+- F13 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, lines 36 to 38 (section 1). Kind 3. Importance medium.
+- F14 (final_review.md) applied to `paper/manuscript.md`: `paper/manuscript.md`, lines 73 to 74 (section 1, contribution 2). Kind 3. Importance low.

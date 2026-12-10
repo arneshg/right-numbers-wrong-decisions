@@ -70,6 +70,11 @@ else
   step $PY demo/build.py --split "$SPLIT" --fmt $FMT
 fi
 step node demo/test_page.js
+if [ "$SPLIT" = heldout ]; then
+  # the generated title, abstract and section 7 into the manuscript, and the talk as one offline deck
+  step $PY paper/assemble.py --split heldout
+  step $PY paper/slides.py --split heldout
+fi
 
 echo
 echo "=== written"

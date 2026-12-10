@@ -79,7 +79,7 @@ decision than the default.
 
 | #   | Deliverable                                | Where                                            | State                                                               |
 | --- | ------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------- |
-| 1 | Research protocol | `docs/PROTOCOL.md` | Frozen 2026-12-09 (commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of review |
+| 1 | Research protocol | `docs/PROTOCOL.md` | Frozen 2026-12-09 (commit `55fe44d`, plan `473ab47de7cb92ea…`) after three reviews |
 | 2   | Novelty assessment                         | `docs/NOVELTY.md`, `docs/literature/`            | Second pass, then 29 of the 31 cited works read in full (`docs/literature/fulltext/`, `docs/NOVELTY.md` section 4c); two read from abstracts only |
 | 3   | Formal problem definition                  | `docs/FRAMEWORK.md`                              | Done, fixed before any model output                                 |
 | 4   | Benchmark                                  | `benchmark/`                                     | Done: 195 topics, 2,082 scenarios, checksums                        |

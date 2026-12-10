@@ -83,7 +83,9 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
     out.append(heading("The run"))
     invalid = S.get("items", {}).get("invalid", {})
     out.append(" ".join(x for x in [
-        f"{S['items']['n']} patients in {units['clusters']} evidence clusters and {units['reviews']} source reviews; the confirmatory stages were complete.",
+        (f"{S['items']['n']} patients in {S['H1']['units']['cluster']} evidence clusters and {S['H1']['units']['review']} source reviews (the split from which they were sampled has "
+         f"{units['clusters']} and {units['reviews']}); the confirmatory stages were complete." if S.get("H1", {}).get("units") else
+         f"{S['items']['n']} patients; the split has {units['clusters']} evidence clusters and {units['reviews']} source reviews; the confirmatory stages were complete."),
         run_facts(runs_dir, split, tag),
         (f"Invalid answers at the revised version: {', '.join(f'{names.get(k, k)} {v}' for k, v in invalid.items())} (an invalid answer counts as wrong)." if invalid else ""),
         ("The analysis confirmed before reading any output that every file and input the plan hashed was unchanged." if fa.get("as_frozen") else fd.amended_note()),
@@ -235,7 +237,9 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
     if arms:
         out.append("Wording arms (reported): " + "; ".join(f"{w} ({fx.ARMS.get(w, w)}): the four conditions {'hold' if v['met'] else 'do not all hold'}" for w, v in sorted(arms.items()))
                    + ". By the reading fixed beforehand, where they hold under a wording the finding does not depend on what that wording changes, and where they fail it is "
-                   "stated for the benchmark's wording only." + (" " + fd.arms_restriction() if rep and rep.get("met") and fd.arms_restriction() else "") + "\n")  # fmt: skip
+                   "stated for the benchmark's wording only."
+                   + (" Here they fail under every wording, the benchmark's included, so the functional form is stated for none." if rep and not rep.get("met") and not any(v["met"] for v in arms.values()) else "")
+                   + (" " + fd.arms_restriction() if rep and rep.get("met") and fd.arms_restriction() else "") + "\n")  # fmt: skip
 
     # ---------------------------------------------------------------- the other models
     if others and split != "heldout" and all(o is None for o in others.values()):

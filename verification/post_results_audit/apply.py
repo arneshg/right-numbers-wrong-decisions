@@ -66,7 +66,7 @@ def findings(path: Path, default_file: str | None) -> list[dict]:
         while j < len(lines) and not HEAD.match(lines[j]):
             if lines[j].startswith("Quote"):
                 item["quote"], j = block(lines, j)
-            elif lines[j].startswith("Replacement"):
+            elif lines[j].startswith(("Replacement", "Corrected")):
                 item["replacement"], j = block(lines, j)
             else:
                 j += 1

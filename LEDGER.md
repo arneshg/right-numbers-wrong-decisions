@@ -1434,3 +1434,57 @@ in the next entry.
 `tests/test_slides.py` (9) are new.
 
 **Housekeeping.** The login agent of the previous entry was removed at 00:21, when the queue had ended.
+
+### Two final checks of the finished documents, and what they changed (2026-12-11, 00:57 to 01:35)
+
+**The checks.** Two language-model checkers, read-only, on files that nobody edited while they worked
+(`verification/post_results_audit/final_trace.md`, `final_review.md`). The first traced every number about the
+held-out run in the abstract, the summary, the talk, the email and section 7 to a line of a report, and spot-checked
+29 numbers of `paper/tables_heldout.md`: no number differs from the reports and none is untraceable. The second
+read the hand-written text (status paragraph, introduction, sections 2 to 6 and 8 where they use confirmatory
+results, section 9, the README, `docs/LIMITATIONS.md`) against the licensed sentences.
+
+**What they found, and what was done.** Four points in the generated pieces, corrected in the generators and
+regenerated: the draft email named the failed replication but not the verdict "no conclusion" for the three models
+(it now does); section 7.1 gave 157 source reviews for the 632 patients, which is the count for the held-out split,
+where the patients sit in 156 (the sentence now gives both); the fixed sentence on the wording arms read as if the
+form held in the benchmark's wording (it now adds that the conditions fail under every wording); the summary and
+the README defined preservation loosely as decisions "that should stay and do" (now: correct decisions among those
+that should stay). Fourteen points in the hand-written text, all applied as proposed (`applied.md`): six in
+`docs/LIMITATIONS.md` that still spoke of the run as to come or of the other models' probes as informative, one in
+the README, and seven in the manuscript that tighten section 9.1 and the introduction to what was registered (for
+example "the model can therefore apply the rule" became a statement about decisions; "scored the same with the
+history" became the difference with its interval). Three remarks outside those kinds were also met: the README,
+the summary and the coverage table said two reviews preceded the freeze where there were three, and two phrases of
+the introduction were ambiguous about which comparison they meant.
+
+**Correction to the entry "The confirmatory run: end, and the analysis".** It says the 632 decisions come "from 101
+evidence clusters and 157 source reviews". The held-out split has 101 clusters and 157 reviews; the 632 decisions
+sit in 101 clusters and 156 reviews (protocol section 7; the summary's `H1.units`). Every interval "by review" in
+that entry is the report's and is unaffected.
+
+**Author.** Name and affiliation as the owner gave them on 2026-12-11 are in `paper/author.json` and from there in
+the talk, the email, the summary and the manuscript's head.
+
+**A regression test** pins what the generators write for the stored held-out analysis
+(`tests/test_paper_generators.py`, 26 cases now). `scripts/after_analysis.sh` now also assembles the manuscript and
+builds the deck for the held-out run.
+
+### The extension begins: owner's go-ahead, backup, and room on the disk (2026-12-11, 01:05 to 01:30)
+
+**Go-ahead.** The owner told the author to proceed with the extension (decisions in `tasks/todo.md`, Stage 8): all
+five shortlisted models that pass the checks, the local causal experiments, fresh evidence if independent data
+exist, the full-precision run prepared as a notebook for a free GPU tier, a deterministic solver as a reference,
+reviewer packages, one manuscript with the frozen study kept distinct. Nothing is published, emailed or paid for.
+
+**Backup.** `runs/cache` (the raw response cache, not in git), the raw run files, the reports, the frozen protocol,
+the plan and this ledger were copied to `/Users/arneshgade/ClinRevise_backup/2026-12-11/` (650 MB, 41 files) with a
+SHA-256 manifest; every file of the cache copy has the hash of its original.
+
+**Model files.** The five 4-bit files were looked up on the hub before any was downloaded, by a rule written first
+(`extension/MODELS.md`: repository, revision, file, size, SHA-256). The two secondary files of the frozen study
+were deleted to make room (5.1 GB each; repositories, revisions and hashes are in `docs/MODEL.md`), which leaves
+the main model's file. The first of the five, `HuatuoGPT-o1-7B-Q4_K_M.gguf`, is being downloaded for the rehearsal
+of the extension's pipeline on development topics.
+
+**Nothing of the extension has been asked of any model.** Its protocol is still a draft.

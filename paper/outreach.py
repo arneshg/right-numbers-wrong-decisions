@@ -110,7 +110,7 @@ def talk(fd: fx.Findings, case: str | None) -> str:
     other_bits = "; ".join(f"{fx.OTHER.get(t, t)}: {v}" for t, v in fd.other_verdicts().items())
     slides = [
         slide(1, "The question", 20,
-              ["What a medical foundation model with unchanged weights does with a patient's decision when the evidence behind it changes", "[Name], [affiliation]", fx.NOT_AFFILIATED],
+              ["What a medical foundation model with unchanged weights does with a patient's decision when the evidence behind it changes", (f"{fx.author()['name']}, {fx.author()['affiliation']}" if fx.author() else "[Name], [affiliation]"), fx.NOT_AFFILIATED],
               "One question: when a study is added, withdrawn or corrected, does the model change exactly the decisions it should, and keep the others? I will show where the "
               "default answer goes wrong and what a change of answer format does, measured on one laptop under a protocol frozen before the test."),
         slide(2, "One patient panel, one update", 50,
@@ -168,7 +168,9 @@ def email(fd: fx.Findings) -> str:
             run += " " + fd.amended_note()
     else:
         run = f"(Rehearsal on {S['items']['n']} development decisions; not a confirmatory result.)"
-    results = " ".join(x for x in [fd.h1(define=True, third=False), fd.strongest(), fd.unconfirmed_line()] if x)
+    results = " ".join(x for x in [fd.h1(define=True, third=False), fd.strongest(), fd.unconfirmed_line(), fd.pattern_line()] if x)
+    who = fx.author()
+    signature = f"{who['name']}, {who.get('role', 'medical student')}, {who['affiliation']}" if who else "[Name], medical student, [institution]"
     body = [
         "Dear Dr [Surname],",
         "[One sentence on their paper and what in it this work tests; use only what docs/outreach/RESEARCHERS.md records and the held-out analysis confirmed.] I tested "
@@ -177,7 +179,7 @@ def email(fd: fx.Findings) -> str:
         results,
         "The evidence changes are mostly controlled perturbations of real meta-analyses and the patients are hypothetical; this is not a clinical evaluation. Summary, "
         "frozen protocol, every model output and the code: [link]. One line from you on [a question only this person can answer] would help me most.",
-        f"[Name], medical student, [institution]\n{fx.NOT_AFFILIATED}",
+        f"{signature}\n{fx.NOT_AFFILIATED}",
     ]
     n = len(" ".join(body[1:4]).split())
     return ("# Draft email (edit and send yourself; nothing is sent from here)\n\n"

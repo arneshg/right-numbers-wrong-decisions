@@ -41,7 +41,13 @@ RULE = ("intervention if the lower 95% limit of the absolute risk reduction is a
         "below it, otherwise insufficient")  # fmt: skip
 RULE_SHORT = "intervention if the lower 95% limit of the absolute risk reduction reaches the patient's required benefit, comparator if the upper limit is below it, otherwise insufficient"
 BSRA_SHORT = "BSRA averages correct changes and correct non-changes (never changing scores 50)"
-BSRA = "BSRA, the mean of the share of decisions that should change and do and the share that should stay and do (never changing scores 50)"
+BSRA = "BSRA, the mean of two shares of correct decisions at the revised version: among the decisions that should change, and among those that should stay (never changing scores 50)"  # fmt: skip
+
+
+def author() -> dict:
+    """The author's name, affiliation and role from paper/author.json; empty if the file is not there."""
+    path = Path(__file__).resolve().parent / "author.json"
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 EXAMPLE = "“8.0 >= 9.5”"
 REVIEWED_BY = "language-model agents briefed by the author (not independent experts)"
 WORDS = {"heldout": ("confirmed", "not confirmed"), "dev": ("criterion met on development topics", "criterion not met on development topics")}
@@ -445,7 +451,6 @@ class Findings:
         or not, in one sentence. Reasons are left to the summary and section 7."""
         names = {"H2": "lower-limit check on real evidence", "H3": "upper-limit check affirmed for under half of the requirements where it is true",
                  "H4": "errors on insufficient-evidence items lean to the intervention", "H5": "history in context"}  # fmt: skip
-        short = {"medgemma2-e4b-udq4kxl": "second 4-bit conversion", "gemma4-e4b-udq4kxl": "Gemma 4 E4B base model"}
         bits = [f"{k} ({what}) {self.verdict(self.S.get(k), short=True)}" for k, what in names.items()]
         failed_arms = self.wording_arms()[1]
         held_word = "held (no error rate" + ("; in the benchmark's wording only, not under: " + ", ".join(ARMS.get(a, a) for a in failed_arms) if failed_arms else "") + ")"
@@ -453,12 +458,19 @@ class Findings:
         if self.H1 and self.licensed[0] and not self.licensed[3]:
             bits.append(f"{FURTHER[3]}: {'criterion met, not licensed' if self.criterion[3] else 'criterion not met'}")
         text = "Secondary hypotheses: " + "; ".join(bits) + "."
-        if self.others and (self.heldout or any(o is not None for o in self.others.values())):
-            v = self.other_verdicts()
-            text += f" Probe pattern by verdicts fixed in advance: this model, {self.main_verdict()}; " + "; ".join(f"{short.get(t, t)}, {x}" for t, x in v.items()) + "."
-            readings = self.other_readings()
-            if readings:
-                text += " Permitted reading: " + " and ".join(readings) + " (4-bit conversion in general is not excluded)."
+        return text + (" " + self.pattern_line() if self.pattern_line() else "")
+
+    def pattern_line(self) -> str:
+        """The verdict fixed in advance for the probe pattern of each model, and the reading it permits, in one or two
+        sentences; nothing where there is no verdict to give (a rehearsal without the other models)."""
+        if not (self.others and (self.heldout or any(o is not None for o in self.others.values()))):
+            return ""
+        short = {"medgemma2-e4b-udq4kxl": "second 4-bit conversion", "gemma4-e4b-udq4kxl": "Gemma 4 E4B base model"}
+        v = self.other_verdicts()
+        text = f"Probe pattern by verdicts fixed in advance: this model, {self.main_verdict()}; " + "; ".join(f"{short.get(t, t)}, {x}" for t, x in v.items()) + "."
+        readings = self.other_readings()
+        if readings:
+            text += " Permitted reading: " + " and ".join(readings) + " (4-bit conversion in general is not excluded)."
         return text
 
     def unconfirmed_line(self, skip: tuple[str, ...] = ()) -> str:

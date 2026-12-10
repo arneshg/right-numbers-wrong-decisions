@@ -2,7 +2,7 @@
 
 ### 7.1 The run
 
-632 patients in 101 evidence clusters and 157 source reviews; the confirmatory stages were complete. Stages started between 2026-12-09 21:48:14 and 2026-12-10 13:35:18 under plan `473ab47de7cb92ea…`. Invalid answers at the revised version: default format (v1) 0, written-condition format (v3m) 0, same numbers side by side (v3mn) 0, reasoning field first (v1r) 0 (an invalid answer counts as wrong). The analysis confirmed before reading any output that every file and input the plan hashed was unchanged.
+632 patients in 101 evidence clusters and 156 source reviews (the split from which they were sampled has 101 and 157); the confirmatory stages were complete. Stages started between 2026-12-09 21:48:14 and 2026-12-10 13:35:18 under plan `473ab47de7cb92ea…`. Invalid answers at the revised version: default format (v1) 0, written-condition format (v3m) 0, same numbers side by side (v3mn) 0, reasoning field first (v1r) 0 (an invalid answer counts as wrong). The analysis confirmed before reading any output that every file and input the plan hashed was unchanged.
 
 ### 7.2 The primary hypothesis and the sentences it licenses
 
@@ -57,7 +57,7 @@ On the second set of controlled intervals (fixed before any probe of it), in the
 
 Comparison b in the benchmark's wording (reported): affirmed where true 13 of 480, where false 0 of 945.
 
-Wording arms (reported): neutral (the same numbers as a manufacturing problem, with no clinical word): the four conditions do not all hold; v1b (the lower-limit field under another name): the four conditions do not all hold; v1c (its definition written with >=): the four conditions do not all hold; v1s (the two checks asked in the other order): the four conditions do not all hold. By the reading fixed beforehand, where they hold under a wording the finding does not depend on what that wording changes, and where they fail it is stated for the benchmark's wording only.
+Wording arms (reported): neutral (the same numbers as a manufacturing problem, with no clinical word): the four conditions do not all hold; v1b (the lower-limit field under another name): the four conditions do not all hold; v1c (its definition written with >=): the four conditions do not all hold; v1s (the two checks asked in the other order): the four conditions do not all hold. By the reading fixed beforehand, where they hold under a wording the finding does not depend on what that wording changes, and where they fail it is stated for the benchmark's wording only. Here they fail under every wording, the benchmark's included, so the functional form is stated for none.
 
 ### 7.6 Two other models (probes only)
 
