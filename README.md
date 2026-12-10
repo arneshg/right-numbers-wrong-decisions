@@ -7,14 +7,45 @@ This directory holds a benchmark built from real meta-analytic evidence, a deter
 independently in R, a harness that runs MedGemma 2 locally and records every step of its derivation, and the record
 of what was found. Everything was run on one laptop with no paid service.
 
-**Status (2026-12-09, 22:00).** Development is complete: findings on 36 development topics and on controlled prompts
-are below. The confirmatory protocol was frozen at 21:45 (`docs/PROTOCOL.md`; commit `55fe44d`, plan
-`473ab47de7cb92ea…`) after two rounds of adversarial review by language-model agents briefed by the author (not
-independent experts), and the held-out run started at 21:47
-(`runs/queue.log`). It takes about a day on this machine. Until its analysis has run, nothing below is a confirmed
-result, and no held-out output is opened.
+**Status (2026-12-11).** The confirmatory run is complete. The protocol was frozen on 2026-12-09 at 21:45
+(`docs/PROTOCOL.md`; commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of adversarial review by
+language-model agents briefed by the author (not independent experts), run once on the held-out topics from 21:47,
+and analysed by the frozen analysis on 2026-12-11 at 00:05 (`results/confirm_heldout_report_*.txt`; `LEDGER.md`).
+The machine was force-restarted three times during the probe stages of the two other models; those stages resumed
+from stored rows, as the protocol provides, and the main model's stages were complete before the first restart.
 
-## What has been found on development material
+## What the confirmatory run found
+
+On 632 held-out patient decisions (101 evidence clusters, 157 source reviews), in prompts that show one version of
+the evidence. BSRA is the mean of the share of decisions that should change and do and the share that should stay
+and do; never changing scores 50.
+
+1. **Confirmed (H1, primary).** Writing each condition of the rule with its numbers before evaluating it raised
+   BSRA from 63.0 to 99.8, a difference of 36.8 points (95% interval 32.6 to 41.6 by evidence cluster, 32.2 to 41.4
+   by source review). The best answer that needs no model scores 56.3.
+2. **Confirmed, in the order fixed beforehand.** That format is more accurate than a generic reasoning field before
+   the answer (BSRA 64.9); writing the condition is what helps (the same numbers side by side without the condition
+   score 79.8); under it more than 90% of the decisions follow the stated rule, among those that should change and
+   among those that should not. It costs 84 generated tokens per correct decision, against 85 for the default.
+3. **Confirmed (H2 to H4): where the default format goes wrong.** "Upper limit < requirement" is affirmed at 11.7%
+   of the requirements where it is true. "Lower limit ≥ requirement" is wrongly affirmed at 75.5% of the
+   requirements between the lower limit and the point estimate when the lower limit is above zero, at 30.4% of
+   those between the point estimate and the upper limit, and at 0.2% when the lower limit is not above zero. Where
+   an error could go either way it went to the intervention (52 of 52).
+4. **Confirmed (H5).** With the earlier evidence, the model's own earlier answer and the update notice in context,
+   the written-condition format was right on 632 of 632 decisions.
+5. **Not replicated.** The exact form that development found for the first comparison (item 2 of the next section)
+   met two of its four pre-specified conditions on a second set of controlled intervals. By the definition fixed in
+   advance, the verdict on whether the second 4-bit conversion and the Gemma 4 base model show the same pattern is
+   therefore "no conclusion", for all three models.
+
+The two-page summary is `paper/SUMMARY_heldout.md`, the manuscript `paper/manuscript.md`, the talk
+`paper/slides_heldout.html` (one file, opens offline), and every recorded answer can be browsed in `demo/index.html`.
+
+## What was found on development material
+
+These are development findings on 36 topics and on controlled prompts. The confirmatory run tested hypotheses
+derived from them (above); item 2's exact form is the part that did not replicate.
 
 The model is given a pooled estimate with a 95% interval, converted to an absolute risk reduction at the patient's
 baseline risk, and a rule: favour the intervention if the lower limit of that interval is at or above the patient's
@@ -22,22 +53,35 @@ minimum required benefit, favour the comparator if the upper limit is below it, 
 insufficient. It answers with a structured derivation: the numbers, two comparisons, the decision.
 
 1. It reads the numbers correctly and its decision follows from its own two comparisons. The comparisons are wrong.
-2. "Lower limit ≥ requirement" is answered as "the interval excludes zero and the requirement is below the point
-   estimate". In controlled intervals the requirement at which the answer changes follows the point estimate one
-   for one (slope 1.01), ignores the upper limit (slope 0.00), and the wrong affirmations appear only when the
-   lower limit is above zero (184 of 189 probes against 0 of 330).
-3. "Upper limit < requirement" is almost never affirmed, however far the requirement lies above the upper limit,
-   although the model answers the same comparison correctly out of context (396 of 396 with neutral names).
+2. In development, "lower limit ≥ requirement" was answered as if it read "the interval excludes zero and the
+   requirement is below the point estimate". On the first set of controlled intervals the requirement at which the
+   answer changed followed the point estimate with a slope of 1.01 and the upper limit with a slope of 0.00, and
+   the wrong affirmations appeared only when the lower limit was above zero (184 of 189 probes against 0 of 330).
+   The confirmatory run did not replicate this form on a second set of controlled intervals: the slope on the point
+   estimate was 0.81, 0.71 and 1.00 by order of the rule's lines where at least 0.8 in each was needed, and the
+   gate held at and below zero and just above it but failed at lower limits 3 and 5. It is therefore not offered as
+   an account of what the model does. What the confirmatory run supports about this comparison is H2 as registered
+   (above).
+3. In development, "upper limit < requirement" was almost never affirmed, however far the requirement lay above the
+   upper limit, although the model answered the same comparison correctly out of context (396 of 396 with neutral
+   names). On held-out evidence (H3, met) it is affirmed at 11.7% of the 944 requirements where it is true: 103 of
+   313 when "insufficient" is the first line of the rule, 1 of 329 when it is the second and 6 of 302 when it is
+   the last.
 4. Where an error can go either way it goes towards the intervention (23 of 23 in free generation).
-5. With reasoning switched on the model applies the rule (92.5% against 65.0% on 40 items), at 16 times the tokens.
+5. In development, with reasoning switched on and greedy decoding the model applied the rule on 40 items (92.5%
+   against 65.0%), at 16 times the tokens. On the held-out subsample of 60 items (reported without a test) the
+   reasoning mode decoded greedily is right on 51 of 60 with 7 answers unfinished at the token limit, at 1,013
+   generated tokens an answer, and with the model card's sampler on 60 of 60 at 828, against 41 of 60 at 52 tokens
+   for the default format.
 6. Writing each condition of the rule with the numbers filled in, before its boolean, makes every step correct on
    all 576 development items in teacher-forced probes, at under twice the tokens. In free generation on 288 items
    this format is right on 286 (an earlier variant on 284, the default on 156).
 
 None of the general shapes here is new: a stated rule that loses to a familiar reading, an answer-first structured
 format that fails, and a reasoning-first schema that repairs it are all described in earlier work
-(`docs/NOVELTY.md`, section 4b). What this project offers is the instance: which rule a medical model applies in
-place of the stated one, what that does to decisions when evidence changes, and which part of the remedy is needed.
+(`docs/NOVELTY.md`, section 4b). What this project offers is the instance: at which steps a medical model's
+derivation fails under a stated interval rule, what that does to decisions when evidence changes, and which part
+of the remedy is needed.
 
 `LEDGER.md` has every run, with the corrections made after a review by language-model agents briefed by the author
 (not independent experts).
@@ -60,6 +104,7 @@ place of the stated one, what that does to decisions when evidence changes, and 
 | `figures/`                                      | Figure code, the figures, and the plotted numbers as tables                                                                                  |
 | `demo/`                                         | An interactive page built from recorded outputs (`demo/index.html`; `python demo/build.py`, `node demo/test_page.js`)                        |
 | `runs/`                                         | Raw outputs (JSON lines), one file per run; the response cache is not committed                                                              |
+| `results/` | What each analysis printed; the confirmatory analysis is `results/confirm_heldout_report_*.txt`, with the stored summary beside each report |
 
 ## Reproducing
 
@@ -92,6 +137,14 @@ Run the full test suite and any heavy analysis only when no model is loaded on a
   perturbations of real evidence (a study withdrawn, corrected, duplicated), not historical events; the update
   notices are templates and assert nothing about the named studies.
 - One decision rule, one family of prompts, absolute effects displayed.
+- The exact form of the wrong first comparison that development found was not replicated on new controlled
+  numbers. The confirmatory run supports H2 as registered, not a named substitute rule, and gives no verdict on
+  the two other models.
+- The format that writes each condition is not the only way to a correct answer. On a subsample of 60 items the
+  model's reasoning mode with the model card's sampler is also right on 60 of 60, at 828 generated tokens an answer
+  against 83 (reported without a test). Under the format 630 of 632 answers are correct, not all.
+- No clinician and no statistician has reviewed the benchmark, the rule or the claims; the reviews so far were
+  made by language-model agents.
 - This is independent research. It is not affiliated with, endorsed by or conducted with Google or Google DeepMind.
   MedGemma is not a clinical device, and nothing here is clinical advice.
 

@@ -1,0 +1,33 @@
+- C02 (notes_C.md) applied to `README.md`: README.md lines 25 to 28. Category 3. Importance high.
+- C03 (notes_C.md) applied to `paper/manuscript.md`: paper/manuscript.md lines 893 to 895 (818 to 820 in the task's numbering), section 9.2. Category 2. 
+- C04 (notes_C.md) applied to `paper/manuscript.md`: paper/manuscript.md lines 868 to 870 (793 to 795 in the task's numbering), section 9.2. Category 3. 
+- C05 (notes_C.md) applied to `paper/manuscript.md`: paper/manuscript.md lines 744 to 745 (742 to 743 in the task's numbering), section 8. Category 3. Im
+- C06 (notes_C.md) applied to `docs/LIMITATIONS.md`: docs/LIMITATIONS.md lines 72 to 78. Category 2. Importance high.
+- C10 (notes_C.md) applied to `README.md`: README.md line 32. Category 2. Importance medium.
+- C11 (notes_C.md) applied to `README.md`: README.md lines 29 to 30. Category 2. Importance low.
+- C14 (notes_C.md) applied to `paper/manuscript.md`: paper/manuscript.md lines 759 to 761 (757 to 759 in the task's numbering), section 8. Category 3. Im
+- C16 (notes_C.md) applied to `paper/manuscript.md`: paper/manuscript.md line 779 (777 in the task's numbering), section 8, the patching paragraph. Categ
+- B1 (notes_B.md) applied to `paper/manuscript.md`: Section 6.9, lines 619 to 629. Category 2. Importance: high
+- B2 (notes_B.md) applied to `paper/manuscript.md`: Section 6.3, lines 469 to 473 (the end of the section). Category 3. Importance: high
+- B3 (notes_B.md) applied to `paper/manuscript.md`: Section 5, paragraph "Model", lines 316 to 317. Category 3. Importance: high
+- B4 (notes_B.md) applied to `paper/manuscript.md`: Section 6.8, "Two controls on the remedy's parts", lines 616 to 617. Category 2. Importance: high
+- B5 (notes_B.md) applied to `paper/manuscript.md`: Section 6.8, "Staleness without memory", lines 601 to 605. Category 3. Importance: high
+- B6 (notes_B.md) applied to `paper/manuscript.md`: Section 6.7, last paragraph, lines 560 to 563. Category 4. Importance: medium
+- B7 (notes_B.md) applied to `paper/manuscript.md`: Section 6, the note under the heading, line 386. Category 2. Importance: medium
+- B8 (notes_B.md) applied to `paper/manuscript.md`: Section 6.8, "The grammar is not the cause", line 597. Category 2. Importance: medium
+- B7 (notes_A.md) applied to `paper/manuscript.md`: Lines 228 to 229 (positioning paragraph). Category 3. Importance high.
+- C1 (notes_A.md) applied to `paper/manuscript.md`: Lines 264 to 267 (section 3, last paragraph). Category 3. Importance high.
+- B2 (notes_A.md) applied to `paper/manuscript.md`: Lines 135 to 136. Category 3. Importance high.
+- B5 (notes_A.md) applied to `paper/manuscript.md`: Lines 185 to 186. Category 3. Importance medium.
+- B1 (notes_A.md) applied to `paper/manuscript.md`: Lines 121 to 123. Category 2. Importance medium.
+- B3 (notes_A.md) applied to `paper/manuscript.md`: Lines 144 to 146. Category 2. Importance medium.
+- B4 (notes_A.md) applied to `paper/manuscript.md`: Line 161. Category 3. Importance low.
+- B6 (notes_A.md) applied to `paper/manuscript.md`: Lines 188 to 191. Category 2. Importance low.
+- B9 (notes_B.md) applied to `paper/manuscript.md`: Section 6.2, last sentence, lines 436 to 438. Category 2. Importance: medium
+- B10 (notes_B.md) applied to `paper/manuscript.md`: Section 6.6, last sentence, lines 513 to 514. Category 3. Importance: medium
+- B11 (notes_B.md) applied to `paper/manuscript.md`: Section 6.4, first paragraph, line 479. Category 3. Importance: low
+- B12 (notes_B.md) applied to `paper/manuscript.md`: Section 6.8, "The model sees the change", lines 609 to 610. Category 2. Importance: low
+- B13 (notes_B.md) applied to `paper/manuscript.md`: Section 6.8, "A generic reasoning field is not the remedy here", lines 590 to 591. Category 2. Impor
+- B14 (notes_B.md) applied to `paper/manuscript.md`: Section 5, "Confirmatory design", lines 344 to 345. Category 4. Importance: low
+- B15 (notes_B.md) applied to `paper/manuscript.md`: Section 5, "Confirmatory design", lines 350 to 352. Category 1. Importance: low
+- B16 (notes_B.md) applied to `paper/manuscript.md`: Section 4, "Split", lines 295 to 297. Category 1. Importance: low

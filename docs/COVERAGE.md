@@ -80,29 +80,29 @@ decision than the default.
 | #   | Deliverable                                | Where                                            | State                                                               |
 | --- | ------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------- |
 | 1 | Research protocol | `docs/PROTOCOL.md` | Frozen 2026-12-09 (commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of review |
-| 2   | Novelty assessment                         | `docs/NOVELTY.md`, `docs/literature/`            | Revised after a second pass; nothing read in full in that pass      |
+| 2   | Novelty assessment                         | `docs/NOVELTY.md`, `docs/literature/`            | Second pass, then 29 of the 31 cited works read in full (`docs/literature/fulltext/`, `docs/NOVELTY.md` section 4c); two read from abstracts only |
 | 3   | Formal problem definition                  | `docs/FRAMEWORK.md`                              | Done, fixed before any model output                                 |
 | 4   | Benchmark                                  | `benchmark/`                                     | Done: 195 topics, 2,082 scenarios, checksums                        |
 | 5   | Data documentation                         | `docs/DATA.md`                                   | Done                                                                |
 | 6   | Verified statistical reference             | `src/clinrevise/meta.py`, `r/`, `verification/`  | Done: every reference number recomputed in R                        |
 | 7   | Local inference pipeline                   | `src/clinrevise/`, `scripts/`                    | Done                                                                |
 | 8   | Baselines                                  | See the table above                              | Those that apply                                                    |
-| 9   | Results                                    | `LEDGER.md`, `results/`                          | Development complete; confirmatory pending                          |
-| 10 | Failure analyses | Ledger R1, R2, R6, R6b, R7 and its addendum | Done on development material |
+| 9   | Results                                    | `LEDGER.md`, `results/`                          | Confirmatory run complete (2026-12-11): `results/confirm_heldout_report_*.txt`, ledger entry "The confirmatory run: end, and the analysis". H1 to H5 met; the replication of the functional form not met |
+| 10 | Failure analyses | Ledger R1, R2, R6, R6b, R7 and its addendum | Done on development material; H2 to H4 confirmed on held-out topics (manuscript section 7.3) |
 | 11 | Mechanistic analysis | `mech/`, `results/mech_*`, ledger R8 to R8c | Read-outs and patching done on development material; descriptive |
-| 12  | Intervention                               | `src/clinrevise/formats.py` (v3m)                | Done on development material                                        |
-| 13  | Ablations                                  | v1m, v3mn, v1r, v2, v3, wording arms             | Done on development material; two on every held-out item in the run |
+| 12  | Intervention                               | `src/clinrevise/formats.py` (v3m)                | Confirmed on held-out topics: H1 and its three further sentences (manuscript section 7.2) |
+| 13  | Ablations                                  | v1m, v3mn, v1r, v2, v3, wording arms             | Done on development material; v3mn and v1r on every held-out item (section 7.2), the others on a subsample (section 7.7) |
 | 14  | Statistics                                 | `src/clinrevise/stats.py`, `analysis/confirm.py` | Done, tested on planted results                                     |
-| 15  | Figures                                    | `figures/`                                       | Four built on development data; to be redrawn on held-out results   |
-| 16 | Manuscript | `paper/manuscript.md` | Sections 1 to 6 and 8 written; 7 is generated from the analysis (`paper/section7.py`); 9 and the abstract after the run |
-| 17  | Interactive demonstration                  | `demo/`                                          | Built from recorded outputs; to be rebuilt on held-out outputs      |
-| 18 | Two-page summary | `paper/summary.py`, `paper/summary_template.md` | Generator ready, tried on the rehearsal; written from the held-out analysis |
-| 19  | README                                     | `README.md`                                      | Done, to be updated with the result                                 |
+| 15  | Figures                                    | `figures/`                                       | Four on development data; three drawn from the held-out run (`fig_results_heldout_*`, `fig_case_T138-withdraw_hi`, `fig_sweep_confirm_heldout_sweep_*`) |
+| 16 | Manuscript | `paper/manuscript.md` | Complete draft: title, abstract and section 7 generated from the analysis (`paper/assemble.py`); section 9.1 written from the licensed sentences |
+| 17  | Interactive demonstration                  | `demo/`                                          | Rebuilt from the held-out outputs: 158 scenarios, 632 decisions (`demo/index.html`) |
+| 18 | Two-page summary | `paper/summary.py`, `paper/summary_template.md` | `paper/SUMMARY_heldout.md`, generated from the held-out analysis |
+| 19  | README                                     | `README.md`                                      | Updated with the confirmatory result |
 | 20  | Ledger                                     | `LEDGER.md`                                      | Current                                                             |
 | 21  | Model and dataset documentation            | `docs/MODEL.md`, `docs/DATA.md`                  | Done                                                                |
 | 22  | Limitations and what outside review is due | `docs/LIMITATIONS.md`                            | Done                                                                |
 |     | For DeepMind: researcher list              | `docs/outreach/RESEARCHERS.md`                   | Done from verified author lists                                     |
-|  | Abstract, presentation, outreach email | `paper/outreach.py` | Generator ready, tried on the rehearsal; written from the held-out analysis; the email is a draft that nothing sends |
+|  | Abstract, presentation, outreach email | `paper/ABSTRACT_heldout.md`, `paper/TALK_heldout.md` and `paper/slides_heldout.html`, `paper/EMAIL_heldout.md` | Generated from the held-out analysis; the deck is one offline HTML file; the email is a draft that nothing sends |
 
 ## What only someone else can do
 
@@ -110,4 +110,4 @@ decision than the default.
   memory).
 - Have a clinician and a statistician read the benchmark, the rule and the claims.
 - Repeat the confirmatory run on other hardware from the frozen plan.
-- Read in full the literature that the second pass read from abstracts.
+- Obtain and read in full the two cited articles that were read from abstracts only (Guyatt; Sousa-Pinto).

@@ -69,13 +69,25 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
 - **Small numbers behind some development statements.** The curve of the first comparison on real evidence rests on
   12 development topics; the reasoning-mode comparison on 40 items; percentile intervals on about ten clusters are
   too narrow. The ledger states the denominator beside each number.
-- **Controlled intervals are the author's numbers.** The functional form of the first comparison was found on one
-  set of hand-chosen values and is checked on a second set fixed before it was run. That is a replication on other
-  numbers by the same author in the same wording, not an independent confirmation. Before that replication the same
-  form had been seen three times on development material: on real evidence, on the first controlled set, and on a
-  factorial grid of 1,344 controlled intervals built for the activation analysis (93.9% of its prompts are answered
-  as "lower limit above zero and requirement below the point estimate"). The third look came after the
-  replication's conditions were written and did not change them.
+- **The functional form found in development was not replicated.** The form of the first comparison (a change point
+  that follows the point estimate one for one in every order of the rule's lines, behind a gate that is all or
+  nothing for every lower limit above zero) was found on one set of hand-chosen values and checked on a second set
+  fixed before it was run. On the second set two of the four conditions fail. The slope of the change point on the
+  point estimate is 0.81, 0.71 and 1.00 in the three orders where at least 0.8 in each was needed. The gate holds
+  at and below zero (0 of 105 probes affirmed) and just above it (21 of 21 at a lower limit of 0.3, 18 of 18 at
+  1.5) and fails at lower limits 3 and 5 (3 of 12 and 4 of 6). The two other conditions hold (slope on the upper
+  limit -0.09, -0.13, -0.10; mean distance of the change point from the point estimate 0.98). None of the four
+  wording arms meets the four conditions (with neutral names the slopes are 0.17, 0.17 and 0.21). By the protocol's
+  definition the pattern verdict is therefore "no conclusion", and the form stays a development finding. What the
+  confirmatory run supports about the first comparison is H2 as registered: on real evidence it is wrongly affirmed
+  at 75.5% of the requirements between the lower limit and the point estimate when the lower limit is above zero,
+  at 30.4% of those between the point estimate and the upper limit, and at 0.2% when the lower limit is not above
+  zero. The replication was on other numbers by the same author in the same wording, with conditions fixed in
+  advance and no error rate, and the gate condition rests on 12 and 6 probes at the two lower limits where it
+  fails. Before it the same form had been seen three times on development material: on real evidence, on the first
+  controlled set, and on a factorial grid of 1,344 controlled intervals built for the activation analysis (93.9% of
+  its prompts are answered as "lower limit above zero and requirement below the point estimate"). Seeing it three
+  times on development material did not make it hold on new numbers.
 - **Criteria were changed after the rehearsal was seen.** A review of the protocol after the rehearsal led to
   stricter or more exactly defined criteria (a fixed order for the further sentences of the primary hypothesis,
   exact rules where a rate is 0% or 100%, the revision-in-context hypothesis judged only on a complete stage). One
