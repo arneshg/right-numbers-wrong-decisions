@@ -1161,3 +1161,42 @@ and are entered below.
 5. *R4.* "It seems to write the rule's condition and then evaluate it" describes a minority of v2's answers: where
    the rule's condition does not hold, v2 wrote the other operator, a true statement, in 422 of 432 fields, and the
    rule's own operator as a false statement in 10 (10 of 288 answers). The manuscript had generalised the minority.
+
+### The confirmatory run: a forced restart of the machine, and the resumption (2026-12-10, 17:57 to 18:07)
+
+**What happened.** At 17:57 the machine was restarted with its power button (system report
+`ResetCounter-2026-12-10-175742.diag`: boot faults `rst btn_rst, btn_seq_reset timeout`). The runner, the model
+server and the step in progress ended with it. The step was the held-out block of the second model
+(`medgemma2-e4b-udq4kxl`): its controlled stage was complete (4,275 rows, at about 17:37) and its probes stage had
+written 795 of 1,896 rows (last write 17:56). That stage had been slow from its start: 234 rows by about 17:42 and
+795 by 17:56, about 1.4 s a probe, against 0.43 s for the main model's same stage. The log holds no pause of the
+governor in that time, so the machine was loaded by something the governor does not measure.
+
+**What else ran on the machine in that time.** Between 17:40 and 17:44 the author's session ran three short test
+runs of a new script (`tests/test_assemble.py`, ten cases, some with sub-processes), a formatter and two small
+scripts beside the model, against its own rule not to. The stage was slow before the first of them and stayed slow
+after the last, so they are not the whole cause, but they added load. From here until the queue ends, nothing but
+file edits, line counts and git is run beside the model.
+
+**State found at 18:01.** No runner and no server process. No report and no summary of the held-out run existed.
+The main model's seven files held the planned rows (3,792; 9,834; 18,825; 5,688; 1,264; 158; 240), all written
+before 17:03. No hashed file differs from the freeze commit (`git diff 55fe44d HEAD` over the hashed paths is
+empty, and none is modified in the working tree). Free disk 14.7 GB.
+
+**Resumption.** As the queue file instructs for a restart inside another model's block, that block's `@server`
+line was put back at the head of `runs/queue.txt`; nothing else in the queue was changed. `scripts/queue_runner.sh`
+was started at 18:03:22. The governor paused the loading server twice (18:03:47 and 18:04:11, about 20 s each);
+the server was ready at 18:04:54. The gate was evaluated again on the same development files and passed (1,001 of
+1,001 probes). `experiments/confirm.py` then computed the plan hash, passed the lock, hashed the model file
+(`a197e297…e551`), found the controlled stage complete and went on with the probes stage: 835 rows at 18:06:11 and
+936 at 18:06:55, 0.44 s a probe.
+
+**Why this is inside the protocol.** Section 9: "every stage resumes after an interruption, and a stored answer is
+reused only for the identical request", and "No stored row is ever replaced or regenerated." Section 7: "Rows are
+de-duplicated by call id; the first is kept, by the runner and by the analysis alike. A line torn by an
+interrupted write is skipped by both, and its call is run again." No output file was opened, edited or truncated
+by hand.
+
+**For the record of the run.** `runs/queue.log` now holds a second start of the runner; the interrupted step has a
+start line at 17:02:56 without an end line, and the same command starts again at 18:04:54. About half an hour was
+lost.

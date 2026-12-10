@@ -21,6 +21,15 @@ the extension's results, everything it could tempt is fixed by rule and not by c
 The models themselves were chosen on 2026-12-10, before any of them had been run on anything of this project and
 before the frozen study's analysis had run (the shortlist is in commit `f860e7b`), by rules stated in section 2.
 
+**What was written before the results existed.** Sections 1 to 7 were first committed on 2026-12-10 at 14:20
+(commit `5767d3f`) and stand unchanged in the commit that adds this paragraph, made the same day at about 18:10. At
+both times the frozen study's run was still in progress: the three analysis lines of its queue had not started
+(`runs/queue.log`), no report or summary of the held-out run existed, and the run's ledger entries record that no
+held-out output had been opened. The hypotheses Q1 to Q3 and X1 to X3, their criteria and levels, the model list
+and its selection rules, the stages, the 5-point margin and the stopping rules were therefore written without
+knowledge of the confirmatory results. Section 11 lists every later change to sections 1 to 7, with its date, its
+reason and whether the results were known when it was made; the freeze commit carries that list.
+
 ## 1. Questions
 
 - **A. Precision.** Do the frozen study's findings about MedGemma 2 E4B hold for the official weights at full
@@ -170,4 +179,14 @@ of them is shown to a model. Without that addendum nothing from fresh evidence i
   on the author's word for an outside reader.
 - File hashes of the five 4-bit conversions and of the 16-bit GGUF.
 - The handling of a missing system role (section 2).
+- The rule that names the candidate tokens of a probe in each model's tokenizer ("true" and "false" are split
+  differently by different tokenizers). The gate of section 3 reads the probability on those tokens, so the rule is
+  fixed on development material, for all models alike, before any model is put through the gate.
+- Whether a model that has a reasoning mode is also run with that mode on, on the frozen plan's subsample of 60
+  items. If it is, the arm is exploratory, as it was in the frozen study, and enters no hypothesis.
 - The names of the human reviewers, if any have agreed, and that their reviews are results-blind (`review/`).
+
+## 11. Changes to sections 1 to 7 after the pre-results commit
+
+None so far. Entries take the form: date; section; what changed; why; whether the frozen study's results were
+known to the author when the change was made.
