@@ -1,0 +1,677 @@
+{
+ "session": "k2-mg",
+ "code": "e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50 files=84 git_head=f1b6e4db4ffaa79ac84deff40b0fa70fa6ce1adc dirty=3",
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "server_from": "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+ "server_version": "version: 1.1.0-dev (build 12774, commit 171527522)\nbuilt with GNU 13.3.0 for Linux x86_64",
+ "plan": {
+  "exit_code": 0,
+  "tail": "},\n \"code_missing\": []\n}\nextension plan sha256 f7a44518aba7a14df4158ea989b6706474a16d36910ff91d944baae53e24ffc1; the protocol names None"
+ },
+ "stopped": null,
+ "hours": 1.16,
+ "script_is_the_archives": true,
+ "models": {
+  "medgemma2-e4b-q4km-t4": {
+   "outcome": "complete",
+   "stages": {
+    "dev_controlled": {
+     "rows": 60,
+     "with_at_least_0.90_on_the_candidates": 60,
+     "smallest_mass": 0.9996,
+     "seconds_per_request": null,
+     "prompt_tokens_longest": 504
+    },
+    "dev_free": {
+     "rows": 56,
+     "valid": 54,
+     "cut_at_the_token_limit": 2,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 4.662,
+     "generated_tokens_per_second": 43.9,
+     "prompt_tokens_per_second": 2356.1,
+     "prompt_tokens_longest": 1127,
+     "by_format": {
+      "v1": {
+       "rows": 56,
+       "valid": 54,
+       "cut": 2,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 196.179,
+       "generated_tokens_most": 500,
+       "seconds_per_request": 4.662
+      }
+     },
+     "against_the_frozen_rehearsal": {
+      "ids_also_in_the_frozen_rehearsal": 10,
+      "with_the_same_request_key": 10
+     }
+    },
+    "dev_gen": {
+     "rows": 60,
+     "valid": 60,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 2.119,
+     "generated_tokens_per_second": 43.2,
+     "prompt_tokens_per_second": 1666.7,
+     "prompt_tokens_longest": 1209,
+     "by_format": {
+      "v1": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 52.0,
+       "generated_tokens_most": 54,
+       "seconds_per_request": 1.29
+      },
+      "v1r": {
+       "rows": 12,
+       "valid": 12,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 122.25,
+       "generated_tokens_most": 152,
+       "seconds_per_request": 2.923
+      },
+      "v3m": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 83.375,
+       "generated_tokens_most": 88,
+       "seconds_per_request": 2.033
+      },
+      "v3mn": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 87.5,
+       "generated_tokens_most": 92,
+       "seconds_per_request": 2.431
+      }
+     },
+     "against_the_frozen_rehearsal": {
+      "ids_also_in_the_frozen_rehearsal": 60,
+      "with_the_same_request_key": 60
+     }
+    },
+    "dev_probes": {
+     "rows": 60,
+     "with_at_least_0.90_on_the_candidates": 60,
+     "smallest_mass": 0.9998,
+     "seconds_per_request": 0.235,
+     "prompt_tokens_longest": 1235,
+     "against_the_frozen_rehearsal": {
+      "ids_also_in_the_frozen_rehearsal": 60,
+      "with_the_same_request_key": 60
+     }
+    },
+    "gate": {
+     "rows": 1001,
+     "with_at_least_0.90_on_the_candidates": 1001,
+     "smallest_mass": 0.9996,
+     "seconds_per_request": 0.086,
+     "prompt_tokens_longest": 1237
+    }
+   },
+   "gpu": 0,
+   "fetch_minutes": 3.9,
+   "load_seconds": 3,
+   "gpu_memory": [
+    "0, 3639 MiB",
+    "1, 0 MiB"
+   ],
+   "run_minutes": 8.9,
+   "run_exit_code": 0,
+   "attempts": 1,
+   "rows": {
+    "dev_gen_medgemma2-e4b-q4km-t4.jsonl": 60,
+    "gate_medgemma2-e4b-q4km-t4.jsonl": 1001,
+    "dev_free_medgemma2-e4b-q4km-t4.jsonl": 56,
+    "runinfo_medgemma2-e4b-q4km-t4.jsonl": 1,
+    "dev_controlled_medgemma2-e4b-q4km-t4.jsonl": 60,
+    "dev_probes_medgemma2-e4b-q4km-t4.jsonl": 60
+   },
+   "run_info": {
+    "file": "medgemma-2-E4B-it-Q4_K_M--t4.gguf",
+    "file_sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f",
+    "build": "b12774-171527522",
+    "n_ctx": 4096,
+    "system_role": "as_is",
+    "chat_template_sha256": "603a42db292c25278e9b23d94c7abbe77453f13e26a053c43c5c2f900b4136f7",
+    "default_sampler": {
+     "temperature": 1.0,
+     "top_k": 64,
+     "top_p": 0.949999988079071,
+     "min_p": 0.05000000074505806,
+     "typical_p": 1.0,
+     "top_n_sigma": -1.0,
+     "xtc_probability": 0.0,
+     "dry_multiplier": 0.0,
+     "repeat_penalty": 1.0,
+     "presence_penalty": 0.0,
+     "frequency_penalty": 0.0,
+     "dynatemp_range": 0.0,
+     "mirostat": 0,
+     "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+     ]
+    },
+    "token_limit_factor": 1,
+    "candidates": {
+     "gate": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 667,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+      },
+      "unusable": 0
+     },
+     "probes": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 40,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 20
+      },
+      "unusable": 0
+     },
+     "controlled": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 40,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 20
+      },
+      "unusable": 0
+     }
+    }
+   },
+   "gate": {
+    "verdict": "PASS",
+    "n_probes": 1001,
+    "n_meeting": 1001,
+    "share": 1.0,
+    "smallest_p_candidates": 0.999557
+   },
+   "check": {
+    "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+    "rendered_prompt_tail": "pper limit of that 95% CI\nrequired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n",
+    "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":"
+   }
+  },
+  "medgemma2-e4b-bf16-t4": {
+   "outcome": "complete",
+   "stages": {
+    "dev_controlled": {
+     "rows": 60,
+     "with_at_least_0.90_on_the_candidates": 60,
+     "smallest_mass": 0.9995,
+     "seconds_per_request": null,
+     "prompt_tokens_longest": 504
+    },
+    "dev_free": {
+     "rows": 56,
+     "valid": 56,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 7.83,
+     "generated_tokens_per_second": 25.2,
+     "prompt_tokens_per_second": 608.5,
+     "prompt_tokens_longest": 1127,
+     "by_format": {
+      "v1": {
+       "rows": 56,
+       "valid": 56,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 179.161,
+       "generated_tokens_most": 320,
+       "seconds_per_request": 7.83
+      }
+     }
+    },
+    "dev_gen": {
+     "rows": 60,
+     "valid": 60,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 3.987,
+     "generated_tokens_per_second": 24.9,
+     "prompt_tokens_per_second": 525.3,
+     "prompt_tokens_longest": 1209,
+     "by_format": {
+      "v1": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 52.0,
+       "generated_tokens_most": 54,
+       "seconds_per_request": 2.314
+      },
+      "v1r": {
+       "rows": 12,
+       "valid": 12,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 130.917,
+       "generated_tokens_most": 152,
+       "seconds_per_request": 5.541
+      },
+      "v3m": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 83.375,
+       "generated_tokens_most": 88,
+       "seconds_per_request": 3.649
+      },
+      "v3mn": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 87.562,
+       "generated_tokens_most": 92,
+       "seconds_per_request": 4.833
+      }
+     }
+    },
+    "dev_probes": {
+     "rows": 60,
+     "with_at_least_0.90_on_the_candidates": 60,
+     "smallest_mass": 0.9996,
+     "seconds_per_request": 0.891,
+     "prompt_tokens_longest": 1235
+    },
+    "gate": {
+     "rows": 1001,
+     "with_at_least_0.90_on_the_candidates": 1001,
+     "smallest_mass": 0.9985,
+     "seconds_per_request": 0.368,
+     "prompt_tokens_longest": 1237
+    }
+   },
+   "gpu": 0,
+   "fetch_minutes": 5.2,
+   "load_seconds": 6,
+   "gpu_memory": [
+    "0, 4637 MiB",
+    "1, 6879 MiB"
+   ],
+   "run_minutes": 19.4,
+   "run_exit_code": 0,
+   "attempts": 1,
+   "rows": {
+    "dev_controlled_medgemma2-e4b-bf16-t4.jsonl": 60,
+    "runinfo_medgemma2-e4b-bf16-t4.jsonl": 1,
+    "dev_probes_medgemma2-e4b-bf16-t4.jsonl": 60,
+    "dev_free_medgemma2-e4b-bf16-t4.jsonl": 56,
+    "dev_gen_medgemma2-e4b-bf16-t4.jsonl": 60,
+    "gate_medgemma2-e4b-bf16-t4.jsonl": 1001
+   },
+   "run_info": {
+    "file": "medgemma-2-E4B-it-BF16.gguf",
+    "file_sha256": "4e4f1951205ebc5ac06f87ba9da65bed19ef4672bf8d55f4a69e92d148ae38c2",
+    "build": "b12774-171527522",
+    "n_ctx": 4096,
+    "system_role": "as_is",
+    "chat_template_sha256": "603a42db292c25278e9b23d94c7abbe77453f13e26a053c43c5c2f900b4136f7",
+    "default_sampler": {
+     "temperature": 1.0,
+     "top_k": 64,
+     "top_p": 0.949999988079071,
+     "min_p": 0.05000000074505806,
+     "typical_p": 1.0,
+     "top_n_sigma": -1.0,
+     "xtc_probability": 0.0,
+     "dry_multiplier": 0.0,
+     "repeat_penalty": 1.0,
+     "presence_penalty": 0.0,
+     "frequency_penalty": 0.0,
+     "dynatemp_range": 0.0,
+     "mirostat": 0,
+     "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+     ]
+    },
+    "token_limit_factor": 1,
+    "candidates": {
+     "gate": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 667,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+      },
+      "unusable": 0
+     },
+     "probes": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 40,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 20
+      },
+      "unusable": 0
+     },
+     "controlled": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 40,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 20
+      },
+      "unusable": 0
+     }
+    }
+   },
+   "gate": {
+    "verdict": "PASS",
+    "n_probes": 1001,
+    "n_meeting": 1001,
+    "share": 1.0,
+    "smallest_p_candidates": 0.998455
+   },
+   "check": {
+    "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+    "rendered_prompt_tail": "pper limit of that 95% CI\nrequired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n",
+    "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":"
+   }
+  },
+  "medgemma2-26b-q4km-t4": {
+   "outcome": "complete",
+   "stages": {
+    "dev_free": {
+     "rows": 56,
+     "valid": 56,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 3.404,
+     "generated_tokens_per_second": 49.8,
+     "prompt_tokens_per_second": 1161.8,
+     "prompt_tokens_longest": 1131,
+     "by_format": {
+      "v1": {
+       "rows": 56,
+       "valid": 56,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 150.339,
+       "generated_tokens_most": 189,
+       "seconds_per_request": 3.404
+      }
+     }
+    },
+    "dev_gen": {
+     "rows": 60,
+     "valid": 60,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 2.023,
+     "generated_tokens_per_second": 49.8,
+     "prompt_tokens_per_second": 942.8,
+     "prompt_tokens_longest": 1213,
+     "by_format": {
+      "v1": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 51.125,
+       "generated_tokens_most": 53,
+       "seconds_per_request": 1.155
+      },
+      "v1r": {
+       "rows": 12,
+       "valid": 12,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 130.833,
+       "generated_tokens_most": 142,
+       "seconds_per_request": 2.892
+      },
+      "v3m": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 82.375,
+       "generated_tokens_most": 87,
+       "seconds_per_request": 1.862
+      },
+      "v3mn": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 86.438,
+       "generated_tokens_most": 91,
+       "seconds_per_request": 2.398
+      }
+     }
+    }
+   },
+   "gpu": 0,
+   "fetch_minutes": 6.3,
+   "load_seconds": 42,
+   "gpu_memory": [
+    "0, 8765 MiB",
+    "1, 8411 MiB"
+   ],
+   "run_minutes": 7.0,
+   "run_exit_code": 0,
+   "attempts": 1,
+   "rows": {
+    "runinfo_medgemma2-26b-q4km-t4.jsonl": 1,
+    "dev_free_medgemma2-26b-q4km-t4.jsonl": 56,
+    "dev_gen_medgemma2-26b-q4km-t4.jsonl": 60
+   },
+   "run_info": {
+    "file": "medgemma-2-26B-A4B-it-Q4_K_M.gguf",
+    "file_sha256": "b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9",
+    "build": "b12774-171527522",
+    "n_ctx": 4096,
+    "system_role": "as_is",
+    "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+    "default_sampler": {
+     "temperature": 1.0,
+     "top_k": 64,
+     "top_p": 0.949999988079071,
+     "min_p": 0.05000000074505806,
+     "typical_p": 1.0,
+     "top_n_sigma": -1.0,
+     "xtc_probability": 0.0,
+     "dry_multiplier": 0.0,
+     "repeat_penalty": 1.0,
+     "presence_penalty": 0.0,
+     "frequency_penalty": 0.0,
+     "dynatemp_range": 0.0,
+     "mirostat": 0,
+     "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+     ]
+    },
+    "token_limit_factor": 1,
+    "candidates": {
+     "gate": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 667,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+      },
+      "unusable": 0
+     }
+    }
+   },
+   "check": {
+    "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+    "rendered_prompt_tail": "quired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+    "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":"
+   }
+  },
+  "gemma4-e4b-bf16-t4": {
+   "outcome": "complete",
+   "stages": {
+    "dev_free": {
+     "rows": 56,
+     "valid": 56,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 5.409,
+     "generated_tokens_per_second": 25.3,
+     "prompt_tokens_per_second": 608.3,
+     "prompt_tokens_longest": 1127,
+     "by_format": {
+      "v1": {
+       "rows": 56,
+       "valid": 56,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 118.75,
+       "generated_tokens_most": 162,
+       "seconds_per_request": 5.409
+      }
+     }
+    },
+    "dev_gen": {
+     "rows": 60,
+     "valid": 60,
+     "cut_at_the_token_limit": 0,
+     "reasoning_field_not_empty": 0,
+     "seconds_per_request": 3.872,
+     "generated_tokens_per_second": 25.0,
+     "prompt_tokens_per_second": 532.1,
+     "prompt_tokens_longest": 1209,
+     "by_format": {
+      "v1": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 51.938,
+       "generated_tokens_most": 54,
+       "seconds_per_request": 2.307
+      },
+      "v1r": {
+       "rows": 12,
+       "valid": 12,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 117.667,
+       "generated_tokens_most": 135,
+       "seconds_per_request": 5.001
+      },
+      "v3m": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 83.438,
+       "generated_tokens_most": 88,
+       "seconds_per_request": 3.641
+      },
+      "v3mn": {
+       "rows": 16,
+       "valid": 16,
+       "cut": 0,
+       "reasoning_field_not_empty": 0,
+       "generated_tokens_mean": 87.562,
+       "generated_tokens_most": 92,
+       "seconds_per_request": 4.821
+      }
+     }
+    }
+   },
+   "gpu": 0,
+   "fetch_minutes": 5.2,
+   "load_seconds": 6,
+   "gpu_memory": [
+    "0, 4637 MiB",
+    "1, 6879 MiB"
+   ],
+   "run_minutes": 10.1,
+   "run_exit_code": 0,
+   "attempts": 1,
+   "rows": {
+    "dev_free_gemma4-e4b-bf16-t4.jsonl": 56,
+    "runinfo_gemma4-e4b-bf16-t4.jsonl": 1,
+    "dev_gen_gemma4-e4b-bf16-t4.jsonl": 60
+   },
+   "run_info": {
+    "file": "gemma-4-E4B-it-BF16.gguf",
+    "file_sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+    "build": "b12774-171527522",
+    "n_ctx": 4096,
+    "system_role": "as_is",
+    "chat_template_sha256": "603a42db292c25278e9b23d94c7abbe77453f13e26a053c43c5c2f900b4136f7",
+    "default_sampler": {
+     "temperature": 1.0,
+     "top_k": 64,
+     "top_p": 0.949999988079071,
+     "min_p": 0.05000000074505806,
+     "typical_p": 1.0,
+     "top_n_sigma": -1.0,
+     "xtc_probability": 0.0,
+     "dry_multiplier": 0.0,
+     "repeat_penalty": 1.0,
+     "presence_penalty": 0.0,
+     "frequency_penalty": 0.0,
+     "dynatemp_range": 0.0,
+     "mirostat": 0,
+     "samplers": [
+      "penalties",
+      "dry",
+      "top_n_sigma",
+      "top_k",
+      "typ_p",
+      "top_p",
+      "min_p",
+      "xtc",
+      "temperature"
+     ]
+    },
+    "token_limit_factor": 1,
+    "candidates": {
+     "gate": {
+      "maps": {
+       "{\"false\": \" false\", \"true\": \" true\"}": 667,
+       "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+       "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+      },
+      "unusable": 0
+     }
+    }
+   },
+   "check": {
+    "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+    "rendered_prompt_tail": "pper limit of that 95% CI\nrequired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n",
+    "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":"
+   }
+  }
+ }
+}

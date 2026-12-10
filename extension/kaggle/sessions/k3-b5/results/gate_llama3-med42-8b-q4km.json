@@ -1,0 +1,25 @@
+{
+ "tag": "llama3-med42-8b-q4km",
+ "verdict": "PASS",
+ "n_probes": 1001,
+ "n_meeting": 1001,
+ "share": 1.0,
+ "smallest_p_candidates": 0.998593,
+ "thresholds": {
+  "p_candidates_at_least": 0.9,
+  "share_at_least": 0.99,
+  "probes_at_least": 100
+ },
+ "candidates": {
+  "rule": "C1",
+  "maps": {
+   "{\"false\": \" false\", \"true\": \" true\"}": 667,
+   "{\"comparator\": \"com\", \"insufficient\": \"ins\", \"intervention\": \"int\"}": 96,
+   "{\"FAVOUR_COMPARATOR\": \"com\", \"FAVOUR_INTERVENTION\": \"int\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+  },
+  "unusable": 0,
+  "unusable_first": []
+ },
+ "system_role": "as_is",
+ "time": "2026-12-10 21:14:38"
+}

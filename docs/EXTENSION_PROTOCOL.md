@@ -141,10 +141,47 @@ for each model is written to that model's run-info file.
   range 0, mirostat 0), and `extension/run.py` refuses every stage unless the server reports them so. For the
   MedGemma files these are the values the frozen study's servers reported.
 
-**What the rehearsal showed for each model** (development material; `extension/dev_facts.py`; ledger).
+**What the rehearsal showed for each model** (development material; `extension/dev_facts.py`; ledger). Two
+sessions on 2026-12-11 (`k2-mg`, `k3-b5`) ran every registered file except the repeat of the control on development
+items, 60 or 120 requests a stage and the full gate, on the code of archive `e9f3ac1e…`. Read for technical facts
+only; no accuracy of any model was computed.
 
-[REHEARSAL: table of the ten files: system role outcome, template hash, candidate maps, gate verdict, valid and cut
-answers by format, reasoning field, seconds per request]
+- Both sessions recomputed the frozen plan hash on the notebook machine, `473ab47de7cb92ea…`, the frozen
+  protocol's own; so the held-out items and requests rebuild there exactly as on the laptop. The extension plan
+  hash of the archive (`f7a44518…`) was the same on the notebook machine and on the laptop.
+- Every file was served under build `b12774-171527522` with a context of 4,096. The control A0's requests carried
+  the same keys (file, build and whole request) as the frozen study's own rehearsal rows of the same ids: 60 of 60
+  structured answers, 60 of 60 probes and 10 of 10 shared free-form answers.
+- S1 gave "as_is" for every file. For Meditron3-Gemma2-9B and BioMistral-7B, whose templates refuse a system role,
+  the server's template engine itself put the system text in front of the user text, separated by one line break;
+  rule S1 found both texts once. The outcome and the template's hash of each file are now in the registry.
+- C1 gave back the frozen names for every file of the MedGemma tokenizer. For the other tokenizers the decision
+  labels begin with "int", "com", "ins" (Qwen 2.5, Llama 3, Qwen 3) or "inter", "compar", "ins" (Mistral);
+  " true" and " false" are single tokens everywhere. No probe was unusable.
+- The gate passed for every file it was run on (1,001 of 1,001 probes) except BioMistral-7B: 986 of 1,001 (98.5%,
+  smallest mass 0.74). On the held-out split that model therefore has no probes and no pattern verdict, and its
+  free generation enters family B; it is not in the pre-results set of X1 (section 5).
+- Every structured answer was a valid object, none was cut at its limit, and no answer was written to the
+  reasoning field.
+- The free-form arm under the frozen parser, which reads only a line that begins with "DECISION:": Llama3-Med42-8B
+  and BioMistral-7B wrote no such line in any of 56 answers (they state the decision inside a sentence),
+  HuatuoGPT-o1-7B in 14 of 56, II-Medical-8B in 44 of 56 with 13 answers cut at 1,000 tokens (its limit is now
+  2,400). For those models the arm measures whether they end with the requested decision line; the parser is not
+  changed, and this is said with every free-form result.
+- Seconds per structured answer: 2.0 to 2.1 for the 4-bit MedGemma files, 3.9 to 4.0 at full precision on two
+  GPUs, 2.4 to 4.4 for the five other models. The sessions of section 6 were planned from these times.
+
+| File                       | S1    | Template       | Candidates (decision)         | Gate                | Structured answers valid | Free-form answers valid | Reasoning field not empty | Seconds per answer |
+| -------------------------- | ----- | -------------- | ----------------------------- | ------------------- | ------------------------ | ----------------------- | ------------------------- | ------------------ |
+| huatuogpt-o1-7b-q4km       | as_is | `baf29f9669a4` | com, ins, int                 | PASS (1001 of 1001) | 120 of 120, 0 cut        | 14 of 56, 0 cut         | 0                         | 2.4                |
+| llama3-med42-8b-q4km       | as_is | `ba03a121d097` | com, ins, int                 | PASS (1001 of 1001) | 120 of 120, 0 cut        | 0 of 56, 0 cut          | 0                         | 3.1                |
+| meditron3-gemma2-9b-q4km   | as_is | `ecd6ae513fe1` | comparator, ins, intervention | PASS (1001 of 1001) | 120 of 120, 0 cut        | 56 of 56, 0 cut         | 0                         | 4.4                |
+| biomistral-7b-q4km         | as_is | `7e995b379ec0` | compar, ins, inter            | FAIL (986 of 1001)  | 120 of 120, 0 cut        | 0 of 56, 0 cut          | 0                         | 2.6                |
+| ii-medical-8b-q4km         | as_is | `21cc3b570578` | com, ins, int                 | PASS (1001 of 1001) | 120 of 120, 0 cut        | 44 of 56, 13 cut        | 0                         | 2.8                |
+| medgemma2-e4b-q4km-t4 (A0) | as_is | `603a42db292c` | comparator, ins, intervention | PASS (1001 of 1001) | 60 of 60, 0 cut          | 54 of 56, 2 cut         | 0                         | 2.1                |
+| medgemma2-e4b-bf16-t4 (A)  | as_is | `603a42db292c` | comparator, ins, intervention | PASS (1001 of 1001) | 60 of 60, 0 cut          | 56 of 56, 0 cut         | 0                         | 4.0                |
+| medgemma2-26b-q4km-t4 (S)  | as_is | `6a1015c47ccf` | comparator, ins, intervention | not a stage         | 60 of 60, 0 cut          | 56 of 56, 0 cut         | 0                         | 2.0                |
+| gemma4-e4b-bf16-t4 (G)     | as_is | `603a42db292c` | comparator, ins, intervention | not a stage         | 60 of 60, 0 cut          | 56 of 56, 0 cut         | 0                         | 3.9                |
 
 **Reasoning.** As in the frozen study every request switches reasoning off through the template
 (`enable_thinking: false`). None of the five other templates has such a switch, so for them the request's switch
@@ -310,8 +347,12 @@ specific to medical tuning"; if not, it reports what the base model does and mak
 - X1 is the average over the models whose answers are complete, with that number stated. If fewer than three other
   models are complete, X1 is not tested and family B is reported descriptively.
 - An answer that is not a valid object counts as wrong, as in the frozen study.
-- The order of sessions is free generation of family B, then of A0 and A, then the probe stages, then the
-  descriptive arms. No result decides it.
+- Within a session each model runs its registered stages in the order of section 3, free generation first. The
+  held-out sessions, planned from the rehearsal's times before the freeze (two run at once; a 4-bit model takes one
+  GPU and the next waits for a free one): (1) arm A alone; (2) Meditron3-Gemma2-9B, HuatuoGPT-o1-7B, BioMistral-7B;
+  (3) Llama3-Med42-8B, II-Medical-8B, the control A0; (4) the descriptive arms A0R, S and G. Sessions 1 and 2
+  start together, 3 follows 2, and 4 follows 1. A model that a session leaves incomplete goes into the next free
+  session. No result decides any of this.
 
 ## 7. Analysis
 
@@ -364,10 +405,16 @@ was run on.
 
 A replication on evidence that is independent of the benchmark's source was planned from the study-level counts of
 the R package `metadat` (`extension/fresh/`). Under the frozen study's unchanged eligibility rules three of its
-meta-analyses qualify, too few for any test. Nothing of it is run under this protocol. A replication on fresh
-evidence needs a larger independent source and an addendum that is frozen before any such scenario is shown to a
-model; without both, nothing from fresh evidence is called confirmatory, and the search and its outcome are
-reported as they are.
+meta-analyses qualify, too few for any test. A wider search of open repositories on 2026-12-11
+(`extension/fresh/SEARCH.md`) found one large collection of study-level counts drawn from the Cochrane Database of
+Systematic Reviews, in which about 800 topics outside the benchmark's own source would meet the frozen rules. As
+delivered it cannot be used: it has no names of comparisons or outcomes and no direction of an outcome, which every
+scenario needs and which would have to be taken from the reviews themselves; whether its counts may be reused
+under the licence it declares was not settled; and it lacks the fields from which two of the benchmark's kinds of
+change are built. Nothing of it is run under this protocol. A replication on fresh evidence needs those three
+things resolved, a decision by the owner on the rights, and an addendum that is frozen before any such scenario is
+shown to a model; without them nothing from fresh evidence is called confirmatory, and the search and its outcome
+are reported as they are.
 
 ## 10. What was open, and how it was closed
 
@@ -461,5 +508,11 @@ changed after the rehearsal.
     two reasoning models), and the fixed sentence for arm G. New; no test.
 24. _Section 9._ "About a dozen meta-analyses" was an estimate made before the eligibility rules were applied;
     three qualify.
-25. _After the rehearsal._ [REHEARSAL: every change made after its outputs existed, with what had been seen; or
-    "none"]
+25. _After the rehearsal_ (its technical facts seen, as listed in section 2; no accuracy of any model seen). (a) The
+    registry gained each file's S1 outcome and template hash, which a run must now reproduce. (b) The held-out
+    sessions of section 6 were planned from the measured times, and the sentence on their order was rewritten to
+    that plan. (c) Section 2 states what the rehearsal showed, including that one model fails the gate and that two
+    models wrote no decision line in the free-form arm. (d) Section 9 records the search for fresh evidence. No
+    hypothesis, criterion, level, rule, model or stage was changed after the rehearsal; in particular the free-form
+    parser was kept as frozen although it reads no answer of two models, and X1's licence on both sets of models
+    (item 15) was written before the rehearsal showed which model fails the gate.

@@ -1,0 +1,13 @@
+model gemma4-e4b-bf16-t4: file gemma-4-E4B-it-BF16.gguf (490e8b2163d5…), build b12774-171527522, system role as_is, candidate maps of the gate {'{"false": " false", "true": " true"}': 667, '{"comparator": "comparator", "insufficient": "ins", "intervention": "intervention"}': 96, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0
+=== stage check
+=== stage gen
+  25/60 calls (25 live, 3.9 s per live call, 1.6 min elapsed, about 2 min left)
+  50/60 calls (50 live, 3.9 s per live call, 3.2 min elapsed, about 1 min left)
+  60/60 calls (60 live, 3.9 s per live call, 3.9 min elapsed, about 0 min left)
+stage gen: 60 answers, 60 valid, 0 cut at the token limit
+=== stage free
+  25/56 calls (25 live, 5.4 s per live call, 2.2 min elapsed, about 3 min left)
+  50/56 calls (50 live, 5.4 s per live call, 4.5 min elapsed, about 1 min left)
+  56/56 calls (56 live, 5.4 s per live call, 5.0 min elapsed, about 0 min left)
+stage free: 56 answers, 56 valid, 0 cut at the token limit
+done

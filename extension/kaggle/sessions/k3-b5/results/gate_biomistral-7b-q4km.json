@@ -1,0 +1,25 @@
+{
+ "tag": "biomistral-7b-q4km",
+ "verdict": "FAIL",
+ "n_probes": 1001,
+ "n_meeting": 986,
+ "share": 0.985,
+ "smallest_p_candidates": 0.736564,
+ "thresholds": {
+  "p_candidates_at_least": 0.9,
+  "share_at_least": 0.99,
+  "probes_at_least": 100
+ },
+ "candidates": {
+  "rule": "C1",
+  "maps": {
+   "{\"false\": \" false\", \"true\": \" true\"}": 667,
+   "{\"comparator\": \"compar\", \"insufficient\": \"ins\", \"intervention\": \"inter\"}": 96,
+   "{\"FAVOUR_COMPARATOR\": \"compar\", \"FAVOUR_INTERVENTION\": \"inter\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+  },
+  "unusable": 0,
+  "unusable_first": []
+ },
+ "system_role": "as_is",
+ "time": "2026-12-10 21:36:21"
+}

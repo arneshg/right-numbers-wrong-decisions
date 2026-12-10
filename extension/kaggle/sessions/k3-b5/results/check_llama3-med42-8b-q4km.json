@@ -1,0 +1,100 @@
+{
+ "tag": "llama3-med42-8b-q4km",
+ "split": "dev",
+ "stages": [
+  "check",
+  "gate",
+  "probes",
+  "controlled",
+  "gen",
+  "free"
+ ],
+ "started": "2026-12-10 21:11:32",
+ "git_head": "unknown",
+ "model_file": "Llama3-Med42-8B.Q4_K_M.gguf",
+ "model_file_sha256": "40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0",
+ "extension_plan_sha256": null,
+ "frozen_plan_sha256": null,
+ "server": {
+  "default_sampler": {
+   "temperature": 0.800000011920929,
+   "top_k": 40,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "typical_p": 1.0,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "dry_multiplier": 0.0,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dynatemp_range": 0.0,
+   "mirostat": 0,
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ]
+  },
+  "chat_template_sha256": "ba03a121d097859c7b5b9cd03af99aafe95275210d2876f642ad9929a150f122",
+  "model_path": "/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf",
+  "build_info": "b12774-171527522",
+  "total_slots": 1
+ },
+ "identity": {
+  "tag": "llama3-med42-8b-q4km",
+  "sha256": "40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0",
+  "path": "/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf",
+  "server_build": "b12774-171527522",
+  "n_ctx": 4096
+ },
+ "system_role": "as_is",
+ "candidates": {
+  "gate": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 667,
+    "{\"comparator\": \"com\", \"insufficient\": \"ins\", \"intervention\": \"int\"}": 96,
+    "{\"FAVOUR_COMPARATOR\": \"com\", \"FAVOUR_INTERVENTION\": \"int\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+   },
+   "unusable": 0,
+   "unusable_first": []
+  },
+  "probes": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 120
+   },
+   "unusable": 0,
+   "unusable_first": []
+  },
+  "controlled": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 80,
+    "{\"FAVOUR_COMPARATOR\": \"com\", \"FAVOUR_INTERVENTION\": \"int\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 40
+   },
+   "unusable": 0,
+   "unusable_first": []
+  }
+ },
+ "token_limit_factor": 2,
+ "site": "kaggle-t4",
+ "rendered_prompt_sha256": "9dce228ed7511ad0a04c563c86551d38060852c751e51c949732016c6c8ffb4c",
+ "rendered_prompt_head": "<|start_header_id|>system<|end_header_id|>\n\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<|eot_id|><|start_header_id|>user<|end_header_id|>\n\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a mi",
+ "rendered_prompt_tail": "the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<|eot_id|><|start_header_id|>assistant<|end_header_id|>\n\n",
+ "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":",
+ "requests": {
+  "probes": 120,
+  "gen": 120,
+  "free": 56,
+  "controlled": 120
+ },
+ "gate_probes": 1001
+}

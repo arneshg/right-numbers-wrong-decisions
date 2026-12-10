@@ -1563,3 +1563,13 @@ requests a stage). Their answers are development material and are read for techn
 the registry with three descriptive arms (the control asked again, MedGemma 2 26B in 4 bits, the Gemma 4 base model
 at full precision; no hypothesis), the session tools, and the reader of the rehearsal. The analysis and the
 harness are being changed to the adjudication by two implementers, each followed by an independent checker.
+
+**Fresh evidence: the search (2026-12-11, 03:00 to 03:35).** A wider search of open repositories and R packages
+(`extension/fresh/SEARCH.md`, an agent's report) found one large collection of study-level counts drawn from the
+Cochrane Database of Systematic Reviews, declared CC BY 4.0, in which about 800 topics outside the benchmark's own
+source would meet the frozen rules. As delivered it cannot be used: it has no names of comparisons or outcomes and
+no direction of an outcome, which every scenario needs; whether its counts may be reused under the licence it
+declares is not settled; and it lacks the fields for two of the benchmark's kinds of change. The second candidate,
+a cache of network meta-analyses, has unnamed treatments. No replication on fresh evidence is run; using the
+Cochrane-derived collection would need a decision by the owner on the rights, names and directions taken from the
+reviews by a fixed procedure, and an addendum frozen before any scenario is shown to a model.

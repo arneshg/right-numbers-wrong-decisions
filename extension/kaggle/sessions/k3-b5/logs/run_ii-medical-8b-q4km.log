@@ -1,0 +1,34 @@
+model ii-medical-8b-q4km: file II-Medical-8B.Q4_K_M.gguf (60165ce88768…), build b12774-171527522, system role as_is, candidate maps of the gate {'{"false": " false", "true": " true"}': 667, '{"comparator": "com", "insufficient": "ins", "intervention": "int"}': 96, '{"FAVOUR_COMPARATOR": "com", "FAVOUR_INTERVENTION": "int", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0
+=== stage check
+=== stage gate
+  100/1001 probes (0.18 s each, 0.3 min elapsed)
+  200/1001 probes (0.18 s each, 0.6 min elapsed)
+  300/1001 probes (0.18 s each, 0.9 min elapsed)
+  400/1001 probes (0.17 s each, 1.1 min elapsed)
+  500/1001 probes (0.18 s each, 1.5 min elapsed)
+  600/1001 probes (0.18 s each, 1.8 min elapsed)
+  700/1001 probes (0.18 s each, 2.1 min elapsed)
+  800/1001 probes (0.18 s each, 2.4 min elapsed)
+  900/1001 probes (0.18 s each, 2.7 min elapsed)
+  1000/1001 probes (0.18 s each, 3.1 min elapsed)
+  1001/1001 probes (0.18 s each, 3.1 min elapsed)
+gate ii-medical-8b-q4km: PASS (1001 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+  100/120 probes (0.35 s each, 0.6 min elapsed)
+  120/120 probes (0.35 s each, 0.7 min elapsed)
+=== stage controlled
+  100/120 probes (0.00 s each, 0.0 min elapsed)
+  120/120 probes (0.00 s each, 0.0 min elapsed)
+=== stage gen
+  25/120 calls (25 live, 2.8 s per live call, 1.2 min elapsed, about 4 min left)
+  50/120 calls (50 live, 2.8 s per live call, 2.3 min elapsed, about 3 min left)
+  75/120 calls (75 live, 2.8 s per live call, 3.5 min elapsed, about 2 min left)
+  100/120 calls (100 live, 2.8 s per live call, 4.6 min elapsed, about 1 min left)
+  120/120 calls (120 live, 2.8 s per live call, 5.6 min elapsed, about 0 min left)
+stage gen: 120 answers, 120 valid, 0 cut at the token limit
+=== stage free
+  25/56 calls (25 live, 25.7 s per live call, 10.7 min elapsed, about 13 min left)
+  50/56 calls (50 live, 23.1 s per live call, 19.3 min elapsed, about 2 min left)
+  56/56 calls (56 live, 22.6 s per live call, 21.1 min elapsed, about 0 min left)
+stage free: 56 answers, 44 valid, 13 cut at the token limit
+done

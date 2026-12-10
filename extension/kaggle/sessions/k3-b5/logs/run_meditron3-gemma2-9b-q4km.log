@@ -1,0 +1,34 @@
+model meditron3-gemma2-9b-q4km: file Meditron3-Gemma2-9B.Q4_K_M.gguf (2103feac20dd…), build b12774-171527522, system role as_is, candidate maps of the gate {'{"false": " false", "true": " true"}': 667, '{"comparator": "comparator", "insufficient": "ins", "intervention": "intervention"}': 96, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0
+=== stage check
+=== stage gate
+  100/1001 probes (0.25 s each, 0.4 min elapsed)
+  200/1001 probes (0.25 s each, 0.8 min elapsed)
+  300/1001 probes (0.24 s each, 1.2 min elapsed)
+  400/1001 probes (0.23 s each, 1.5 min elapsed)
+  500/1001 probes (0.23 s each, 1.9 min elapsed)
+  600/1001 probes (0.24 s each, 2.4 min elapsed)
+  700/1001 probes (0.24 s each, 2.8 min elapsed)
+  800/1001 probes (0.24 s each, 3.2 min elapsed)
+  900/1001 probes (0.24 s each, 3.6 min elapsed)
+  1000/1001 probes (0.24 s each, 4.0 min elapsed)
+  1001/1001 probes (0.24 s each, 4.0 min elapsed)
+gate meditron3-gemma2-9b-q4km: PASS (1001 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+  100/120 probes (0.46 s each, 0.8 min elapsed)
+  120/120 probes (0.46 s each, 0.9 min elapsed)
+=== stage controlled
+  100/120 probes (0.00 s each, 0.0 min elapsed)
+  120/120 probes (0.00 s each, 0.0 min elapsed)
+=== stage gen
+  25/120 calls (25 live, 4.6 s per live call, 1.9 min elapsed, about 7 min left)
+  50/120 calls (50 live, 4.5 s per live call, 3.8 min elapsed, about 5 min left)
+  75/120 calls (75 live, 4.5 s per live call, 5.6 min elapsed, about 3 min left)
+  100/120 calls (100 live, 4.4 s per live call, 7.4 min elapsed, about 1 min left)
+  120/120 calls (120 live, 4.4 s per live call, 8.8 min elapsed, about 0 min left)
+stage gen: 120 answers, 120 valid, 0 cut at the token limit
+=== stage free
+  25/56 calls (25 live, 5.3 s per live call, 2.2 min elapsed, about 3 min left)
+  50/56 calls (50 live, 5.0 s per live call, 4.2 min elapsed, about 1 min left)
+  56/56 calls (56 live, 5.0 s per live call, 4.7 min elapsed, about 0 min left)
+stage free: 56 answers, 56 valid, 0 cut at the token limit
+done

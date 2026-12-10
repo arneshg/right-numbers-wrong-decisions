@@ -1,0 +1,30 @@
+model medgemma2-e4b-q4km-t4: file medgemma-2-E4B-it-Q4_K_M--t4.gguf (dd1faa93f7ad…), build b12774-171527522, system role as_is, candidate maps of the gate {'{"false": " false", "true": " true"}': 667, '{"comparator": "comparator", "insufficient": "ins", "intervention": "intervention"}': 96, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0
+=== stage check
+=== stage gate
+  100/1001 probes (0.09 s each, 0.2 min elapsed)
+  200/1001 probes (0.09 s each, 0.3 min elapsed)
+  300/1001 probes (0.09 s each, 0.4 min elapsed)
+  400/1001 probes (0.08 s each, 0.6 min elapsed)
+  500/1001 probes (0.09 s each, 0.7 min elapsed)
+  600/1001 probes (0.09 s each, 0.9 min elapsed)
+  700/1001 probes (0.09 s each, 1.0 min elapsed)
+  800/1001 probes (0.09 s each, 1.2 min elapsed)
+  900/1001 probes (0.09 s each, 1.3 min elapsed)
+  1000/1001 probes (0.09 s each, 1.5 min elapsed)
+  1001/1001 probes (0.09 s each, 1.5 min elapsed)
+gate medgemma2-e4b-q4km-t4: PASS (1001 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+  60/60 probes (0.23 s each, 0.2 min elapsed)
+=== stage controlled
+  60/60 probes (0.00 s each, 0.0 min elapsed)
+=== stage gen
+  25/60 calls (25 live, 2.1 s per live call, 0.9 min elapsed, about 1 min left)
+  50/60 calls (50 live, 2.1 s per live call, 1.8 min elapsed, about 0 min left)
+  60/60 calls (60 live, 2.1 s per live call, 2.1 min elapsed, about 0 min left)
+stage gen: 60 answers, 60 valid, 0 cut at the token limit
+=== stage free
+  25/56 calls (25 live, 5.1 s per live call, 2.1 min elapsed, about 3 min left)
+  50/56 calls (50 live, 4.8 s per live call, 4.0 min elapsed, about 0 min left)
+  56/56 calls (56 live, 4.7 s per live call, 4.4 min elapsed, about 0 min left)
+stage free: 56 answers, 54 valid, 2 cut at the token limit
+done

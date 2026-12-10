@@ -1,0 +1,259 @@
+{
+ "config": {
+  "name": "k3-b5",
+  "models": [
+   "huatuogpt-o1-7b-q4km",
+   "llama3-med42-8b-q4km",
+   "meditron3-gemma2-9b-q4km",
+   "biomistral-7b-q4km",
+   "ii-medical-8b-q4km"
+  ],
+  "split": "dev",
+  "stages": [
+   "check",
+   "gen",
+   "free",
+   "gate",
+   "probes",
+   "controlled"
+  ],
+  "stages_for": {},
+  "limit": 120,
+  "budget_hours": 3.0,
+  "code": "e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50",
+  "note": "code e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50 files=84 git_head=f1b6e4db4ffaa79ac84deff40b0fa70fa6ce1adc dirty=3"
+ },
+ "started": "2026-12-10 21:06:31 UTC",
+ "models": {
+  "huatuogpt-o1-7b-q4km": {
+   "gpu": 0,
+   "started": "21:09:54",
+   "stages": [
+    "check",
+    "gen",
+    "free",
+    "gate",
+    "probes",
+    "controlled"
+   ],
+   "file_sha256": "4643521a184cb26df0f7c57da9aead0c632b286a9aff103c9f9dca4dc059abd7",
+   "fetch_minutes": 0.8,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='k3-b5' CLINREVISE_CODE='e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50' /tmp/venv/bin/python -B extension/run.py --tag huatuogpt-o1-7b-q4km --model '/tmp/work/models/HuatuoGPT-o1-7B-Q4_K_M.gguf' --split dev --stage check gen free gate probes controlled --port 8089 --limit 120",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/HuatuoGPT-o1-7B-Q4_K_M.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_huatuogpt-o1-7b-q4km.log",
+   "load_seconds": 6,
+   "gpu_memory": [
+    "0, 4663 MiB",
+    "1, 0 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 20.9,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "120/120 calls (120 live, 2.4 s per live call, 4.9 min elapsed, about 0 min left)\nstage gen: 120 answers, 120 valid, 0 cut at the token limit\n=== stage free\n  25/56 calls (25 live, 12.5 s per live call, 5.2 min elapsed, about 6 min left)\n  50/56 calls (50 live, 12.6 s per live call, 10.5 min elapsed, about 1 min left)\n  56/56 calls (56 live, 12.8 s per live call, 11.9 min elapsed, about 0 min left)\nstage free: 56 answers, 14 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "dev_probes_huatuogpt-o1-7b-q4km.jsonl": 120,
+    "gate_huatuogpt-o1-7b-q4km.jsonl": 1001,
+    "dev_controlled_huatuogpt-o1-7b-q4km.jsonl": 120,
+    "dev_free_huatuogpt-o1-7b-q4km.jsonl": 56,
+    "dev_gen_huatuogpt-o1-7b-q4km.jsonl": 120,
+    "runinfo_huatuogpt-o1-7b-q4km.jsonl": 1
+   },
+   "ended": "21:31:47"
+  },
+  "llama3-med42-8b-q4km": {
+   "gpu": 1,
+   "started": "21:09:54",
+   "stages": [
+    "check",
+    "gen",
+    "free",
+    "gate",
+    "probes",
+    "controlled"
+   ],
+   "file_sha256": "40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0",
+   "fetch_minutes": 1.0,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='k3-b5' CLINREVISE_CODE='e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50' /tmp/venv/bin/python -B extension/run.py --tag llama3-med42-8b-q4km --model '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf' --split dev --stage check gen free gate probes controlled --port 8090 --limit 120",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf' --host 127.0.0.1 --port 8090 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_llama3-med42-8b-q4km.log",
+   "load_seconds": 3,
+   "gpu_memory": [
+    "0, 4663 MiB",
+    "1, 5163 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 15.6,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "120/120 calls (120 live, 3.1 s per live call, 6.3 min elapsed, about 0 min left)\nstage gen: 120 answers, 120 valid, 0 cut at the token limit\n=== stage free\n  25/56 calls (25 live, 5.1 s per live call, 2.1 min elapsed, about 3 min left)\n  50/56 calls (50 live, 5.1 s per live call, 4.2 min elapsed, about 1 min left)\n  56/56 calls (56 live, 5.1 s per live call, 4.7 min elapsed, about 0 min left)\nstage free: 56 answers, 0 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "dev_gen_llama3-med42-8b-q4km.jsonl": 120,
+    "gate_llama3-med42-8b-q4km.jsonl": 1001,
+    "dev_controlled_llama3-med42-8b-q4km.jsonl": 120,
+    "dev_free_llama3-med42-8b-q4km.jsonl": 56,
+    "runinfo_llama3-med42-8b-q4km.jsonl": 1,
+    "dev_probes_llama3-med42-8b-q4km.jsonl": 120
+   },
+   "ended": "21:26:33"
+  },
+  "meditron3-gemma2-9b-q4km": {
+   "gpu": 1,
+   "started": "21:26:33",
+   "stages": [
+    "check",
+    "gen",
+    "free",
+    "gate",
+    "probes",
+    "controlled"
+   ],
+   "file_sha256": "2103feac20dd1dd13fce5354d4e61c19181660cd359e48ac50b357aa4be6ef77",
+   "fetch_minutes": 1.1,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='k3-b5' CLINREVISE_CODE='e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50' /tmp/venv/bin/python -B extension/run.py --tag meditron3-gemma2-9b-q4km --model '/tmp/work/models/Meditron3-Gemma2-9B.Q4_K_M.gguf' --split dev --stage check gen free gate probes controlled --port 8090 --limit 120",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/Meditron3-Gemma2-9B.Q4_K_M.gguf' --host 127.0.0.1 --port 8090 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_meditron3-gemma2-9b-q4km.log",
+   "load_seconds": 6,
+   "gpu_memory": [
+    "0, 4683 MiB",
+    "1, 7085 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 19.3,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "120/120 calls (120 live, 4.4 s per live call, 8.8 min elapsed, about 0 min left)\nstage gen: 120 answers, 120 valid, 0 cut at the token limit\n=== stage free\n  25/56 calls (25 live, 5.3 s per live call, 2.2 min elapsed, about 3 min left)\n  50/56 calls (50 live, 5.0 s per live call, 4.2 min elapsed, about 1 min left)\n  56/56 calls (56 live, 5.0 s per live call, 4.7 min elapsed, about 0 min left)\nstage free: 56 answers, 56 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "dev_gen_meditron3-gemma2-9b-q4km.jsonl": 120,
+    "gate_meditron3-gemma2-9b-q4km.jsonl": 1001,
+    "dev_free_meditron3-gemma2-9b-q4km.jsonl": 56,
+    "dev_probes_meditron3-gemma2-9b-q4km.jsonl": 120,
+    "dev_controlled_meditron3-gemma2-9b-q4km.jsonl": 120,
+    "runinfo_meditron3-gemma2-9b-q4km.jsonl": 1
+   },
+   "ended": "21:47:03"
+  },
+  "biomistral-7b-q4km": {
+   "gpu": 0,
+   "started": "21:31:47",
+   "stages": [
+    "check",
+    "gen",
+    "free",
+    "gate",
+    "probes",
+    "controlled"
+   ],
+   "file_sha256": "0fc1397c3eb2ba46904540accce468479c17aaabe4c51f06665fddc1babef75d",
+   "fetch_minutes": 0.8,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='k3-b5' CLINREVISE_CODE='e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50' /tmp/venv/bin/python -B extension/run.py --tag biomistral-7b-q4km --model '/tmp/work/models/BioMistral-7B.Q4_K_M.gguf' --split dev --stage check gen free gate probes controlled --port 8089 --limit 120",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/BioMistral-7B.Q4_K_M.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_biomistral-7b-q4km.log",
+   "load_seconds": 3,
+   "gpu_memory": [
+    "0, 4855 MiB",
+    "1, 7107 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 12.2,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "120/120 calls (120 live, 2.6 s per live call, 5.1 min elapsed, about 0 min left)\nstage gen: 120 answers, 120 valid, 0 cut at the token limit\n=== stage free\n  25/56 calls (25 live, 2.8 s per live call, 1.1 min elapsed, about 1 min left)\n  50/56 calls (50 live, 2.7 s per live call, 2.3 min elapsed, about 0 min left)\n  56/56 calls (56 live, 2.7 s per live call, 2.5 min elapsed, about 0 min left)\nstage free: 56 answers, 0 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "gate_biomistral-7b-q4km.jsonl": 1001,
+    "dev_controlled_biomistral-7b-q4km.jsonl": 120,
+    "dev_free_biomistral-7b-q4km.jsonl": 56,
+    "dev_probes_biomistral-7b-q4km.jsonl": 120,
+    "runinfo_biomistral-7b-q4km.jsonl": 1,
+    "dev_gen_biomistral-7b-q4km.jsonl": 120
+   },
+   "ended": "21:44:54"
+  },
+  "ii-medical-8b-q4km": {
+   "gpu": 0,
+   "started": "21:44:54",
+   "stages": [
+    "check",
+    "gen",
+    "free",
+    "gate",
+    "probes",
+    "controlled"
+   ],
+   "file_sha256": "60165ce88768ffb9e050f65c3c31156fcf8f4d8b0008b41c66873419c0e38346",
+   "fetch_minutes": 1.4,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='k3-b5' CLINREVISE_CODE='e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50' /tmp/venv/bin/python -B extension/run.py --tag ii-medical-8b-q4km --model '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf' --split dev --stage check gen free gate probes controlled --port 8089 --limit 120",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_ii-medical-8b-q4km.log",
+   "load_seconds": 3,
+   "gpu_memory": [
+    "0, 5267 MiB",
+    "1, 7107 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 31.2,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "120/120 calls (120 live, 2.8 s per live call, 5.6 min elapsed, about 0 min left)\nstage gen: 120 answers, 120 valid, 0 cut at the token limit\n=== stage free\n  25/56 calls (25 live, 25.7 s per live call, 10.7 min elapsed, about 13 min left)\n  50/56 calls (50 live, 23.1 s per live call, 19.3 min elapsed, about 2 min left)\n  56/56 calls (56 live, 22.6 s per live call, 21.1 min elapsed, about 0 min left)\nstage free: 56 answers, 44 valid, 13 cut at the token limit\ndone",
+   "rows": {
+    "dev_controlled_ii-medical-8b-q4km.jsonl": 120,
+    "dev_gen_ii-medical-8b-q4km.jsonl": 120,
+    "dev_free_ii-medical-8b-q4km.jsonl": 56,
+    "runinfo_ii-medical-8b-q4km.jsonl": 1,
+    "dev_probes_ii-medical-8b-q4km.jsonl": 120,
+    "gate_ii-medical-8b-q4km.jsonl": 1001
+   },
+   "ended": "22:17:40"
+  }
+ },
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "disk": "/dev/loop2       20G  164K   20G   1% /kaggle/working\noverlay         8.0T  5.6T  2.5T  70% /",
+ "inputs": [
+  "/kaggle/input",
+  "/kaggle/input/datasets",
+  "/kaggle/input/datasets/arnesh6666",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/CODE_SHA256",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/analysis",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/benchmark",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/docs",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/experiments",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/extension",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/mech",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/results",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/scripts",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/sources",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/src",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/tools",
+  "/kaggle/input/notebooks",
+  "/kaggle/input/notebooks/arnesh6666",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__output__.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__results__.html",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__script__.ipynb",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/build.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/cmake.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/custom.css",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/k0_result.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0_1.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0_1.log"
+ ],
+ "code_sha256": "e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50 files=84 git_head=f1b6e4db4ffaa79ac84deff40b0fa70fa6ce1adc dirty=3",
+ "script_is_the_archives": true,
+ "carried_over": {
+  "results/confirm_heldout_summary_medgemma2-e4b-q4km.json": 1
+ },
+ "python": "3.12.3 2.5.5 3.1.2 1.18.1 2.34.2",
+ "plan": {
+  "exit_code": 0,
+  "tail": "},\n \"code_missing\": []\n}\nextension plan sha256 f7a44518aba7a14df4158ea989b6706474a16d36910ff91d944baae53e24ffc1; the protocol names None"
+ },
+ "server_from": "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+ "server_sha256": "dc85becc9cfdace8b18bfe2cf71d7deb52e6017cb276d73cd00ecbdff1c8d8ff",
+ "server_version": "version: 1.1.0-dev (build 12774, commit 171527522)\nbuilt with GNU 13.3.0 for Linux x86_64",
+ "server_reports_the_commit": true,
+ "ended": "2026-12-10 22:17:41 UTC",
+ "hours": 1.19
+}

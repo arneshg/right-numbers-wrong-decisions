@@ -1,0 +1,13 @@
+model medgemma2-26b-q4km-t4: file medgemma-2-26B-A4B-it-Q4_K_M.gguf (b2fcdd1cb5c8…), build b12774-171527522, system role as_is, candidate maps of the gate {'{"false": " false", "true": " true"}': 667, '{"comparator": "comparator", "insufficient": "ins", "intervention": "intervention"}': 96, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0
+=== stage check
+=== stage gen
+  25/60 calls (25 live, 2.0 s per live call, 0.8 min elapsed, about 1 min left)
+  50/60 calls (50 live, 2.0 s per live call, 1.7 min elapsed, about 0 min left)
+  60/60 calls (60 live, 2.0 s per live call, 2.0 min elapsed, about 0 min left)
+stage gen: 60 answers, 60 valid, 0 cut at the token limit
+=== stage free
+  25/56 calls (25 live, 3.3 s per live call, 1.4 min elapsed, about 2 min left)
+  50/56 calls (50 live, 3.4 s per live call, 2.8 min elapsed, about 0 min left)
+  56/56 calls (56 live, 3.4 s per live call, 3.2 min elapsed, about 0 min left)
+stage free: 56 answers, 56 valid, 0 cut at the token limit
+done

@@ -1,0 +1,75 @@
+{
+ "frozen_plan_sha256": "473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803",
+ "format": "v3m",
+ "server_build": "b12774-171527522",
+ "n_ctx": 4096,
+ "site": "kaggle-t4",
+ "requests": {
+  "B": {
+   "probes": {
+    "n": 1896,
+    "digest": "122c3a49e61543df229c4f746e57208b37bc124d40f9715d48d4edce0d5a0fcc"
+   },
+   "gen": {
+    "n": 2528,
+    "digest": "c6c82335981a28afdb1e9e9be31da58e2049616b3d2183ab108ac83f87cab6af"
+   },
+   "free": {
+    "n": 60,
+    "digest": "dda3f9bbb9188b3abf34f1bda3a777e138d79eff669223fa1a3a87f662ded7df"
+   },
+   "controlled": {
+    "n": 4275,
+    "digest": "7a68deeb2fa00864ad8ebe2b4fd757bae32d6daf741f8712aca42809a5f5ea4c"
+   }
+  },
+  "A": {
+   "probes": {
+    "n": 1896,
+    "digest": "122c3a49e61543df229c4f746e57208b37bc124d40f9715d48d4edce0d5a0fcc"
+   },
+   "gen": {
+    "n": 2528,
+    "digest": "c6c82335981a28afdb1e9e9be31da58e2049616b3d2183ab108ac83f87cab6af"
+   },
+   "free": {
+    "n": 60,
+    "digest": "dda3f9bbb9188b3abf34f1bda3a777e138d79eff669223fa1a3a87f662ded7df"
+   },
+   "controlled": {
+    "n": 4275,
+    "digest": "7a68deeb2fa00864ad8ebe2b4fd757bae32d6daf741f8712aca42809a5f5ea4c"
+   },
+   "gen0": {
+    "n": 1264,
+    "digest": "d5b027ab283ebbca7410f70ac2287e49aeb017d0bba32cebdb929414adc1df8e"
+   },
+   "sweep": {
+    "n": 9834,
+    "digest": "4b5ed4eb500ad4106d99a688e9859e26b7eec1ad6120f3d15955ffba57f506bb"
+   }
+  }
+ },
+ "gate": {
+  "n": 1001,
+  "min_mass": 0.9,
+  "min_share_percent": 99,
+  "min_probes": 100
+ },
+ "rules": {
+  "candidates": "C1",
+  "system_role": "S1",
+  "token_limit": "T1"
+ },
+ "code_sha256": {
+  "extension/common.py": "fb29c09811e303b627afac92d66e676dbf83babb85d59dcdce6af6da8407da15",
+  "extension/run.py": "df5c0357abce237cfa0fbadefeb0bc721880362e250e58f98dbe636dd849dd86",
+  "extension/analyse.py": "e8888fb7be657fd815c6a5dd11f9d19f3a7326b0fd73d7a51039b16263d0cfce",
+  "extension/solver.py": "9373d6db05b135f033450dad7b0e8d0f162538fd4afcdfc08d3e65162266e81c",
+  "extension/models.json": "917c9d3e4fb2b842b44aaade90e5623b6100b2bd1cdebc16a83272d58e94a506",
+  "extension/kaggle/run_models.py": "adac02150686d88e9eb31d261113a4f769b361960e8fa6cb1e9bfa76c457feaa",
+  "experiments/r1_dev.py": "e1f97b554945b4a7d70b1a54872c94d4b0f9e5a4fe47feb475228bbff82811e5"
+ },
+ "code_missing": []
+}
+extension plan sha256 f7a44518aba7a14df4158ea989b6706474a16d36910ff91d944baae53e24ffc1; the protocol names None
