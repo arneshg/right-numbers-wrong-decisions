@@ -1200,3 +1200,28 @@ by hand.
 **For the record of the run.** `runs/queue.log` now holds a second start of the runner; the interrupted step has a
 start line at 17:02:56 without an end line, and the same command starts again at 18:04:54. About half an hour was
 lost.
+
+### The confirmatory run: a second forced restart, and the second resumption (2026-12-10, 19:13 to 19:19)
+
+**Between the two restarts.** The second model's block ended at 18:16:00 with exit code 0 (4,275 controlled rows
+and 1,896 probe rows). The base model (`gemma4-e4b-udq4kxl`) was served from 18:16:39, its two short runs on
+development material took five seconds, and its gate passed at 18:16:44 (1,001 of 1,001 probes). Its controlled
+stage then wrote 1,393 rows in 56 minutes, about 2.4 s a row against 0.49 s for the same stage of the second model.
+The governor paused the server once (18:25:04, 18 s) and logged nothing after that: the machine was short of
+memory without reaching the level at which the governor acts.
+
+**The restart.** At about 19:13 the machine was force-restarted again (system reports
+`forceReset-full-2026-12-10-191314.0002.diag` and `ResetCounter-2026-12-10-191334.diag`). At 19:14, two minutes
+after the boot, Google Chrome was running with 21 processes and 2.0 GB of swap was in use. Chrome was not part of
+the first twenty hours of the run; it reopens by itself after a restart. The author's session asked the owner to
+quit it and did not close it itself.
+
+**Resumption.** The base model's `@server` line was put back at the head of `runs/queue.txt`, nothing else in the
+queue was changed, and the runner was started at 19:15:23. Server ready at 19:16:22; the gate passed again on the
+same development files (1,001 of 1,001); the controlled stage went on from the rows already written: 1,568 rows at
+19:17:43 and 1,710 at 19:18:50, 0.47 s a row.
+
+**As before.** No output file was opened, edited or truncated by hand, no hashed file was changed, and the
+protocol's sections 7 and 9 cover an interrupted stage (previous entry). The interrupted step has a start line at
+18:16:44 without an end line, and the same command starts again at 19:16:23. About an hour was lost to this
+restart and the slow hour before it.
