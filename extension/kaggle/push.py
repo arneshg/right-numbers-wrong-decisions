@@ -93,7 +93,8 @@ def run(args: argparse.Namespace) -> None:
     kdir = BUILD / "kernels" / args.name
     shutil.rmtree(kdir, ignore_errors=True)
     kdir.mkdir(parents=True)
-    config = {"models": args.models, "split": args.split, "stages": args.stages, "limit": args.limit, "note": f"code {stamp}"}
+    limit = {t: int(n) for t, n in (x.split("=") for x in args.limits)} or args.limit
+    config = {"models": args.models, "split": args.split, "stages": args.stages, "limit": limit, "note": f"code {stamp}"}
     src = (HERE / "run_models.py").read_text(encoding="utf-8")
     line = next(x for x in src.split("\n") if x.startswith("CONFIG = "))
     (kdir / "run_models.py").write_text(src.replace(line, f"CONFIG = {config!r}  # filled in by push.py"), encoding="utf-8")
@@ -147,6 +148,7 @@ def main() -> None:
     r.add_argument("--split", choices=("dev", "heldout"), required=True)
     r.add_argument("--stages", nargs="+", required=True)
     r.add_argument("--limit", type=int)
+    r.add_argument("--limits", nargs="*", default=[], help="development only: tag=N for single models; the others run in full")
     r.add_argument("--server-from", nargs="*", default=[], help="names of earlier sessions whose built server is reused")
     for name in ("status", "fetch"):
         sub.add_parser(name).add_argument("--name", required=True)

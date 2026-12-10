@@ -68,7 +68,7 @@ def main() -> None:
     ap.add_argument("--split", choices=("dev", "heldout"), default="dev")
     ap.add_argument("--port", type=int, default=8089)
     ap.add_argument("--write", action="store_true", help="with --stage plan: store extension/plan.json")
-    ap.add_argument("--limit", type=int, help="development only: the first N requests of each stage (a smoke run)")
+    ap.add_argument("--limit", type=int, help="development only: about N requests of each stage, spread evenly over its list (a smoke run)")
     args = ap.parse_args()
 
     if "plan" in args.stage:
@@ -112,7 +112,7 @@ def main() -> None:
         if s not in ("check", "gate") and s not in sets:
             raise SystemExit(f"stage {s} is not part of this model's requests on the {args.split} split")
     if args.limit:
-        sets = {k: v[: args.limit] for k, v in sets.items()}
+        sets = {k: v[:: max(1, len(v) // args.limit)][: args.limit] for k, v in sets.items()}
 
     # S1, on a development prompt, then on every request of this model
     s1 = common.system_rule(server, gate[0].messages)

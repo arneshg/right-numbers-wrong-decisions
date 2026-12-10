@@ -1,0 +1,158 @@
+{
+ "body": {
+  "frozen_plan_sha256": "473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803",
+  "format": "v3m",
+  "server_build": "b12774-171527522",
+  "n_ctx": 4096,
+  "site": "kaggle-t4",
+  "models": [
+   {
+    "tag": "huatuogpt-o1-7b-q4km",
+    "family": "B",
+    "name": "HuatuoGPT-o1-7B",
+    "source": "FreedomIntelligence/HuatuoGPT-o1-7B",
+    "base": "Qwen 2.5",
+    "repo": "bartowski/HuatuoGPT-o1-7B-GGUF",
+    "revision": "5b481e71fa41e2ccffdd863dc01f27be48075bd1",
+    "file": "HuatuoGPT-o1-7B-Q4_K_M.gguf",
+    "sha256": "4643521a184cb26df0f7c57da9aead0c632b286a9aff103c9f9dca4dc059abd7",
+    "token_limit_factor": 2
+   },
+   {
+    "tag": "llama3-med42-8b-q4km",
+    "family": "B",
+    "name": "Llama3-Med42-8B",
+    "source": "m42-health/Llama3-Med42-8B",
+    "base": "Llama 3",
+    "repo": "QuantFactory/Llama3-Med42-8B-GGUF",
+    "revision": "4a0a9531f9fd542101cc2fe8c43199a1303738dc",
+    "file": "Llama3-Med42-8B.Q4_K_M.gguf",
+    "sha256": "40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0",
+    "token_limit_factor": 2
+   },
+   {
+    "tag": "meditron3-gemma2-9b-q4km",
+    "family": "B",
+    "name": "Meditron3-Gemma2-9B",
+    "source": "OpenMeditron/Meditron3-Gemma2-9B",
+    "base": "Gemma 2",
+    "repo": "mradermacher/Meditron3-Gemma2-9B-GGUF",
+    "revision": "58afa5379cce0ec09ad7f56ad5381578b98ebf6e",
+    "file": "Meditron3-Gemma2-9B.Q4_K_M.gguf",
+    "sha256": "2103feac20dd1dd13fce5354d4e61c19181660cd359e48ac50b357aa4be6ef77",
+    "token_limit_factor": 2
+   },
+   {
+    "tag": "biomistral-7b-q4km",
+    "family": "B",
+    "name": "BioMistral-7B",
+    "source": "BioMistral/BioMistral-7B",
+    "base": "Mistral 7B",
+    "repo": "BioMistral/BioMistral-7B-GGUF",
+    "revision": "de8c2dfcead24fd23ccb33f6ca5ff015e9ecdb4b",
+    "file": "ggml-model-Q4_K_M.gguf",
+    "save_as": "BioMistral-7B.Q4_K_M.gguf",
+    "sha256": "0fc1397c3eb2ba46904540accce468479c17aaabe4c51f06665fddc1babef75d",
+    "token_limit_factor": 2
+   },
+   {
+    "tag": "ii-medical-8b-q4km",
+    "family": "B",
+    "name": "II-Medical-8B",
+    "source": "Intelligent-Internet/II-Medical-8B",
+    "base": "Qwen 3",
+    "repo": "mradermacher/II-Medical-8B-GGUF",
+    "revision": "9314dafac920562cf389d2eb818cfb4f2f84f491",
+    "file": "II-Medical-8B.Q4_K_M.gguf",
+    "sha256": "60165ce88768ffb9e050f65c3c31156fcf8f4d8b0008b41c66873419c0e38346",
+    "token_limit_factor": 2
+   },
+   {
+    "tag": "medgemma2-e4b-q4km-t4",
+    "family": "A0",
+    "name": "MedGemma 2 E4B, the frozen study's 4-bit file on the notebook's GPU",
+    "source": "google/medgemma-2-E4B-it",
+    "base": "Gemma 4",
+    "repo": "ggml-org/medgemma-2-E4B-it-GGUF",
+    "revision": "4f44cb925ca052cb7152d759c0edfcfea68a6116",
+    "file": "medgemma-2-E4B-it-Q4_K_M.gguf",
+    "save_as": "medgemma-2-E4B-it-Q4_K_M--t4.gguf",
+    "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f",
+    "token_limit_factor": 1
+   },
+   {
+    "tag": "medgemma2-e4b-f16-t4",
+    "family": "A",
+    "name": "MedGemma 2 E4B at full precision (16-bit GGUF converted from the official weights)",
+    "source": "google/medgemma-2-E4B-it",
+    "base": "Gemma 4",
+    "repo": "google/medgemma-2-E4B-it",
+    "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+    "file": "medgemma-2-E4B-it-f16.gguf",
+    "sha256": null,
+    "token_limit_factor": 1
+   }
+  ],
+  "requests": {
+   "B": {
+    "probes": {
+     "n": 1896,
+     "digest": "122c3a49e61543df229c4f746e57208b37bc124d40f9715d48d4edce0d5a0fcc"
+    },
+    "gen": {
+     "n": 2528,
+     "digest": "c6c82335981a28afdb1e9e9be31da58e2049616b3d2183ab108ac83f87cab6af"
+    },
+    "controlled": {
+     "n": 4275,
+     "digest": "7a68deeb2fa00864ad8ebe2b4fd757bae32d6daf741f8712aca42809a5f5ea4c"
+    }
+   },
+   "A": {
+    "probes": {
+     "n": 1896,
+     "digest": "122c3a49e61543df229c4f746e57208b37bc124d40f9715d48d4edce0d5a0fcc"
+    },
+    "gen": {
+     "n": 2528,
+     "digest": "c6c82335981a28afdb1e9e9be31da58e2049616b3d2183ab108ac83f87cab6af"
+    },
+    "controlled": {
+     "n": 4275,
+     "digest": "7a68deeb2fa00864ad8ebe2b4fd757bae32d6daf741f8712aca42809a5f5ea4c"
+    },
+    "gen0": {
+     "n": 1264,
+     "digest": "d5b027ab283ebbca7410f70ac2287e49aeb017d0bba32cebdb929414adc1df8e"
+    },
+    "sweep": {
+     "n": 9834,
+     "digest": "4b5ed4eb500ad4106d99a688e9859e26b7eec1ad6120f3d15955ffba57f506bb"
+    }
+   }
+  },
+  "gate": {
+   "n": 1001,
+   "min_mass": 0.9,
+   "min_share_percent": 99,
+   "min_probes": 100
+  },
+  "rules": {
+   "candidates": "C1",
+   "system_role": "S1",
+   "token_limit": "T1"
+  },
+  "code_sha256": {
+   "extension/common.py": "2655693aed3ae57478e34fee6cac5d01c94c7f3c5c00407008962e4db17b59fd",
+   "extension/run.py": "ccd668734330503737f2cb8800e3524ee97f190b4d8a1553b17f76884e1594fa",
+   "extension/models.json": "0439a30ea2870ea057eee1d3af942588caf0ea4674b9d4a4e59acfff2d2c23a3",
+   "experiments/r1_dev.py": "e1f97b554945b4a7d70b1a54872c94d4b0f9e5a4fe47feb475228bbff82811e5"
+  },
+  "code_missing": [
+   "extension/analyse.py",
+   "extension/solver.py",
+   "extension/kaggle/run_models.py"
+  ]
+ },
+ "sha256": "bc1bed403ca29818026d01d3f85c2ba8e8dd33865cfdc64f3a1165482658bfee"
+}

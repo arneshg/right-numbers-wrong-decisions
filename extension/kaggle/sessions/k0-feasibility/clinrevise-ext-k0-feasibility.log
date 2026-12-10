@@ -1,0 +1,50 @@
+[{"stream_name":"stdout","time":1.194177869,"data":"$ nvidia-smi --query-gpu=index,name,memory.total,memory.used --format=csv\n"}
+,{"stream_name":"stdout","time":1.224343016,"data":"index, name, memory.total [MiB], memory.used [MiB]\n"}
+,{"stream_name":"stdout","time":1.224373061,"data":"0, Tesla T4, 15360 MiB, 0 MiB\n"}
+,{"stream_name":"stdout","time":1.224410555,"data":"1, Tesla T4, 15360 MiB, 0 MiB\n"}
+,{"stream_name":"stdout","time":1.2308130959999999,"data":"$ nproc; free -g | head -n 2; df -h /kaggle/working /tmp | cat; cmake --version | head -n 1; gcc --version | head -n 1; nvcc --version | tail -n 2\n"}
+,{"stream_name":"stdout","time":1.235167898,"data":"4\n"}
+,{"stream_name":"stdout","time":1.256897943,"data":"               total        used        free      shared  buff/cache   available\n"}
+,{"stream_name":"stdout","time":1.256916973,"data":"Mem:              31           1          25           0           4          30\n"}
+,{"stream_name":"stdout","time":1.2630912570000001,"data":"Filesystem      Size  Used Avail Use% Mounted on\n"}
+,{"stream_name":"stdout","time":1.263108435,"data":"/dev/loop2       20G  112K   20G   1% /kaggle/working\n"}
+,{"stream_name":"stdout","time":1.263113608,"data":"overlay         8.0T  5.6T  2.5T  70% /\n"}
+,{"stream_name":"stdout","time":1.660749417,"data":"cmake version 3.31.10\n"}
+,{"stream_name":"stdout","time":1.68111517,"data":"gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0\n"}
+,{"stream_name":"stdout","time":1.702233782,"data":"Cuda compilation tools, release 13.0, V13.0.88\n"}
+,{"stream_name":"stdout","time":1.70225296,"data":"Build cuda_13.0.r13.0/compiler.36424714_0\n"}
+,{"stream_name":"stdout","time":1.7025918660000001,"data":"$ git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp\n"}
+,{"stream_name":"stdout","time":41.615315249,"data":"$ cd /tmp/llama.cpp \u0026\u0026 git checkout -q 171527522 \u0026\u0026 echo commits=$(git rev-list --count HEAD) head=$(git rev-parse HEAD)\n"}
+,{"stream_name":"stdout","time":42.298538526,"data":"commits=12774 head=171527522610996f5f0acf12334e185156ca8f44\n"}
+,{"stream_name":"stdout","time":42.298706967,"data":"$ cd /tmp/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release \u003e /kaggle/working/cmake.log 2\u003e\u00261 \u0026\u0026 cmake --build build --config Release -j 4 --target llama-server \u003e /kaggle/working/build.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":53.847109978,"data":"$ tail -n 5 /kaggle/working/build.log; ls -l /tmp/llama.cpp/build/bin/ | head -n 12\n"}
+,{"stream_name":"stderr","time":53.849039974,"data":"tail: cannot open '/kaggle/working/build.log' for reading: No such file or directory\n"}
+,{"stream_name":"stdout","time":53.860310903,"data":"total 0\n"}
+,{"stream_name":"stdout","time":53.860730992,"data":"$ curl -L --fail --retry 10 -sS -o /tmp/m.gguf 'https://huggingface.co/bartowski/HuatuoGPT-o1-7B-GGUF/resolve/5b481e71fa41e2ccffdd863dc01f27be48075bd1/HuatuoGPT-o1-7B-Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":470.715653547,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":470.747402487,"data":"0, 0 MiB\n"}
+,{"stream_name":"stdout","time":470.747433422,"data":"1, 0 MiB\n"}
+,{"stream_name":"stdout","time":475.754144386,"data":"$ pkill -f llama-server; sleep 2\n"}
+,{"stream_name":"stdout","time":835.823759529,"data":"$ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader\n"}
+,{"stream_name":"stdout","time":835.856302594,"data":"0, 0 MiB\n"}
+,{"stream_name":"stdout","time":835.856340658,"data":"1, 0 MiB\n"}
+,{"stream_name":"stdout","time":840.863352382,"data":"$ pkill -f llama-server; sleep 2\n"}
+,{"stream_name":"stdout","time":840.868037439,"data":"{\n"}
+,{"stream_name":"stdout","time":840.868056442,"data":" \"build_rc\": 1,\n"}
+,{"stream_name":"stdout","time":840.868060777,"data":" \"build_minutes\": 0.9,\n"}
+,{"stream_name":"stdout","time":840.868064464,"data":" \"sha256_ok\": true,\n"}
+,{"stream_name":"stdout","time":840.868071694,"data":" \"download_minutes\": 0.9,\n"}
+,{"stream_name":"stdout","time":840.868075012,"data":" \"gpus_0\": {\n"}
+,{"stream_name":"stdout","time":840.868094061,"data":"  \"ready\": false\n"}
+,{"stream_name":"stdout","time":840.868098368,"data":" },\n"}
+,{"stream_name":"stdout","time":840.868102152,"data":" \"gpus_0,1\": {\n"}
+,{"stream_name":"stdout","time":840.868105937,"data":"  \"ready\": false\n"}
+,{"stream_name":"stdout","time":840.868109872,"data":" }\n"}
+,{"stream_name":"stdout","time":840.868113792,"data":"}\n"}
+,{"stream_name":"stderr","time":843.374646335,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":843.374699256,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":843.727436556,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":843.727462502,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":846.219636422,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":847.270957389,"data":"[NbConvertApp] Writing 298504 bytes to __results__.html\n"}
+]

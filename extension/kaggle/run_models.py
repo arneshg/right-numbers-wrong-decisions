@@ -96,7 +96,8 @@ def setup() -> None:
     else:
         t0 = time.time()
         assert sh(f"git clone -q https://github.com/ggml-org/llama.cpp {T}/llama.cpp && cd {T}/llama.cpp && git checkout -q {COMMIT}") == 0
-        assert sh(f"cd {T}/llama.cpp && cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release > {W}/logs/cmake.log 2>&1 && "
+        sh('LIBCUDA=$(ls /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/targets/x86_64-linux/lib/stubs/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so.1 /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib64/libcuda.so.1 2>/dev/null | head -n 1); echo libcuda=$LIBCUDA; mkdir -p /tmp/cudastub && ln -sf "$LIBCUDA" /tmp/cudastub/libcuda.so')
+        assert sh(f"cd {T}/llama.cpp && cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCUDA_cuda_driver_LIBRARY=/tmp/cudastub/libcuda.so > {W}/logs/cmake.log 2>&1 && "
                   f"cmake --build build --config Release -j 4 --target llama-server > {W}/logs/build.log 2>&1") == 0, "the server did not build"  # fmt: skip
         sh(f"mkdir -p {T}/llama && cp -r {T}/llama.cpp/build/bin {T}/llama/ && tar -czf {W}/llama_bin.tar.gz -C {T}/llama bin")
         summary["server_from"] = f"built here in {round((time.time() - t0) / 60, 1)} min"
@@ -138,7 +139,9 @@ def run_model(tag: str, gpu: int) -> None:
         rec["load_seconds"] = round(time.time() - t0 - rec["fetch_minutes"] * 60)
         rec["gpu_memory"] = out("nvidia-smi --query-gpu=index,memory.used --format=csv,noheader").split("\n")
         save()
-        limit = f" --limit {CONFIG['limit']}" if CONFIG.get("limit") else ""
+        n = CONFIG.get("limit")
+        n = n.get(tag) if isinstance(n, dict) else n
+        limit = f" --limit {n}" if n else ""
         t1 = time.time()
         rc = sh(f"cd {REPO} && {PY} -B extension/run.py --tag {tag} --model '{path}' --split {CONFIG['split']} --stage {' '.join(CONFIG['stages'])} --port {port}{limit}", log)
         rec["run_exit_code"], rec["run_minutes"] = rc, round((time.time() - t1) / 60, 1)

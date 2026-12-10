@@ -1,0 +1,46 @@
+{
+ "prompts": [
+  {
+   "split": "dev",
+   "prompts": 864,
+   "agree_with_reference": 864,
+   "first_disagreements": []
+  },
+  {
+   "split": "heldout",
+   "prompts": 3792,
+   "agree_with_reference": 3792,
+   "first_disagreements": []
+  }
+ ],
+ "frozen_study_revised_version": {
+  "v1": {
+   "answers": 632,
+   "valid": 632,
+   "model_decision_correct": 387,
+   "code_on_model_numbers_correct": 631,
+   "numbers_read_correctly": 629
+  },
+  "v1r": {
+   "answers": 632,
+   "valid": 632,
+   "model_decision_correct": 402,
+   "code_on_model_numbers_correct": 632,
+   "numbers_read_correctly": 632
+  },
+  "v3m": {
+   "answers": 632,
+   "valid": 632,
+   "model_decision_correct": 630,
+   "code_on_model_numbers_correct": 630,
+   "numbers_read_correctly": 629
+  },
+  "v3mn": {
+   "answers": 632,
+   "valid": 632,
+   "model_decision_correct": 493,
+   "code_on_model_numbers_correct": 630,
+   "numbers_read_correctly": 625
+  }
+ }
+}

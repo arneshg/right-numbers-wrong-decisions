@@ -38,10 +38,16 @@ sh("nproc; free -g | head -n 2; df -h /kaggle/working /tmp | cat; cmake --versio
 t0 = time.time()
 sh("git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp")
 sh(f"cd /tmp/llama.cpp && git checkout -q {COMMIT} && echo commits=$(git rev-list --count HEAD) head=$(git rev-parse HEAD)")
-rc = sh(f"cd /tmp/llama.cpp && cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release > {W}/cmake.log 2>&1 && "
+sh('LIBCUDA=$(ls /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/targets/x86_64-linux/lib/stubs/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so.1 /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib64/libcuda.so.1 2>/dev/null | head -n 1); echo libcuda=$LIBCUDA; mkdir -p /tmp/cudastub && ln -sf "$LIBCUDA" /tmp/cudastub/libcuda.so')
+rc = sh(f"cd /tmp/llama.cpp && cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCUDA_cuda_driver_LIBRARY=/tmp/cudastub/libcuda.so > {W}/cmake.log 2>&1 && "
         f"cmake --build build --config Release -j 4 --target llama-server > {W}/build.log 2>&1")
 out["build_rc"], out["build_minutes"] = rc, round((time.time() - t0) / 60, 1)
 sh(f"tail -n 5 {W}/build.log; ls -l /tmp/llama.cpp/build/bin/ | head -n 12")
+if rc == 0:
+    sh(f"mkdir -p /tmp/llama && cp -r /tmp/llama.cpp/build/bin /tmp/llama/ && tar -czf {W}/llama_bin.tar.gz -C /tmp/llama bin && ls -l {W}/llama_bin.tar.gz")
+else:
+    sh(f"tail -n 30 {W}/cmake.log; tail -n 30 {W}/build.log")
+    raise SystemExit("the server did not build")
 
 t0 = time.time()
 sh(f"curl -L --fail --retry 10 -sS -o /tmp/m.gguf '{URL}'")
@@ -57,6 +63,8 @@ for devices in ("0", "0,1"):
     ready = False
     for _ in range(120):
         time.sleep(3)
+        if srv.poll() is not None:
+            break
         try:
             if get("/health").get("status") == "ok":
                 ready = True

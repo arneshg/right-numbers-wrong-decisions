@@ -1,0 +1,12 @@
+{
+ "build_rc": 1,
+ "build_minutes": 0.9,
+ "sha256_ok": true,
+ "download_minutes": 0.9,
+ "gpus_0": {
+  "ready": false
+ },
+ "gpus_0,1": {
+  "ready": false
+ }
+}
