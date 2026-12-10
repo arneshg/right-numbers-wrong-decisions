@@ -140,6 +140,9 @@ for each model is written to that model's run-info file.
   1.0, presence and frequency penalty 0, DRY multiplier 0, typical-p 1.0, XTC probability 0, dynamic temperature
   range 0, mirostat 0), and `extension/run.py` refuses every stage unless the server reports them so. For the
   MedGemma files these are the values the frozen study's servers reported.
+- **A single beginning-of-sequence token.** The check stage counts beginning-of-sequence tokens in a rendered
+  prompt with its prefill, as the server tokenizes it. A file for which there are two or more is not run, with that
+  reason; a doubled token is a fault of the template, not a property of the model.
 
 **What the rehearsal showed for each model** (development material; `extension/dev_facts.py`; ledger). Two
 sessions on 2026-12-11 (`k2-mg`, `k3-b5`) ran every registered file except the repeat of the control on development
@@ -284,9 +287,11 @@ license no sentence about a hypothesis.
 What the outcomes mean, fixed now. Q1 confirmed with the verdict "same pattern" means the frozen study's findings
 are not an artefact of 4-bit conversion. The verdict "applies the rule" with Q1 not confirmed means they are, and
 the paper says so in its abstract; that sentence is written only if the control does not show the same thing (A0's
-verdict is not "applies the rule" and A0's own difference v3m minus v1 has its lower end above zero), and if the
-control shows what arm A shows, the sentence is "the frozen study's findings did not reproduce on this machine;
-precision is not what differs". Anything else is reported as it stands, with no reading. The frozen study's own
+verdict is not "applies the rule" and A0's own difference v3m minus v1 has its lower end above zero under both units
+at the family's level, 97.5%), and if the control shows what arm A shows, the sentence is "the frozen study's
+findings did not reproduce on this machine; precision is not what differs". The verdicts read here are those after
+the read-out check of section 4. The analysis computes and stores this reading. Anything else is reported as it
+stands, with no reading. The frozen study's own
 verdict was "no conclusion", so "same pattern" can be reached at full precision only if the replication conditions
 hold there although they did not in the 4-bit file: a faithful replication (Q1 confirmed, "no conclusion") licenses
 the sentences of Q1, Q2 and Q3 as they come out, and nothing more.
@@ -299,8 +304,9 @@ the sentences of Q1, Q2 and Q3 as they come out, and nothing more.
   the default by Δ on average (greedy decoding under a grammar; the 632 decisions of this benchmark's stated
   rule)". The models that enter are those whose 2,528 answers are complete. The sentence is licensed only if the
   criterion also holds on the models that are complete and passed the gate (the pre-results definition), with at
-  least three models in each set; both are reported. The statement is about these N files as fixed, on resampled
-  items; it says nothing of medical models in general.
+  least three models in each set; both are reported. X1 is confirmed, and X2 is reached, only if it holds on both
+  sets. The statement is about these N files as fixed, on resampled items; it says nothing of medical models in
+  general.
 - **X2.** The same difference in each model that entered X1, by Holm's procedure at the family's level over those
   m models. The p-value of a model is the share of bootstrap resamples in which its difference is at or below
   zero, the larger of the two units. Licensed, for each model in which it holds: "in this 4-bit file of model M
@@ -324,15 +330,17 @@ the difference v3m minus v1 with its 95% interval, the solver's columns, the def
 paired differences A0R against A0, S against A0 and G against A, each as description. One sentence is fixed now for
 arm G: if in the base model the 95% interval of v3m minus v1 has its lower end above zero under both units, the
 paper says "the default format's failure and its repair are also present in the base model; nothing found here is
-specific to medical tuning"; if not, it reports what the base model does and makes no claim about tuning.
+specific to medical tuning"; if not, it reports what the base model does and makes no claim about tuning. The
+analysis computes and stores this sentence.
 
 ## 6. Gates and stopping rules
 
 - The sample is fixed. No result decides whether a model continues, and no model is added, replaced or dropped
   after the freeze.
 - **Sessions.** A model's stages run in notebook sessions started by `extension/kaggle/push.py`. Every held-out
-  session is written to `extension/kaggle/sessions/log.jsonl` and to the ledger when it starts; it counts for each
-  model listed in it. A session stops its own runs at a time budget inside the platform's limit. Each session
+  session is written to `extension/kaggle/sessions/log.jsonl` and to the ledger when it starts, and every model of
+  a held-out session runs its registered stages. A session counts for each model listed in it once its outputs have
+  been fetched; while a logged session has not been fetched, the analysis computes no outcome. A session stops its own runs at a time budget inside the platform's limit. Each session
   starts from the rows of the sessions before it; a stored row is never replaced or regenerated, and what a
   session wrote is kept as it came (`extension/kaggle/sessions/<name>/`). When a session ends with a model's
   registered stages not complete, a further session is started for it: sessions are not at the author's choice.
@@ -342,8 +350,11 @@ specific to medical tuning"; if not, it reports what the base model does and mak
   sessions ("not run", with the reason, recorded in `extension/kaggle/sessions/closed.json` before any analysis).
 - **No look before a family is closed.** `extension/analyse.py` computes nothing about the outcomes of a family
   while a model that one of its statements needs is neither complete for that statement nor closed: family B until
-  each of the five models has its 2,528 answers or is closed; family A until arm A has its answers and its sweep
-  (or has failed the gate), and A0 its answers, or they are closed. Until then it reports rows per stage only.
+  each of the five models has its 2,528 answers and its gate verdict (which decides the pre-results set of X1), or
+  is closed; family A until arm A has its answers and either its sweep and gate PASS or gate FAIL, and A0 its
+  answers, or they are closed. Until then it reports, for each model, rows per stage, the sessions counted and
+  whether it is closed, and nothing about outcomes. A stage is complete when every planned request has a row; a
+  row of an unplanned request is counted and reported.
 - X1 is the average over the models whose answers are complete, with that number stated. If fewer than three other
   models are complete, X1 is not tested and family B is reported descriptively.
 - An answer that is not a valid object counts as wrong, as in the frozen study.
@@ -516,3 +527,10 @@ changed after the rehearsal.
     hypothesis, criterion, level, rule, model or stage was changed after the rehearsal; in particular the free-form
     parser was kept as frozen although it reads no answer of two models, and X1's licence on both sets of models
     (item 15) was written before the rehearsal showed which model fails the gate.
+26. _After the code was checked_ (`verification/extension_review/check_stats.md`, `check_harness.md`; written with
+    the rehearsal's technical facts known and no accuracy seen). Five open choices were closed in the text so that
+    it says what the analysis and the harness do: the inputs of family A's reading (A0's lower end at 97.5%, the
+    verdicts after the read-out check) and that the analysis stores the reading and arm G's sentence; that X1 is
+    confirmed only if it holds on both sets; that family B also waits for each model's gate verdict and that a
+    session counts once its outputs are fetched; that a stage is complete when every planned request has a row; and
+    the rule on beginning-of-sequence tokens. Each closes a choice in the stricter direction or records a stop.

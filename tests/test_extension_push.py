@@ -51,4 +51,5 @@ def test_what_is_uploaded_and_what_is_not():
     assert "extension/kaggle/sessions/" in push.SKIP and "extension/runs/" in push.SKIP and "extension/results/" in push.SKIP
     files = push.tracked()
     assert "extension/run.py" in files and "extension/models.json" in files and "docs/EXTENSION_PROTOCOL.md" in files
-    assert not [f for f in files if f.startswith(("extension/runs/", "extension/results/", "runs/", "models/"))]  # no model output, no weights
+    # no model output and no weights, except the two outputs of the frozen study that the extension's plan hashes
+    assert [f for f in files if f.startswith(("extension/runs/", "extension/results/", "runs/", "results/", "models/"))] == sorted(push.FROZEN_OUTPUTS)

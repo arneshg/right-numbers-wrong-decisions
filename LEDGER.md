@@ -1573,3 +1573,28 @@ declares is not settled; and it lacks the fields for two of the benchmark's kind
 a cache of network meta-analyses, has unnamed treatments. No replication on fresh evidence is run; using the
 Cochrane-derived collection would need a decision by the owner on the rights, names and directions taken from the
 reviews by a fixed procedure, and an addendum frozen before any scenario is shown to a model.
+
+## The extension: rehearsal read, code checked (2026-12-11, 03:47 to 04:10)
+
+**The rehearsal, read for technical facts only** (`extension/dev_facts.py`; `extension/results/dev_facts_k2-mg.json`,
+`dev_facts_k3-b5.json`; section 2 of the protocol). Both sessions ended normally (1.2 hours each). The frozen plan
+hash recomputed on the notebook machine was `473ab47de7cb92ea…`, the frozen protocol's; the extension plan hash of
+the uploaded archive was `f7a44518…` on the notebook machine and on the laptop alike. The control's requests carried
+the frozen study's own keys (60 of 60 answers, 60 of 60 probes, 10 of 10 shared free-form answers). Every file was
+served under the registered build and context; S1 "as_is" for all (the server itself put the system text in front
+of the user text for the two templates without a system role); no probe unusable under C1; the gate passed for
+every file it ran on except BioMistral-7B (986 of 1,001); every structured answer valid, none cut, no reasoning
+field written. Under the frozen free-form parser Llama3-Med42-8B and BioMistral-7B wrote no decision line in 56
+answers each (they put the decision inside a sentence; seen from the masked shape of the last line only). No
+accuracy of any model was computed or seen. The registry now holds each file's S1 outcome and template hash.
+
+**The code changed to the adjudication, then checked.** Two implementers changed the analysis and the harness;
+two checkers read the changes against the adjudication (`verification/extension_review/check_stats.md`,
+`check_harness.md`). No path to a wrong registered verdict was found. One fault would have stopped every held-out
+session: the frozen answers that Q3 compares with were not packed for the notebook machine (fixed in
+`extension/kaggle/push.py`). About twenty further points, mostly tests that would pass with the thing they name
+broken, are being fixed. The protocol text was brought into line with the code where a choice had been left open
+(item 26 of section 11).
+
+**Causal experiments started** at 03:54 in session `m1-causal` (controlled prompts only, the frozen study's 4-bit
+file).

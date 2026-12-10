@@ -43,7 +43,10 @@ SESSIONS = HERE / "sessions"
 LOG = SESSIONS / "log.jsonl"
 KAGGLE = str(Path.home() / ".local" / "bin" / "kaggle")
 PATHS = ("src", "experiments", "analysis", "scripts", "benchmark", "sources/impact_hta/study_level_data.csv", "extension", "mech", "tools/actx.cpp",
-         "docs/PROTOCOL.md", "docs/EXTENSION_PROTOCOL.md", "results/confirm_heldout_summary_medgemma2-e4b-q4km.json")  # fmt: skip
+         "docs/PROTOCOL.md", "docs/EXTENSION_PROTOCOL.md", "results/confirm_heldout_summary_medgemma2-e4b-q4km.json",
+         "runs/confirm_heldout_items_medgemma2-e4b-q4km.jsonl")  # fmt: skip
+# the two outputs of the frozen study that the extension's plan hashes (Q3 compares with the first); nothing else of runs/ or results/ is packed
+FROZEN_OUTPUTS = ("results/confirm_heldout_summary_medgemma2-e4b-q4km.json", "runs/confirm_heldout_items_medgemma2-e4b-q4km.jsonl")
 SKIP = ("extension/runs/", "extension/results/", "extension/kaggle/_build/", "extension/kaggle/sessions/", "extension/HARNESS_MAP.md")
 DATASET = "clinrevise-ext-code"
 STAGES = ("check", "gen", "gen0", "free", "gate", "probes", "controlled", "sweep")
@@ -165,21 +168,23 @@ def run(args: argparse.Namespace) -> None:
     reg = json.loads((ROOT / "extension" / "models.json").read_text(encoding="utf-8"))
     known = {m["tag"] for m in reg["models"]}
     stages_for = {t: s.split(",") for t, s in (x.split("=") for x in args.stages_for)}
+    limit = {t: int(n) for t, n in (x.split("=") for x in args.limits)} or args.limit
+    for t in [*args.models, *stages_for, *(limit if isinstance(limit, dict) else [])]:
+        if t not in known:
+            sys.exit(f"{t!r} is not a model of extension/models.json")
+    for s in [*(x for x in args.stages if args.stages != ["registered"]), *args.only, *[s for ss in stages_for.values() for s in ss]]:
+        if s not in STAGES:
+            sys.exit(f"{s!r} is not a stage ({', '.join(STAGES)})")
+    if held and limit:
+        sys.exit("--limit is for development sessions only")
+    if held and (args.stages != ["registered"] or args.only or stages_for):
+        sys.exit("a held-out session takes each model's registered stages: use '--stages registered' without --only or --stages-for")
     if args.stages == ["registered"]:  # each model's own stages from the registry, in its order; --only keeps some of them
         family = {m["tag"]: m["family"] for m in reg["models"]}
         for t in args.models:
             if t in family and t not in stages_for:
                 stages_for[t] = [x for x in reg["stages"][family[t]] if not args.only or x in args.only or x == "check"]
         args.stages = ["check"]
-    limit = {t: int(n) for t, n in (x.split("=") for x in args.limits)} or args.limit
-    for t in [*args.models, *stages_for, *(limit if isinstance(limit, dict) else [])]:
-        if t not in known:
-            sys.exit(f"{t!r} is not a model of extension/models.json")
-    for s in [*args.stages, *[s for ss in stages_for.values() for s in ss]]:
-        if s not in STAGES:
-            sys.exit(f"{s!r} is not a stage ({', '.join(STAGES)})")
-    if held and limit:
-        sys.exit("--limit is for development sessions only")
     if held and not frozen_protocol():
         sys.exit("docs/EXTENSION_PROTOCOL.md is a draft: no held-out session")
     stamp = stamp_or_stop(held)
