@@ -42,7 +42,8 @@ On development material, with the right numbers in front of it, the model answer
 requirement" as "the interval excludes zero and the requirement is below the point estimate", and almost never
 affirms "upper limit below the requirement". It reads the numbers correctly, recognises what changed in every
 scenario, and its decision follows from its own comparisons; the comparisons are where it fails. The result is a
-model that treats a significant result as sufficient whatever the patient needs. Hypotheses H2 to H4 and the
+model that applies the conventional reading of a trial (the result is significant and its point estimate clears the
+requirement) in place of the rule it was given. Hypotheses H2 to H4 and the
 replication above say how much of this description held on held-out topics and on fresh numbers.
 
 ## What this does not show

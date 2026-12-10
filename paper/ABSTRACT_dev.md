@@ -1,0 +1,9 @@
+# A stated rule, a significance reflex: where a medical foundation model's decisions go wrong when the evidence changes
+
+_Independent research; not affiliated with, endorsed by or conducted with Google or Google DeepMind._
+
+**Trial on development topics: not a confirmatory result.**
+
+A model that supports clinical decisions must revise exactly the decisions an evidence update affects and keep the rest. From published meta-analyses (195 clinical questions; studies added, withdrawn or corrected) we built scenarios with hypothetical patients, a deterministic reference and one decision rule on the 95% interval of the absolute risk reduction. MedGemma 2 E4B (4-bit, local, frozen weights) answered with a derivation scored step by step; the endpoint was balanced selective revision accuracy (BSRA), the mean of correct revision and correct preservation. On 144 patient decisions from 30 evidence clusters on development topics (a rehearsal, not a confirmatory result), writing each condition of the rule with its numbers before evaluating it raised BSRA from 61.8 to 100.0 (difference 38.2 points, 95% CI 30.0 to 47.2). It also beat a generic reasoning field before the answer (70.8) and the same numbers placed side by side without the condition (79.5), so writing the condition is what helps. The default format affirmed “upper limit below the requirement” at only 12.8% of the requirements where that is true. With the earlier evidence and its own earlier answer in context (BSRA 100.0; 0.0 points against a prompt without that history) the criterion was not met: excluding a loss of 5 points was not established. The model recognised 30 of 30 real changes. Not confirmed, or not tested: the first comparison following the point estimate (not tested); errors leaning to the intervention (not tested); revision with the history in context (not confirmed). This measures one failure and its remedy in one small model; it is not a clinical evaluation.
+
+_264 words._
