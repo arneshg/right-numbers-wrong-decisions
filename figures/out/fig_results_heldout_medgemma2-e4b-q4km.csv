@@ -1,0 +1,36 @@
+panel,way,preservation,revision,preservation_low,preservation_high,revision_low,revision_high,position,correct,n,tokens,correct_pct,low,high,unfinished
+A,never change,100.0,0.0,,,,,,,,,,,,
+A,"always ""comparator""",41.4,25.25,,,,,,,,,,,,
+A,"always ""insufficient""",49.3,63.37,,,,,,,,,,,,
+A,"always ""intervention""",9.3,11.39,,,,,,,,,,,,
+A,Default format,58.14,67.82,51.68,61.8,59.92,76.53,,,,,,,,
+A,Each condition written,99.53,100.0,98.59,100.0,100.0,100.0,,,,,,,,
+A,Numbers side by side,74.88,84.65,69.54,78.81,79.19,91.38,,,,,,,,
+A,Reasoning field first,61.4,68.32,56.2,67.35,60.41,75.47,,,,,,,,
+B,Default format,,,,,,,E,63.0,63.0,,,,,
+B,Each condition written,,,,,,,E,63.0,63.0,,,,,
+B,Numbers side by side,,,,,,,E,63.0,63.0,,,,,
+B,Reasoning field first,,,,,,,E,63.0,63.0,,,,,
+B,Default format,,,,,,,A,14.0,60.0,,,,,
+B,Each condition written,,,,,,,A,59.0,60.0,,,,,
+B,Numbers side by side,,,,,,,A,58.0,60.0,,,,,
+B,Reasoning field first,,,,,,,A,53.0,60.0,,,,,
+B,Default format,,,,,,,B,38.0,38.0,,,,,
+B,Each condition written,,,,,,,B,38.0,38.0,,,,,
+B,Numbers side by side,,,,,,,B,38.0,38.0,,,,,
+B,Reasoning field first,,,,,,,B,34.0,38.0,,,,,
+B,Default format,,,,,,,D,236.0,242.0,,,,,
+B,Each condition written,,,,,,,D,241.0,242.0,,,,,
+B,Numbers side by side,,,,,,,D,242.0,242.0,,,,,
+B,Reasoning field first,,,,,,,D,209.0,242.0,,,,,
+B,Default format,,,,,,,C,36.0,229.0,,,,,
+B,Each condition written,,,,,,,C,229.0,229.0,,,,,
+B,Numbers side by side,,,,,,,C,92.0,229.0,,,,,
+B,Reasoning field first,,,,,,,C,43.0,229.0,,,,,
+C,default format,,,,,,,,,60.0,51.9,68.33,54.35,78.48,0.0
+C,each condition written,,,,,,,,,60.0,83.37,100.0,100.0,100.0,0.0
+C,reasoning field first,,,,,,,,,60.0,122.67,80.0,70.33,90.74,0.0
+C,free-form answer,,,,,,,,,60.0,201.45,93.33,84.78,98.61,0.0
+C,"same object, no grammar",,,,,,,,,60.0,76.42,66.67,56.0,77.05,1.0
+C,"reasoning mode, greedy",,,,,,,,,60.0,1012.63,85.0,71.99,93.9,7.0
+C,"reasoning mode, sampled",,,,,,,,,60.0,827.95,100.0,100.0,100.0,0.0

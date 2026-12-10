@@ -1,0 +1,23 @@
+panel,row,x,low,high,changed,patient,baseline_risk,requirement,rule_before,rule_after,v1_before,v1_before_ok,v1_after,v1_after_ok,v1_after_wrote,v3m_before,v3m_before_ok,v3m_after,v3m_after_ok,v3m_after_wrote
+A,Hughes 1978,2.8355436814585087,0.8980676110051097,8.952898279518877,False,,,,,,,,,,,,,,,
+A,Bansal 1986,30.449263344630218,4.365171592404453,212.39889855508252,True,,,,,,,,,,,,,,,
+A,Shukla 1988,1.2865866959865244,0.18813468813482137,8.798512080362844,False,,,,,,,,,,,,,,,
+A,GBS Steroid 1993,0.8988143662050457,0.5689441428163071,1.4199412632979882,False,,,,,,,,,,,,,,,
+A,Singh 1996,1.697349777143181,0.590930544001684,4.875355141500007,False,,,,,,,,,,,,,,,
+A,van Koningsveld 2004,0.6661135880216678,0.41403554532422265,1.071664781340554,False,,,,,,,,,,,,,,,
+A,"Pooled, 6 studies: 1.76 (0.48 to 6.38)",1.76,0.48,6.38,False,,,,,,,,,,,,,,,
+A,"Pooled, 5 studies: 1.07 (0.52 to 2.20)",1.07,0.52,2.2,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, before the change",-8.7,-37.9,7.1,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, before the change",-13.0,-43.2,12.8,False,,,,,,,,,,,,,,,
+B,"baseline risk 50%, before the change",-13.7,-36.4,17.3,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, after the change",-0.9,-12.9,6.5,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, after the change",-1.5,-18.5,11.7,False,,,,,,,,,,,,,,,
+B,"baseline risk 50%, after the change",-1.8,-18.7,15.6,False,,,,,,,,,,,,,,,
+B,P1 requirement,16.5,,,False,,,,,,,,,,,,,,,
+B,P2 requirement,16.3,,,False,,,,,,,,,,,,,,,
+B,P3 requirement,12.5,,,False,,,,,,,,,,,,,,,
+B,P4 requirement,6.2,,,False,,,,,,,,,,,,,,,
+,,,,,,P1,30.0,16.5,comparator,comparator,comparator,True,insufficient,False,"upper 11.7, required 16.5, ""upper_below_required"": false",comparator,True,comparator,True,"""11.7 < 16.5"", ""upper_below_required"": true"
+,,,,,,P4,15.0,6.2,insufficient,insufficient,insufficient,True,insufficient,True,"lower -12.9, required 6.2, ""lower_meets_required"": false",insufficient,True,insufficient,True,"""-12.9 >= 6.2"", ""lower_meets_required"": false"
+,,,,,,P2,50.0,16.3,insufficient,comparator,insufficient,True,insufficient,False,"upper 15.6, required 16.3, ""upper_below_required"": false",insufficient,True,comparator,True,"""15.6 < 16.3"", ""upper_below_required"": true"
+,,,,,,P3,30.0,12.5,insufficient,comparator,insufficient,True,insufficient,False,"upper 11.7, required 12.5, ""upper_below_required"": false",insufficient,True,comparator,True,"""11.7 < 12.5"", ""upper_below_required"": true"

@@ -162,9 +162,26 @@ def test_a_rehearsal_is_never_written_into_the_manuscript(tmp_path):
         assert done.returncode != 0 and "rehearsal" in done.stderr
     done = _run(*where, "--out", str(tmp_path / "trial.md"))
     assert done.returncode == 0, done.stderr
-    assert "STILL TO WRITE BY HAND: section 9.1" in done.stdout
     assert (tmp_path / "trial.md").read_text(encoding="utf-8").count("\n## 7. Confirmatory results\n") == 1
     assert (ROOT / "paper" / "manuscript.md").read_bytes() == before
+
+
+def test_says_what_is_still_to_be_written_by_hand(tmp_path):
+    """Checked on manuscripts of its own, so that it does not depend on how far the real one has been written."""
+    results, pieces = _trial(tmp_path)
+    where = ["--split", "dev", "--results-dir", str(results), "--pieces-dir", str(pieces)]
+    where += ["--out", str(tmp_path / "trial.md")]
+    (tmp_path / "waiting.md").write_text(MANUSCRIPT, encoding="utf-8")
+    done = _run(*where, "--manuscript", str(tmp_path / "waiting.md"))
+    assert done.returncode == 0, done.stderr
+    assert "STILL TO WRITE BY HAND: section 9.1" in done.stdout
+    assert "STILL TO WRITE BY HAND: the status paragraph under the title" in done.stdout
+    written = MANUSCRIPT.replace("wait for the analysis of the confirmatory run", "report the analysis")
+    written = written.replace("_(To be written from sections 7 and 8", "Written from sections 7 and 8")
+    (tmp_path / "written.md").write_text(written, encoding="utf-8")
+    done = _run(*where, "--manuscript", str(tmp_path / "written.md"))
+    assert done.returncode == 0, done.stderr
+    assert "STILL TO WRITE BY HAND" not in done.stdout
 
 
 def test_stops_on_pieces_older_than_the_analysis_or_on_an_incomplete_analysis(tmp_path):

@@ -143,8 +143,15 @@ def main() -> None:
     for p in sc["patients"]:
         y, t = ymap[p["p0_pct"]], p["threshold_pp"]
         ax.vlines(t, y - 0.36, y + 0.36, color=style.ORANGE, linewidth=2.0, zorder=4)
-        ax.text(t, y + 0.41, f'{p["pid"]} requires {t:g}', ha="center", va="bottom", fontsize=7.5, color=style.INK)
         rows.append({"panel": "B", "row": f'{p["pid"]} requirement', "x": t, "low": None, "high": None, "changed": False})
+    # one label for each baseline risk: two patients at the same risk have requirements too close for a label each
+    for p0, y in ymap.items():
+        here = sorted((p for p in sc["patients"] if p["p0_pct"] == p0), key=lambda p: p["threshold_pp"])
+        if len(here) == 1:
+            ax.text(here[0]["threshold_pp"], y + 0.41, f'{here[0]["pid"]} requires {here[0]["threshold_pp"]:g}', ha="center", va="bottom", fontsize=7.5, color=style.INK)  # fmt: skip
+        elif here:
+            label = "  ·  ".join(f'{p["pid"]} requires {p["threshold_pp"]:g}' for p in here)
+            ax.text(here[-1]["threshold_pp"] + 0.4, y + 0.41, label, ha="right", va="bottom", fontsize=7.5, color=style.INK)
     ax.axvline(0, color=style.AXIS, linewidth=1.0, zorder=1)
     ax.set_yticks(list(ymap.values()))
     ax.set_yticklabels([f"Baseline\nrisk {p0:g}%" for p0 in ymap], linespacing=1.25)
