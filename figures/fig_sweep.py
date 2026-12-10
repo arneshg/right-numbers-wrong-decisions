@@ -78,7 +78,7 @@ def main() -> None:
     ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), handlelength=1.6, borderaxespad=0.2)
     mid = a_pos[a_pos.position == "L to P (upper half)"]
     if len(mid):
-        ax.annotate(f"{mid.pct.iloc[0]:.0f}% where the\nrule says false", xy=(mid.x.iloc[0], mid.pct.iloc[0]), xytext=(1.42, 52),
+        ax.annotate(f"{mid.pct.iloc[0]:.0f}% in this bin,\nwhere the rule says false", xy=(mid.x.iloc[0], mid.pct.iloc[0]), xytext=(1.42, 52),
                     color=style.INK_2, fontsize=8, ha="left", va="center",
                     arrowprops={"arrowstyle": "-", "color": style.MUTED, "linewidth": 0.7, "shrinkB": 5})  # fmt: skip
 
@@ -89,7 +89,7 @@ def main() -> None:
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0), handlelength=1.6, borderaxespad=0.2)
     far = b_all[b_all.position == "above U (far)"]
     if len(far):
-        ax.annotate(f"{far.pct.iloc[0]:.0f}% where the\nrule says true", xy=(far.x.iloc[0], far.pct.iloc[0]), xytext=(3.04, 52),
+        ax.annotate(f"{far.pct.iloc[0]:.0f}% in this bin,\nwhere the rule says true", xy=(far.x.iloc[0], far.pct.iloc[0]), xytext=(3.04, 52),
                     color=style.INK_2, fontsize=8, ha="right", va="center",
                     arrowprops={"arrowstyle": "-", "color": style.MUTED, "linewidth": 0.7, "shrinkB": 5})  # fmt: skip
 
