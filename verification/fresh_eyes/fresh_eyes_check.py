@@ -1,3 +1,4 @@
+# ruff: noqa  (kept as the reviewing agent wrote it; see REPORT.md)
 """ClinRevise: independent re-implementation of the reference values from the written specification.
 
 Self-contained. Imports nothing from the repository. Reads only
