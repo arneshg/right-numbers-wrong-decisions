@@ -44,7 +44,7 @@
 - Requirement between lower limit and point estimate: default 3 of 14 correct
 - Requirement above the upper limit: default 1 of 47 correct
 
-> Notes (about 35 seconds): This is the interesting part. The model reads the numbers correctly and its decision follows its own comparisons; the comparisons are wrong in a specific way. It asks whether the result is significant and whether the point estimate clears the requirement: the answer tracks the point estimate, not the limit the rule names.
+> Notes (about 35 seconds): This is the interesting part. The model reads the numbers correctly and its decision follows its own comparisons; the comparisons are wrong in a specific way. On development topics it read the first comparison as 'significant, and the point estimate clears the requirement'; on held-out material that description was not confirmed in full, and the slide shows what was.
 
 ## Slide 6. Revision in context, and other models
 

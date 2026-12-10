@@ -206,7 +206,7 @@ def talk(fd: Findings) -> str:
                   + (" That held again on fresh controlled numbers." if rep and rep.get("met") else "")
                   if S.get("H2", {}).get("met") and rep and rep.get("met") else
                   "On development topics it read the first comparison as 'significant, and the point estimate clears the requirement'; on held-out material that description was "
-                  "not confirmed in full, and the slide shows what was.")),
+                  "not confirmed in full, and the slide shows what was."))),
         slide(6, "Revision in context, and other models", [fd.h5(), fd.others_text() or "No other model was analysed.",
                                                           f"Changes recognised: {S.get('recognition', {}).get('changes_recognised', ['?', '?'])[0]} of {S.get('recognition', {}).get('changes_recognised', ['?', '?'])[1]}"],
               "With its own earlier answer in context, does the model anchor? And is this a property of one file or of the medical tuning? The other two models were only probed, and the readings were fixed before the run."),
