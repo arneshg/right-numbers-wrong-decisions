@@ -127,7 +127,8 @@ for each model is written to that model's run-info file.
   "intervention", "comparator", "insufficient") when it follows the probe's prefill. A probe in which that rule
   names no token for a label, or one token for two labels, keeps the frozen names, is listed in the run-info, and
   is counted by the gate and by the read-out check of section 4. For the files of the MedGemma and Gemma 4
-  tokenizer (A, A0, A0R, S, G) the rule has to give back the frozen names on every probe, or the run stops.
+  tokenizer (A, A0, A0R, S, G) the rule has to give back the frozen names on every probe, or the run stops when it
+  reaches that stage. The rule is applied at the start of each stage with probes, after free generation has run.
 - **T1, the token limit.** The frozen limits of an answer (160, 220, 280 tokens) were set for the MedGemma
   tokenizer, and under the grammar an answer ends by itself. For the five other models every limit is doubled, so
   that a tokenizer that writes the same answer in more tokens is not cut; the files of the MedGemma tokenizer keep
@@ -254,7 +255,9 @@ judgement.
 The extension has two primary hypotheses, one for each question. Each is tested one-sided at 1.25%, so that the
 chance of a false confirmation among the two is at most 2.5%. Within a family the further hypotheses are taken in
 the order given, each at the level of its primary and only if every one before it was confirmed; the rest is
-reported without a test. A hypothesis that is not confirmed is reported as such in the same table. One-sided 1.25%
+reported with its intervals and marked "not tested". A hypothesis that is not confirmed is reported as such in the
+same table, and one whose quantity cannot be computed (too few units, an interval end that is not a number) is
+"not tested", with the reason. One-sided 1.25%
 means the lower end of a 97.5% interval, with 20,000 resamples.
 
 With that order the chance of a false licence within a family is bounded by the level of its primary, 1.25%, and
@@ -271,7 +274,7 @@ license no sentence about a hypothesis.
 - **Q2.** Hypotheses H2 and H3 of the frozen protocol, with their criteria unchanged (each one-sided at 0.625%, as
   frozen), on the full-precision sweep. Q2 is confirmed only if both are. Licensed: the frozen study's sentences
   for H2 and H3, "at full precision". Needs: the gate passed by arm A and its sweep complete; otherwise Q2 is "not
-  tested", and Q3 is then reported without a test. The same two analyses of the control's sweep are reported
+  tested", and Q3 is then marked "not tested". The same two analyses of the control's sweep are reported
   beside it as description.
 - **Q3 (equivalence, reported with its intervals; no further claim rests on it).** For v1, and then for v3m: the
   97.5% interval of the paired difference in BSRA between full precision and the 4-bit conversion lies inside −5 to
@@ -290,8 +293,9 @@ the paper says so in its abstract; that sentence is written only if the control 
 verdict is not "applies the rule" and A0's own difference v3m minus v1 has its lower end above zero under both units
 at the family's level, 97.5%), and if the control shows what arm A shows, the sentence is "the frozen study's
 findings did not reproduce on this machine; precision is not what differs". The verdicts read here are those after
-the read-out check of section 4. The analysis computes and stores this reading. Anything else is reported as it
-stands, with no reading. The frozen study's own
+the read-out check of section 4. The analysis computes and stores this reading once arm A and the control are
+both closed; the unit minimum applies to the control's difference, and a Q1 that is "not tested", or a control
+whose difference cannot be computed, gives no reading. Anything else is reported as it stands, with no reading. The frozen study's own
 verdict was "no conclusion", so "same pattern" can be reached at full precision only if the replication conditions
 hold there although they did not in the 4-bit file: a faithful replication (Q1 confirmed, "no conclusion") licenses
 the sentences of Q1, Q2 and Q3 as they come out, and nothing more.
@@ -331,7 +335,7 @@ paired differences A0R against A0, S against A0 and G against A, each as descrip
 arm G: if in the base model the 95% interval of v3m minus v1 has its lower end above zero under both units, the
 paper says "the default format's failure and its repair are also present in the base model; nothing found here is
 specific to medical tuning"; if not, it reports what the base model does and makes no claim about tuning. The
-analysis computes and stores this sentence.
+analysis computes and stores this sentence, with the unit minimum.
 
 ## 6. Gates and stopping rules
 
@@ -354,7 +358,8 @@ analysis computes and stores this sentence.
   is closed; family A until arm A has its answers and either its sweep and gate PASS or gate FAIL, and A0 its
   answers, or they are closed. Until then it reports, for each model, rows per stage, the sessions counted and
   whether it is closed, and nothing about outcomes. A stage is complete when every planned request has a row; a
-  row of an unplanned request is counted and reported.
+  row of an unplanned request is counted, reported and left out of the analysis. While a family is open the
+  output shows, for each model, whether a gate verdict exists, not what it is.
 - X1 is the average over the models whose answers are complete, with that number stated. If fewer than three other
   models are complete, X1 is not tested and family B is reported descriptively.
 - An answer that is not a valid object counts as wrong, as in the frozen study.

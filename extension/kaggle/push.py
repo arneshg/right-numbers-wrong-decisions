@@ -114,21 +114,24 @@ def code() -> None:
 
 
 def stamp_or_stop(heldout: bool) -> str:
-    """The uploaded archive's stamp; for a held-out session it has to be this commit, clean, with the same content."""
+    """The uploaded archive's stamp. For a held-out session the archive has to have been made from a clean tree and hold
+    exactly the tracked files as they are now, with no uncommitted change; a later commit that touches nothing that
+    is uploaded (the ledger, fetched outputs, the paper) does not require a new upload.
+    """
     if not (BUILD / "CODE_SHA256").exists():
         sys.exit("no code was uploaded from this machine: run 'push.py code' first")
     stamp = (BUILD / "CODE_SHA256").read_text(encoding="utf-8").strip()
     problems = []
     if stamp.split(" ")[0] != content_hash(tracked()):
         problems.append("the tracked files differ from the uploaded archive")
-    if f"git_head={head()}" not in stamp:
-        problems.append("the archive was made from another commit")
     if "dirty=0" not in stamp or dirty():
         problems.append("uncommitted changes in the uploaded paths")
     if problems and heldout:
         sys.exit("held-out session refused: " + "; ".join(problems) + ". Commit, run 'push.py code', then start it.")
     for x in problems:
         print(f"note (development session): {x}")
+    if f"git_head={head()}" not in stamp:
+        print("note: the archive was made at an earlier commit with the same uploaded content")
     return stamp
 
 
@@ -266,20 +269,26 @@ def fetch(args: argparse.Namespace) -> None:
     for p in tmp.rglob("llama_bin.tar.gz"):
         if not args.keep_server:
             p.unlink()
-    shutil.rmtree(session, ignore_errors=True)
-    shutil.copytree(tmp, session)
-    shutil.rmtree(tmp, ignore_errors=True)
-    # what the session says it wrote, against what arrived
-    summary = json.loads((session / "session_summary.json").read_text(encoding="utf-8")) if (session / "session_summary.json").exists() else {}
+    # what the session says it wrote, against what arrived; checked before anything is put in place
+    status = sh(KAGGLE, "kernels", "status", f"{user()}/clinrevise-ext-{args.name}", check=False)
+    if not any(w in status for w in ("COMPLETE", "ERROR", "CANCEL")):
+        sys.exit(f"the session has not ended ({status[-120:]}); nothing was put in place")
+    if not (tmp / "session_summary.json").exists() and not (tmp / "mech_summary.json").exists():
+        # a session that ended before it wrote its summary (it died in set-up): recorded as such, so that it counts and closes
+        (tmp / "session_summary.json").write_text(json.dumps({"config": {"name": args.name}, "models": {}, "stopped": f"the session wrote no summary; platform status: {status[-200:]}"}, indent=1), encoding="utf-8")
+    summary = json.loads((tmp / "session_summary.json").read_text(encoding="utf-8")) if (tmp / "session_summary.json").exists() else {}
     short = []
     for rec in (summary.get("models") or {}).values():
         for name, n in (rec.get("rows") or {}).items():
-            p = session / "runs" / name
+            p = tmp / "runs" / name
             got = sum(1 for x in open(p, encoding="utf-8") if x.strip()) if p.exists() else 0
             if got < n:
                 short.append(f"{name}: {got} of {n} rows")
     if short:
-        sys.exit(f"the download is incomplete ({'; '.join(short)}); nothing was merged. Fetch again with --again.")
+        sys.exit(f"the download is incomplete ({'; '.join(short)}); nothing was put in place or merged. Fetch again.")
+    shutil.rmtree(session, ignore_errors=True)
+    shutil.copytree(tmp, session)
+    shutil.rmtree(tmp, ignore_errors=True)
     outcomes = {t: r.get("outcome") for t, r in (summary.get("models") or {}).items()}
     if (summary.get("config") or {}).get("split") != "heldout":  # a rehearsal is read from its own folder (extension/dev_facts.py) and merged nowhere
         print(f"fetched {args.name} (development): kept under {session.relative_to(ROOT)}, merged nowhere\noutcomes: {json.dumps(outcomes, indent=1)}\n"
