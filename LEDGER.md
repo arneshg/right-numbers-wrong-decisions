@@ -1113,7 +1113,7 @@ paused the model server six times between 08:28 and 08:47, each time for under a
 3 GB limit once, critical memory pressure otherwise), and resumed it. No step was stopped and no row was lost;
 download caches and finished scratch files were removed to restore the margin (free disk 4.4 to 5.1 GB afterwards).
 
-### Second pass on the reader-facing generators, and a trace of the manuscript's numbers (2026-12-10, 13:30 to 14:40)
+### Second pass on the reader-facing generators, and a trace of the manuscript's numbers (2026-12-10, 13:30 to 14:20)
 
 The account's usage limit cut off the first re-check of the rewritten generators and a first trace of the
 manuscript's numbers at about 09:35, before either had reported; one of the three agents had kept notes, from which
