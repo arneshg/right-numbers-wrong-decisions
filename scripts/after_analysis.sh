@@ -5,6 +5,9 @@
 #
 #     bash scripts/after_analysis.sh            # the held-out run (refuses until its analysis is complete)
 #     bash scripts/after_analysis.sh dev        # the same steps on the rehearsal, as a trial
+#     bash scripts/after_analysis.sh heldout --amended   # from an amended analysis stored beside the frozen one; every
+#                                                        # piece then says so. Without the switch the generators stop
+#                                                        # if such a file exists, so that it cannot be passed over.
 #
 # It stops at the first step that fails and says which. The worked example of the held-out run was fixed by a rule
 # on reference values before any output was opened (figures/pick_case.py; ledger, 2026-12-10).
@@ -12,6 +15,11 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SPLIT=${1:-heldout}
+AMENDED=${2:-}
+if [ -n "$AMENDED" ] && [ "$AMENDED" != "--amended" ]; then
+  echo "usage: bash scripts/after_analysis.sh [heldout|dev] [--amended]" >&2
+  exit 2
+fi
 FMT=v3m
 TAG=medgemma2-e4b-q4km
 PY=../.venv/bin/python
@@ -46,16 +54,16 @@ if json.loads(p.read_text()).get("complete") is not True:
 print(f"analysis complete: {p}")
 EOF
 
-step $PY paper/results_tables.py --split "$SPLIT" --fmt $FMT
-step $PY paper/section7.py --split "$SPLIT" --fmt $FMT
+step $PY paper/results_tables.py --split "$SPLIT" --fmt $FMT $AMENDED
+step $PY paper/section7.py --split "$SPLIT" --fmt $FMT $AMENDED
 step $PY figures/fig_results.py --split "$SPLIT" --fmt $FMT
 if [ "$SPLIT" = heldout ]; then
   step $PY figures/fig_case.py $CASE $FMT "runs/confirm_${SPLIT}_items_${TAG}.jsonl"
   step $PY figures/fig_sweep.py $TAG "held-out topics" confirm_heldout_sweep
 fi
 # the summary and the talk describe the worked example from the table fig_case wrote, so they come after the figures
-step $PY paper/summary.py --split "$SPLIT" --fmt $FMT --case $CASE
-step $PY paper/outreach.py --split "$SPLIT" --fmt $FMT --case $CASE
+step $PY paper/summary.py --split "$SPLIT" --fmt $FMT --case $CASE $AMENDED
+step $PY paper/outreach.py --split "$SPLIT" --fmt $FMT --case $CASE $AMENDED
 if [ "$SPLIT" = heldout ]; then
   step $PY demo/build.py --split "$SPLIT" --fmt $FMT --first $CASE
 else

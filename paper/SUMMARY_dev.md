@@ -59,14 +59,14 @@ Three further conclusions were pre-specified, each drawn only if every one befor
 - “writing the condition is what helps”: licensed.
 - “under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not”: criterion not met.
 
-**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what each claims is in the next section):
+**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what H2 to H4 claim is in the next section):
 
 - **H2**, the lower-limit check on real evidence: not tested (fewer than 20 units in one of the three groups of requirements).
 - **H3**, the upper-limit check affirmed for fewer than half of the requirements above the upper limit: criterion met on development topics.
 - **H4**, errors on items with insufficient evidence leaning to the intervention: not tested (fewer than 30 such errors).
 - **H5**, revision with the history in context: criterion not met on development topics.
 
-H5 in numbers: with the history in context the written-condition format scored a BSRA of 100.0; the difference from a prompt without it was 0.0 points; the answer built only from the kind of update and the earlier decision scores 56.9.
+With the earlier evidence, its own earlier answer and the update notice in context, the written-condition format scored a BSRA of 100.0; the difference from a prompt without that history was 0.0 points. Verdict on H5: criterion not met on development topics, because a loss of 5 points of BSRA could not be excluded (too few units contribute to decide it).
 
 **Replication on a second set of controlled intervals** (the author's numbers, fixed before any probe of it; no error rate): no result in the summary.
 

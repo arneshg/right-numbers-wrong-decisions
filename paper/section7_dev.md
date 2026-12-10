@@ -4,7 +4,7 @@ _Trial of the generator on the development rehearsal. These are not confirmatory
 
 ### 7.1 The run
 
-144 patients in 30 evidence clusters and 36 source reviews; the confirmatory stages were complete. Stages started between 2026-12-09 09:33:44 and 2026-12-09 20:48:43 under plan `eb73af1bc82ec196…`. Invalid answers at the revised version: default format (v1) 0, written-condition format (v3m) 0, same numbers side by side (v3mn) 0, reasoning field first (v1r) 0 (an invalid answer counts as wrong).
+144 patients in 30 evidence clusters and 36 source reviews; the confirmatory stages were complete. Stages started between 2026-12-09 09:33:44 and 2026-12-09 20:48:43 under 2 DIFFERENT plans (`eb73af1bc82ec196…`, `c7df462146d9a3f9…`). Invalid answers at the revised version: default format (v1) 0, written-condition format (v3m) 0, same numbers side by side (v3mn) 0, reasoning field first (v1r) 0 (an invalid answer counts as wrong).
 
 ### 7.2 The primary hypothesis and the sentences it licenses
 
@@ -37,7 +37,7 @@ The differences behind them (95%): v3m minus v1r 29.2 (21.0 to 38.4); by review 
 | D: between the point estimate and the upper limit | 62 | 62 (100.0%; forecast 95 to 100%) | 62 (100.0%; forecast 95 to 100%) |
 | C: above the upper limit | 47 | 1 (2.1%; forecast 0 to 25%) | 47 (100.0%; forecast 90 to 100%) |
 
-The BSRA of the default format is 61.8, inside the range of 54 to 68 on which protocol section 8 decides (its table implies 53.8 to 67.5). Every position is inside its forecast range for both formats.
+The BSRA of the default format is 61.8, inside the range of 55.5 to 68.8 that the forecast table gives for the development sample (protocol section 8). Every position is inside its forecast range for both formats.
 
 **H2** (comparison a, “lower limit ≥ requirement”, on real evidence). Not tested (fewer than 20 units in one of the three groups of requirements). Counts: the share of requirements at which comparison a is wrongly affirmed with the lower limit above zero and the requirement at or below the point estimate (p_in): 119 of 136; with the requirement above the point estimate (p_out): 31 of 99; as p_in but with the lower limit not above zero (p_gate): 1 of 116.
 
@@ -49,21 +49,17 @@ First failing step of each wrong answer: v1: comparison b 46, comparison a 11; v
 
 ### 7.4 Revision with the history in context
 
-**H5.** Under v3m, with the earlier evidence, the model's own earlier answer and the notice in context: BSRA 100.0; by review 100.0 (98.75%); sequential minus fresh 0.0; by review 0.0 (98.75%); beside it at 95%: revision 0.0, preservation 0.0; 0 items differ. The answer built from the kind of update and the earlier decision alone scores 56.9. Criterion (i), BSRA above that answer: met (all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625). Criterion (ii), a loss of 5 points of BSRA excluded: not met (30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided). Criterion not met on development topics.
+**H5.** Under v3m, with the earlier evidence, the model's own earlier answer and the notice in context: BSRA 100.0; by review 100.0 (98.75%); sequential minus fresh 0.0; by review 0.0 (98.75%); beside it at 95%: revision 0.0, preservation 0.0, decisions correct over all items 0.0; 0 items differ. The answer built from the kind of update and the earlier decision alone scores 56.9. Criterion (i), BSRA above that answer: met (all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625). Criterion (ii), a loss of 5 points of BSRA excluded: not met (30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided). Criterion not met on development topics.
 
 For the default format (reported, no test; 95% intervals): BSRA 66.1 (58.2 to 73.5) in sequence; sequential minus fresh 4.3 (0.5 to 11.1) (revision 4.7 (0.0 to 15.4), preservation 4.0 (0.9 to 8.2)); 8 items differ.
 
 ### 7.5 The functional form on new numbers
 
-The replication has no result in the summary.
+The second controlled set is not part of a rehearsal.
 
 ### 7.6 Two other models (probes only)
 
-- this model (`medgemma2-e4b-q4km`): **no conclusion** (the controlled intervals or the probes are missing).
-- a second 4-bit conversion of MedGemma 2 E4B (`medgemma2-e4b-udq4kxl`): **result missing**.
-- the Gemma 4 E4B base model (`gemma4-e4b-udq4kxl`): **result missing**.
-
-By the readings protocol section 2 fixed, no conclusion is drawn from the other models.
+The two other models are not part of a rehearsal.
 
 ### 7.7 Reported without a test
 
@@ -78,4 +74,6 @@ By the readings protocol section 2 fixed, no conclusion is drawn from the other 
 | same items, v1r | 8 of 10 |  | 118 |
 
 Recognition of the change: notices that changed the evidence 30 of 30, control notices 6 of 6, kind 36 of 36; decisions a missed change would leave stale: 0.
+
+Reported by the analysis and not tabulated here: results by kind of update and by position of the “insufficient” line, the steps of each format in free generation and in probes, the smallest probability the probes put on the candidate answers, and the further probes of the second controlled set. They are in `results/confirm_dev_report_medgemma2-e4b-q4km.txt` and `paper/tables_dev.md`.
 

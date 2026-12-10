@@ -26,6 +26,8 @@ rt = fx.rt
 # protocol section 8: decision correct by position, v1 and the chosen format (lower, upper), written before the rehearsal
 FORECAST = {"v1": {"A": (0.0, 0.25), "B": (0.95, 1.0), "C": (0.0, 0.25), "D": (0.95, 1.0), "E": (0.95, 1.0)},
             "F": {"A": (0.90, 1.0), "B": (0.95, 1.0), "C": (0.90, 1.0), "D": (0.95, 1.0), "E": (0.95, 1.0)}}  # fmt: skip
+FORECAST_BSRA_DEV = (0.555, 0.688)  # what the same table gives for the development sample (protocol section 8)
+FORECAST_BSRA_F = 0.928  # the least BSRA the table gives for the format under test on the held-out items
 FORECAST_BSRA_V1 = (0.54, 0.68)  # the range protocol section 8 decides on; its table implies 53.8 to 67.5 on the held-out items
 POSITION_NAMES = {"A": "between the lower limit and the point estimate, lower limit above zero", "B": "the same, lower limit not above zero",
                   "C": "above the upper limit", "D": "between the point estimate and the upper limit", "E": "at or below the lower limit"}  # fmt: skip
@@ -50,7 +52,11 @@ def run_facts(runs_dir: Path, split: str, tag: str) -> str:
             rows.append(row)
     if not rows:
         return ""
+    plans = list(dict.fromkeys(r["plan_sha256"] for r in rows))
     first, last = rows[0], rows[-1]
+    if len(plans) > 1:  # stages started under different plans: said, not hidden behind the first
+        return (f"Stages started between {first['started']} and {last['started']} under {len(plans)} DIFFERENT plans ("
+                + ", ".join(f"`{h[:16]}…`" for h in plans) + ").")  # fmt: skip
     return f"Stages started between {first['started']} and {last['started']} under plan `{first['plan_sha256'][:16]}…`."
 
 
@@ -80,7 +86,7 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
         f"{S['items']['n']} patients in {units['clusters']} evidence clusters and {units['reviews']} source reviews; the confirmatory stages were complete.",
         run_facts(runs_dir, split, tag),
         (f"Invalid answers at the revised version: {', '.join(f'{names.get(k, k)} {v}' for k, v in invalid.items())} (an invalid answer counts as wrong)." if invalid else ""),
-        ("The analysis confirmed before reading any output that every file and input the plan hashed was unchanged." if fa.get("as_frozen") else fd.amended_note() if fa else ""),
+        ("The analysis confirmed before reading any output that every file and input the plan hashed was unchanged." if fa.get("as_frozen") else fd.amended_note()),
     ] if x) + "\n")  # fmt: skip
 
     # ---------------------------------------------------------------- H1
@@ -110,8 +116,11 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
     out.append(heading("Where the default format goes wrong, against the forecast"))
     pos = S.get("by_position", {})
     rows, misses = [], {"v1": [], "F": []}
+    absent = []
     for k in ("E", "A", "B", "D", "C"):
-        if k not in pos:
+        if k not in pos or not pos[k].get("n"):
+            absent.append(k)
+            rows.append([f"{k}: {POSITION_NAMES[k]}", 0, "no items", "no items"])
             continue
         n = pos[k]["n"]
         cells = [f"{k}: {POSITION_NAMES[k]}", n]
@@ -125,14 +134,26 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
         rows.append(cells)
     out.append(rt.table(["Position of the requirement", "n", "v1 correct", f"{F} correct"], rows))
     b1 = S["v1"]["bsra"]["cluster"][0]
-    inside = FORECAST_BSRA_V1[0] <= b1 <= FORECAST_BSRA_V1[1]
-    text = (f"\nThe BSRA of the default format is {pct1(b1)}, {'inside' if inside else 'OUTSIDE'} the range of 54 to 68 on which protocol section 8 decides (its table "
-            "implies 53.8 to 67.5)" + ("." if inside else "; in that respect the development account of the default format was wrong."))  # fmt: skip
+    if split == "heldout":
+        lo_f, hi_f = FORECAST_BSRA_V1
+        inside = lo_f <= b1 <= hi_f
+        text = (f"\nThe BSRA of the default format is {pct1(b1)}, {'inside' if inside else 'OUTSIDE'} the range of 54 to 68 on which protocol section 8 decides (its table "
+                "implies 53.8 to 67.5)" + ("." if inside else "; in that respect the development account of the default format was wrong."))  # fmt: skip
+        bf = S["F"]["bsra"]["cluster"][0]
+        text += (f" For format {F} the same table implies a BSRA of at least {100 * FORECAST_BSRA_F:.1f}; it is {pct1(bf)}"
+                 + ("." if bf >= FORECAST_BSRA_F else ", BELOW that."))  # fmt: skip
+    else:
+        lo_f, hi_f = FORECAST_BSRA_DEV
+        inside = lo_f <= b1 <= hi_f
+        text = (f"\nThe BSRA of the default format is {pct1(b1)}, {'inside' if inside else 'OUTSIDE'} the range of 55.5 to 68.8 that the forecast table gives for the "
+                "development sample (protocol section 8).")  # fmt: skip
     if misses["v1"]:
         text += f" Outside the forecast for the default format: {', '.join(misses['v1'])}; there the development account of the default format was wrong."
     if misses["F"]:
         text += f" Below the forecast for format {F}: {', '.join(misses['F'])}."
-    if not misses["v1"] and not misses["F"]:
+    if absent:
+        text += f" No items at: {', '.join('position ' + k for k in absent)}."
+    if not misses["v1"] and not misses["F"] and not absent:
         text += " Every position is inside its forecast range for both formats."
     out.append(text + "\n")
     H2, H3, H4 = S.get("H2", {}), S.get("H3", {}), S.get("H4", {})
@@ -169,11 +190,17 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
     H5 = S.get("H5", {})
     out.append(heading("Revision with the history in context"))
     if H5.get("evaluable"):
+        tested = H5.get("tested") is not False
+
+        def crit(flag: str) -> str:
+            return ("met" if H5[flag] else "not met") if tested else "not tested"
+
         out.append(f"**H5.** Under {F}, with the earlier evidence, the model's own earlier answer and the notice in context: BSRA {rt.both(H5['bsra_sequential'])} (98.75%); "
                    f"sequential minus fresh {rt.both(H5['minus_fresh'])} (98.75%); beside it at 95%: revision {rt.ci(H5['minus_fresh_revision'])}, preservation "
-                   f"{rt.ci(H5['minus_fresh_preservation'])}; {H5['discordant_items']} items differ. The answer built from the kind of update and the earlier decision alone scores "
-                   f"{pct1(H5['line'][2])}. Criterion (i), BSRA above that answer: {'met' if H5['above_line'] else 'not met'} ({H5['how']['above_line']}). Criterion (ii), a loss of "
-                   f"5 points of BSRA excluded: {'met' if H5['not_disturbed'] else 'not met'} ({H5['how']['not_disturbed']}). {fd.verdict(H5).capitalize()}.\n")  # fmt: skip
+                   f"{rt.ci(H5['minus_fresh_preservation'])}, decisions correct over all items {rt.ci(H5.get('minus_fresh_all_items', NAN3))}; {H5['discordant_items']} items "
+                   f"differ. The answer built from the kind of update and the earlier decision alone scores {pct1(H5['line'][2])}. Criterion (i), BSRA above that answer: "
+                   f"{crit('above_line')} ({H5['how']['above_line']}). Criterion (ii), a loss of 5 points of BSRA excluded: {crit('not_disturbed')} "
+                   f"({H5['how']['not_disturbed']}). {fd.verdict(H5).capitalize()}.\n")  # fmt: skip
     else:
         out.append(f"**H5.** {fd.verdict(H5).capitalize()}.\n")
     sv = S.get("sequential_v1", {})
@@ -200,14 +227,21 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
             b = rep["comparison_b"]
             out.append(f"Comparison b in the benchmark's wording (reported): affirmed where true {b['affirmed_where_true'][0]} of {b['affirmed_where_true'][1]}, "
                        f"where false {b['affirmed_where_false'][0]} of {b['affirmed_where_false'][1]}.\n")  # fmt: skip
+    elif split != "heldout":
+        out.append("The second controlled set is not part of a rehearsal.\n")
     else:
         out.append("The replication has no result in the summary.\n")
     arms = {k[len("controlled_"):]: v for k, v in S.items() if k.startswith("controlled_") and k != "controlled_v1"}
     if arms:
-        out.append("Wording arms (reported): " + "; ".join(f"{w}: the four conditions {'hold' if v['met'] else 'do not all hold'}" for w, v in sorted(arms.items())) + ".\n")
+        out.append("Wording arms (reported): " + "; ".join(f"{w} ({fx.ARMS.get(w, w)}): the four conditions {'hold' if v['met'] else 'do not all hold'}" for w, v in sorted(arms.items()))
+                   + ". By the reading fixed beforehand, where they hold under a wording the finding does not depend on what that wording changes, and where they fail it is "
+                   "stated for the benchmark's wording only." + (" " + fd.arms_restriction() if rep and rep.get("met") and fd.arms_restriction() else "") + "\n")  # fmt: skip
 
     # ---------------------------------------------------------------- the other models
-    if others:
+    if others and split != "heldout" and all(o is None for o in others.values()):
+        out.append(heading("Two other models (probes only)"))
+        out.append("The two other models are not part of a rehearsal.\n")
+    elif others:
         out.append(heading("Two other models (probes only)"))
         main = S.get("pattern", {})
         out.append(f"- this model (`{tag}`): **{fd.main_verdict()}**" + (f" ({main['why']})" if main.get("why") else "") + ".")
@@ -217,8 +251,16 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
                 continue
             pat = o.get("pattern", {})
             facts = {k: v for k, v in pat.items() if k not in ("verdict", "why")}
+
+            def show(v: object) -> str:
+                if isinstance(v, bool):
+                    return "yes" if v else "no"
+                if isinstance(v, float):
+                    return "n/a" if v != v else f"{v:.3f}"
+                return str(v)
+
             out.append(f"- {fx.OTHER.get(tag_, tag_)} (`{tag_}`): **{pat.get('verdict') or 'result missing'}**" + (f" ({pat['why']})" if pat.get("why") else "")
-                       + ("; " + ", ".join(f"{k.replace('_', ' ')} {v:.3f}" if isinstance(v, float) else f"{k.replace('_', ' ')} {v}" for k, v in facts.items()) if facts else "") + ".")  # fmt: skip
+                       + ("; " + ", ".join(f"{k.replace('_', ' ')} {show(v)}" for k, v in facts.items()) if facts else "") + ".")  # fmt: skip
         readings = fd.other_readings()
         out.append("\n" + ("By the readings protocol section 2 fixed: " + " and ".join(readings) + "; nothing here excludes 4-bit conversion in general as a cause."
                            if readings else "By the readings protocol section 2 fixed, no conclusion is drawn from the other models.") + "\n")  # fmt: skip
@@ -229,11 +271,25 @@ def section(S: dict, others: dict[str, dict | None], fmt: str, split: str, tag: 
     if res:
         rows = [[arm, f"{r['cost']['correct']} of {r['cost']['answers']}", r.get("unfinished", ""), f"{r['cost']['generated_tokens_mean']:.0f}"] for arm, r in res.items() if "cost" in r]
         out.append(rt.table(["On the reasoning subsample", "Decisions correct", "Unfinished", "New tokens, mean"], rows) + "\n")
+        n_plan = fx.planned(split, "think")
+        n_have = sum(r["cost"]["answers"] for arm, r in res.items() if "cost" in r and not arm.startswith("same items"))
+        if n_plan is not None and n_have != n_plan:
+            out.append(f"The plan holds {n_plan} calls for the further ways of answering; the summary holds {n_have} answers.\n")
+    else:
+        out.append("Reasoning subsample: no result in the summary.\n")
     rec = S.get("recognition")
     if rec:
+        n_plan = fx.planned(split, "recognition")
+        n_have = rec["changes_recognised"][1] + rec["controls_recognised"][1]
         out.append(f"Recognition of the change: notices that changed the evidence {rec['changes_recognised'][0]} of {rec['changes_recognised'][1]}, control notices "
                    f"{rec['controls_recognised'][0]} of {rec['controls_recognised'][1]}, kind {rec['kind_correct'][0]} of {rec['kind_correct'][1]}; decisions a missed change "
-                   f"would leave stale: {rec['stale_if_missed']}.\n")  # fmt: skip
+                   f"would leave stale: {rec['stale_if_missed']}."
+                   + (f" The plan holds {n_plan} recognition calls; the summary holds {n_have}." if n_plan is not None and n_have != n_plan else "") + "\n")  # fmt: skip
+    else:
+        out.append("Recognition of the change: no result in the summary.\n")
+    out.append(f"Reported by the analysis and not tabulated here: results by kind of update and by position of the “insufficient” line, the steps of each format in free "
+               f"generation and in probes, the smallest probability the probes put on the candidate answers, and the further probes of the second controlled set. They are in "
+               f"`results/confirm_{split}_report_{tag}.txt` and `paper/tables_{split}.md`.\n")  # fmt: skip
     return "\n".join(out) + "\n"
 
 
@@ -246,8 +302,11 @@ def main() -> None:
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     ap.add_argument("--runs-dir", type=Path, help="where the run-info file is (default: runs/ beside the default results, nothing for a trial on other summaries)")
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--amended", action="store_true", help="write the section from the amended analysis stored beside the frozen one")
     args = ap.parse_args()
-    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models)
+    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models, amended=args.amended)
+    if S.get("complete"):
+        fx.check(S, args.fmt)
     default_results = args.results_dir.resolve() == (ROOT / "results").resolve()
     runs_dir = args.runs_dir or (ROOT / "runs" if default_results else args.results_dir)  # a trial on stand-in summaries never opens the real run files
     text = section(S, others, args.fmt, args.split, args.tag, runs_dir)

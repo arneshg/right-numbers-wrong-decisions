@@ -60,13 +60,13 @@ def results_block(fd: fx.Findings) -> str:
             out.extend(f"- “{sentence}”: {state}." for sentence, state in states)
         if fd.generic_verdict():
             out.append("\n" + fd.generic_verdict())
-    out.append("\n**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what each claims is in the next section):\n")
+    out.append("\n**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what H2 to H4 claim is in the next section):\n")
     out.extend(verdict_line(fd, k) for k in ("H2", "H3", "H4", "H5"))
-    if fd.h5_numbers():
-        out.append("\n" + fd.h5_numbers())
+    out.append("\n" + fd.h5())
     rep = fd.rep
     out.append("\n**Replication on a second set of controlled intervals** (the author's numbers, fixed before any probe of it; no error rate): "
-               + ("no result in the summary." if rep is None else "replicated." if rep["met"] else "NOT replicated."))  # fmt: skip
+               + ("no result in the summary." if rep is None else "replicated." if rep["met"] else "NOT replicated.")
+               + (" " + fd.arms_clause() if rep and rep["met"] and fd.arms_clause() else ""))  # fmt: skip
     if fd.others:
         out.append("\n**Other models, probes only.** " + fd.others_text())
     return "\n".join(out) + "\n"
@@ -119,7 +119,7 @@ def failure_block(fd: fx.Findings) -> str:
     if not fd.heldout:
         return DEV_DESCRIPTION + " The confirmatory run tests this description on held-out topics (H2 to H4) and on new controlled numbers (the replication).\n"
     steps = fd.S.get("steps", {}).get("v1", {})
-    out = ["**On held-out topics.** " + fd.failure()]
+    out = ["**On held-out topics and the second controlled set.** " + fd.failure()]
     if steps:
         out.append(f"In the default format the numbers were read correctly in {fx.p(steps['read_ok'])}% of the answers and the decision followed from the model's own two "
                    f"checks in {fx.p(steps['rule_consistent'])}% (reported, not tested).")  # fmt: skip
@@ -139,11 +139,15 @@ def main() -> None:
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     ap.add_argument("--out", type=Path)
     ap.add_argument("--case", help="scenario of the worked example (default: the one fixed for the split)")
+    ap.add_argument("--amended", action="store_true", help="write the summary from the amended analysis stored beside the frozen one")
     args = ap.parse_args()
-    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models)
+    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models, amended=args.amended)
     if args.split == "heldout" and not S.get("complete", False):
         raise SystemExit("the confirmatory run is not complete: there is nothing to summarise")
+    fx.check(S, args.fmt)
     fd = fx.Findings(S, others, args.fmt)
+    default_results = args.results_dir.resolve() == (ROOT / "results").resolve()
+    case = args.case or (CASES[args.split] if default_results else None)  # a trial on other summaries shows the worked example only if asked
     template = (ROOT / "paper" / "summary_template.md").read_text(encoding="utf-8")
     marks = ("<!-- TITLE -->", "<!-- STATUS -->", "<!-- LEAD -->", "<!-- CASE -->", "<!-- RESULTS -->", "<!-- FAILURE -->")
     assert all(template.count(m) == 1 for m in marks), "the template must hold each mark exactly once"
@@ -153,7 +157,7 @@ def main() -> None:
     if fd.amended_note():
         status = f"**{fd.amended_note()}** " + status
     fill = {"<!-- TITLE -->": fd.title().split(":")[0] if fd.specific() else fd.title(), "<!-- STATUS -->": status, "<!-- LEAD -->": lead(fd),
-            "<!-- CASE -->": case_block(fd, args.case or CASES[args.split]), "<!-- RESULTS -->": results_block(fd), "<!-- FAILURE -->": failure_block(fd)}  # fmt: skip
+            "<!-- CASE -->": case_block(fd, case) if case else "", "<!-- RESULTS -->": results_block(fd), "<!-- FAILURE -->": failure_block(fd)}  # fmt: skip
     text = template
     for mark, value in fill.items():
         text = text.replace(mark, value)

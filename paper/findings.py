@@ -59,6 +59,8 @@ H_TESTS = {
 }  # fmt: skip
 H_SHORT = {"H2": "the lower-limit check on real evidence", "H3": "the upper-limit check affirmed for fewer than half of the requirements above the upper limit",
            "H4": "errors on items with insufficient evidence leaning to the intervention", "H5": "revision with the history in context"}  # fmt: skip
+ARMS = {"v1b": "the lower-limit field under another name", "v1c": "its definition written with >=", "v1s": "the two checks asked in the other order",
+        "neutral": "the same numbers as a manufacturing problem, with no clinical word"}  # fmt: skip
 FURTHER = {1: "that the written-condition format is more accurate than a generic reasoning field", 2: "that writing the condition is what helps",
            3: "that more than 90% of decisions follow the rule under the written-condition format"}  # fmt: skip
 
@@ -88,14 +90,43 @@ def iv(r: dict, level: str, unit: str = "", paren: bool = True) -> str:
     return f"{p(e)}{unit} ({inner})" if paren else f"{p(e)}{unit}; {inner}"
 
 
-def load(results_dir: Path, split: str, tag: str, other_tags: list[str] | tuple[str, ...]) -> tuple[dict, dict[str, dict | None]]:
-    """The main summary and, for every expected other model, its summary or None if the file is missing."""
-    S = json.loads((results_dir / f"confirm_{split}_summary_{tag}.json").read_text())
+def load(results_dir: Path, split: str, tag: str, other_tags: list[str] | tuple[str, ...], amended: bool = False) -> tuple[dict, dict[str, dict | None]]:
+    """The main summary and, for every expected other model, its summary or None if the file is missing.
+
+    An amended analysis is stored beside the frozen summary under another name. If one exists, the pieces are not
+    written from the frozen summary as if nothing had happened: the caller has to say which one is meant."""
+    plain = results_dir / f"confirm_{split}_summary_{tag}.json"
+    alt = results_dir / f"confirm_{split}_summary_{tag}_amended.json"
+    if alt.exists() and not amended:
+        raise SystemExit(f"an amended analysis exists ({alt.name}): pass --amended to write the pieces from it, or say why the frozen one is meant and move it away")
+    if amended and not alt.exists():
+        raise SystemExit(f"--amended was given but {alt.name} does not exist")
+    S = json.loads((alt if amended else plain).read_text())
     others: dict[str, dict | None] = {}
     for t in other_tags:
         q = results_dir / f"confirm_{split}_summary_{t}.json"
         others[t] = json.loads(q.read_text()) if q.exists() else None
     return S, others
+
+
+def check(S: dict, fmt: str) -> None:
+    """Stop on a summary from which the pieces could not be written without contradicting each other."""
+    if S.get("H1") and not S.get("H1_sequence"):
+        raise SystemExit("stale summary: H1 is present and H1_sequence is not; run the frozen analysis again")
+    if S.get("format") and S["format"] != fmt:
+        raise SystemExit(f"the summary was written for format {S['format']}, not for {fmt}")
+
+
+def planned(split: str, stage: str) -> int | None:
+    """The number of calls the stored plan holds for a stage, or None if the plan does not say."""
+    path = ROOT / "benchmark" / f"confirm_plan_{split}.json"
+    try:
+        plan = json.loads(path.read_text())
+    except (OSError, json.JSONDecodeError):
+        return None
+    stages = (plan.get("body") or plan).get("stages") or {}
+    n = (stages.get(stage) or {}).get("n")
+    return int(n) if isinstance(n, int) else None
 
 
 def case_rows(case: str | None) -> list[dict]:
@@ -126,8 +157,12 @@ class Findings:
 
     # ------------------------------------------------------------------ status of the analysis itself
     def amended_note(self) -> str:
+        """A banner for every piece when the summary is not the frozen analysis's. The frozen analysis always records
+        that it was; a held-out summary without that record did not come from it."""
         fa = self.S.get("frozen_analysis")
-        if not fa or fa.get("as_frozen"):
+        if fa is None:
+            return "The summary does not record that the analysis was the frozen one." if self.heldout else ""
+        if fa.get("as_frozen"):
             return ""
         problems = fa.get("problems")
         problems = "; ".join(str(x) for x in problems) if isinstance(problems, list) else str(problems)
@@ -189,6 +224,14 @@ class Findings:
 
     # ------------------------------------------------------------------ H1 and its fixed order
     def h1(self, lead: str = "", define: bool = False, third: bool = True) -> str:
+        """The H1 sentences (see ``_h1``), followed, when H1 was tested and not confirmed, by the contrast with the
+        generic reasoning field in the protocol's words, so that no piece is silent about it."""
+        text = self._h1(lead, define, third)
+        if self.H1 and self.H1.get("tested") is not False and not self.licensed[0] and self.generic_verdict():
+            text += " " + self.generic_verdict()
+        return text
+
+    def _h1(self, lead: str = "", define: bool = False, third: bool = True) -> str:
         """The H1 sentences. ``lead`` (for example "On 632 decisions, ") is put in front; ``define`` adds an example of
         a written condition for a reader who has not been told what the format is; with ``third`` false the third
         further sentence (the 90% levels) is left out when it is licensed, for a short piece.
@@ -259,7 +302,7 @@ class Findings:
         whose own criterion was met after an earlier sentence failed is not stated as a finding: the list of sentences
         already shows it as "criterion met, not licensed"."""
         gc = self.S.get("generic_contrast")
-        if not gc or self.licensed[1]:
+        if not gc or self.licensed[1] or self.H1.get("tested") is False:
             return ""
         v = gc.get("verdict", "")
         if "more accurate" in v:
@@ -277,10 +320,35 @@ class Findings:
                 f"requirements between the lower limit and the point estimate when the interval excluded zero ({p(est(H2['p_in']))}%), for fewer than half of those above "
                 f"the point estimate ({p(est(H2['p_out']))}%), and less often when the interval included zero ({p(est(H2['p_in_lower_limit_not_above_zero']))}%).")  # fmt: skip
 
-    def rep_sentence(self) -> str:
+    def wording_arms(self) -> tuple[list[str], list[str]]:
+        """The wording arms of the second controlled set in which the four conditions hold, and those in which they do not."""
+        held, failed = [], []
+        for k, v in sorted(self.S.items()):
+            if k.startswith("controlled_") and k != "controlled_v1" and isinstance(v, dict):
+                (held if v.get("met") else failed).append(k[len("controlled_") :])
+        return held, failed
+
+    def arms_restriction(self) -> str:
+        """The reading protocol section 6 fixes when a wording arm fails: the finding is stated for the benchmark's wording only."""
+        held, failed = self.wording_arms()
+        if not failed:
+            return ""
+        text = "This is stated for the benchmark's wording only: the four conditions did not all hold under " + "; ".join(ARMS.get(a, a) for a in failed)
+        return text + (" (they held under " + "; ".join(ARMS.get(a, a) for a in held) + ")." if held else ".")
+
+    def arms_clause(self) -> str:
+        """The restriction if an arm failed; otherwise one sentence saying that every arm held (nothing if there is none)."""
+        held, failed = self.wording_arms()
+        if failed:
+            return self.arms_restriction()
+        return ("The four conditions also held under every other wording tried (" + "; ".join(ARMS.get(a, a) for a in held) + ").") if held else ""
+
+    def rep_sentence(self, arms: bool = True) -> str:
         sl = ", ".join(f"{v:.2f}" for v in self.rep["point_series"]["slope_by_order"].values())
-        return (f"On a second set of controlled intervals, fixed before it was run, the requirement at which the default format's answer to the lower-limit check changes followed the point estimate (slopes {sl}) "
-                "and not the upper limit (a pre-specified replication on the author's numbers, with no error rate).")  # fmt: skip
+        text = (f"On a second set of controlled intervals, fixed before it was run, the requirement at which the default format's answer to the lower-limit check changes "
+                f"followed the point estimate (slopes {sl}) and not the upper limit (a pre-specified replication on the author's numbers, with no error rate).")  # fmt: skip
+        clause = self.arms_clause() if arms else self.arms_restriction()
+        return text + (" " + clause if clause else "")
 
     def h3_sentence(self) -> str:
         H3 = self.S["H3"]
@@ -292,8 +360,8 @@ class Findings:
         return f"Where the default format erred on an item whose evidence is insufficient, it erred towards the intervention ({H4['to_intervention']} of {H4['errors']})."
 
     def reading_sentence(self) -> str:
-        return ("In the default format, then, the lower-limit check follows the conventional reading of a trial: the result is significant and its point estimate clears "
-                "the patient's requirement.")  # fmt: skip
+        return ("In the default format, then, the lower-limit check behaves as the conventional reading of a trial would: the result is significant and its point "
+                "estimate clears the patient's requirement.")  # fmt: skip
 
     def failure(self) -> str:
         """Every confirmed description of how the default format fails; one sentence saying so if none was."""
@@ -313,16 +381,20 @@ class Findings:
         return " ".join(parts)
 
     def strongest(self) -> str:
-        """The single strongest confirmed sentence about the failure, for a short piece."""
+        """The strongest confirmed description of the failure in one sentence with its numbers, for a short piece."""
         if self.held("H2") and self.rep and self.rep.get("met"):
-            return (f"In the default format the lower-limit check followed the conventional reading of a trial instead of the stated rule (the result is significant and "
-                    f"its point estimate clears the patient's requirement), on the real evidence of {self.where()} and on fresh controlled numbers.")  # fmt: skip
+            H2 = self.S["H2"]
+            text = (f"In the default format, on the real evidence of {self.where()}, the lower-limit check (“lower limit ≥ requirement”) was wrongly affirmed for "
+                    f"{p(est(H2['p_in']))}% of the requirements between the lower limit and the point estimate when the interval excluded zero, for "
+                    f"{p(est(H2['p_out']))}% of those above the point estimate and for {p(est(H2['p_in_lower_limit_not_above_zero']))}% when the interval included zero; "
+                    "on a second set of controlled intervals the change of answer followed the point estimate (a pre-specified replication, with no error rate).")  # fmt: skip
+            return text + (" " + self.arms_restriction() if self.arms_restriction() else "")
         if self.held("H3"):
             return self.h3_sentence()
         if self.held("H2"):
             return self.h2_sentence()
         if self.rep and self.rep.get("met"):
-            return self.rep_sentence()
+            return self.rep_sentence(arms=False)
         if self.held("H4"):
             return self.h4_sentence()
         return "None of the pre-specified descriptions of how the default format fails was confirmed."
@@ -343,16 +415,15 @@ class Findings:
         return " ".join(parts) if parts else "None of the pre-specified descriptions of how the default format fails was confirmed."
 
     def unconfirmed(self, skip: tuple[str, ...] = ()) -> list[str]:
-        """Everything pre-specified that did not hold, each named by what it tests and with the protocol's word for its
-        state.
-        """
+        """Everything pre-specified that did not hold, each named by what it tests and with the protocol's word for its state."""
         out = []
-        if self.H1 and self.licensed[0]:
+        if self.H1 and self.H1.get("tested") is False:
+            out.append("the three further sentences about the written-condition format: not tested, since H1 was not")
+        elif self.H1:
             for i in (1, 2, 3):
                 if not self.licensed[i]:
-                    out.append(f"{FURTHER[i]}: {'criterion met, not licensed' if self.criterion[i] else 'criterion not met'}")
-        elif self.H1:
-            out.append("the three further sentences about the written-condition format: not licensed, since H1 was not")
+                    state = "criterion met, not licensed" if self.criterion[i] else "criterion not met"
+                    out.append(f"{FURTHER[i]}: {state}" + ("" if self.licensed[0] else " (H1 was not confirmed)"))
         for k, what in H_SHORT.items():
             if k in skip:
                 continue
@@ -363,6 +434,10 @@ class Findings:
             out.append("the replication of the functional form on new controlled numbers: no result in the summary")
         elif not self.rep.get("met"):
             out.append("the replication of the functional form on new controlled numbers: not replicated")
+        else:
+            failed = self.wording_arms()[1]
+            if failed:
+                out.append("the replication under other wordings (" + "; ".join(ARMS.get(a, a) for a in failed) + "): the four conditions did not all hold")
         return out
 
     def scoreboard(self) -> str:
@@ -372,7 +447,9 @@ class Findings:
                  "H4": "errors on insufficient-evidence items lean to the intervention", "H5": "history in context"}  # fmt: skip
         short = {"medgemma2-e4b-udq4kxl": "second 4-bit conversion", "gemma4-e4b-udq4kxl": "Gemma 4 E4B base model"}
         bits = [f"{k} ({what}) {self.verdict(self.S.get(k), short=True)}" for k, what in names.items()]
-        bits.append("replication on new controlled numbers " + ("has no result" if self.rep is None else "held (no error rate)" if self.rep.get("met") else "did not hold"))
+        failed_arms = self.wording_arms()[1]
+        held_word = "held (no error rate" + ("; in the benchmark's wording only, not under: " + ", ".join(ARMS.get(a, a) for a in failed_arms) if failed_arms else "") + ")"
+        bits.append("replication on new controlled numbers " + ("has no result" if self.rep is None else held_word if self.rep.get("met") else "did not hold"))
         if self.H1 and self.licensed[0] and not self.licensed[3]:
             bits.append(f"{FURTHER[3]}: {'criterion met, not licensed' if self.criterion[3] else 'criterion not met'}")
         text = "Secondary hypotheses: " + "; ".join(bits) + "."

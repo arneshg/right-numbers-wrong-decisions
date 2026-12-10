@@ -51,8 +51,15 @@ def main() -> None:
     ap.add_argument("--other-models", nargs="*", default=["medgemma2-e4b-udq4kxl", "gemma4-e4b-udq4kxl"])
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results", help="where the summary files are (for a trial on stand-in summaries)")
     ap.add_argument("--out", type=Path, help="where to write the tables (default: paper/tables_<split>.md)")
+    ap.add_argument("--amended", action="store_true", help="tabulate the amended analysis stored beside the frozen one")
     args = ap.parse_args()
-    S = json.loads((args.results_dir / f"confirm_{args.split}_summary_{args.tag}.json").read_text())
+    plain = args.results_dir / f"confirm_{args.split}_summary_{args.tag}.json"
+    alt = args.results_dir / f"confirm_{args.split}_summary_{args.tag}_amended.json"
+    if alt.exists() and not args.amended:
+        raise SystemExit(f"an amended analysis exists ({alt.name}): pass --amended to tabulate it, or say why the frozen one is meant and move it away")
+    if args.amended and not alt.exists():
+        raise SystemExit(f"--amended was given but {alt.name} does not exist")
+    S = json.loads((alt if args.amended else plain).read_text())
     if args.split == "heldout" and not S.get("complete", False):
         raise SystemExit("the confirmatory run is not complete: there is nothing to tabulate")
     F = args.fmt
@@ -61,6 +68,12 @@ def main() -> None:
            f"{S['units']['clusters']} evidence clusters, {S['units']['reviews']} source reviews; {S['items']['n']} patients at the revised version; "
            f"invalid answers {S['items']['invalid']}.\n"]  # fmt: skip
 
+    fa = S.get("frozen_analysis")
+    if args.split == "heldout" and fa is None:
+        out.append("**The summary does not record that the analysis was the frozen one.**\n")
+    elif fa is not None and not fa.get("as_frozen"):
+        problems = fa.get("problems")
+        out.append(f"**Amended analysis, not the frozen one ({fa.get('amended')}): {'; '.join(map(str, problems)) if isinstance(problems, list) else problems}.**\n")
     cost = {c["way"]: c for c in S.get("cost", [])}
     names = [("v1", "v1", "v1, default"), ("R", "v1r", "v1r, a free-text reasoning field in front"), ("K", S["control_format"], f"{S['control_format']}, the two numbers side by side"),
              ("F", F, f"{F}, each condition written")]  # fmt: skip
@@ -72,9 +85,9 @@ def main() -> None:
         rows.append([label, f"{c.get('correct', '')} of {c.get('answers', '')}", ci(S[key]["revision"]), ci(S[key]["preservation"]), both(S[key]["bsra"]),
                      f"{c.get('generated_tokens_mean', float('nan')):.0f}", f"{c.get('generated_tokens_per_correct_decision', float('nan')):.0f}"])  # fmt: skip
     out += ["## Free generation, one version of the evidence per prompt, at the revised version\n",
-            table(["Format", "Decision correct", "Revision", "Preservation", "BSRA (by cluster; by review)", "New tokens", "New tokens per correct decision"], rows), ""]  # fmt: skip
+            table(["Format", "Decision correct", "Revision (95%)", "Preservation (95%)", "BSRA (95%, by cluster; by review)", "New tokens", "New tokens per correct decision"], rows), ""]  # fmt: skip
     lines = S.get("reference_lines", {})
-    out.append("Answers that need no model, BSRA: " + "; ".join(f"{k} {pct(v[2])}" for k, v in lines.items()) + ".\n")
+    out.append(("Answers that need no model, BSRA: " + "; ".join(f"{k} {pct(v[2])}" for k, v in lines.items()) + ".\n") if lines else "Answers that need no model: no result in the summary.\n")
 
     h = []
     H1 = S.get("H1")
@@ -93,7 +106,7 @@ def main() -> None:
         h.append(["H1 (primary)", f"BSRA, {F} minus v1", both(H1["difference"]), "lower end above 0 (95%)", verdict(H1["met"], H1.get("tested", True))])
     if "generic_contrast" in S:
         h.append(["H1, sentence 1: more accurate than a generic reasoning field", f"BSRA, {F} minus v1r", both(S["generic_contrast"]["difference"]), "lower end above 0 (95%)",
-                  licensed(1) + f" ({S['generic_contrast']['verdict']})"])  # fmt: skip
+                  licensed(1) + ("" if "more accurate" in S["generic_contrast"].get("verdict", "") else f" ({S['generic_contrast'].get('verdict', '')})")])  # fmt: skip
     if "control_contrast" in S:
         h.append(["H1, sentence 2: writing the condition is what helps", f"BSRA, {F} minus {S['control_format']}", both(S["control_contrast"]["difference"]), "lower end above 0 (95%)", licensed(2)])
     if H1:
@@ -143,6 +156,8 @@ def main() -> None:
                 e = val["interval_display"]
                 h.append(["Second set, display without the point estimate (reported)", "slope of the change point on U by order",
                           ", ".join(f"{v:.2f}" for v in e.get("slope_on_upper_by_order", {}).values()), "", ""])
+    if "controlled_v1" not in S:
+        h.append(["Replication", "second controlled set, benchmark's wording", "no result in the summary", "", ""])
     out += ["## Hypotheses and pre-specified contrasts\n", table(["", "Quantity", "Estimate (95% or 98.75% interval as the criterion states)", "Criterion", "Verdict"], h), ""]
 
     pos = S.get("by_position", {})
@@ -174,7 +189,10 @@ def main() -> None:
             rows.append([label, ci(d.get("bsra_sequential", d.get("bsra"))), ci(d["minus_fresh"]), ci(d["minus_fresh_revision"]), ci(d["minus_fresh_preservation"]), ci(d["minus_fresh_all_items"]),
                          d.get("discordant_items", "")])  # fmt: skip
         out += ["## Sequential condition against fresh (differences are sequential minus fresh, paired)\n",
-                f"Intervals by evidence cluster. For {F} the two BSRA columns are 98.75% intervals, the level of H5; every other interval in this table is 95%.\n",
+                f"Intervals by evidence cluster (the row of hypotheses above gives both units for H5). For {F} the two BSRA columns are 98.75% intervals, the level of H5; "
+                "every other interval in this table is 95%."
+                + (" The sequential stage is incomplete, so the rows below understate the formats in sequence." if S.get("H5", {}).get("evaluable") is False else "")
+                + (f" Items of v1 without a sequential answer (counted wrong): {S['sequential_v1'].get('items_without_a_sequential_answer')}." if S["sequential_v1"].get("items_without_a_sequential_answer") else "") + "\n",
                 table(["Format", "BSRA, sequential", "BSRA", "Revision", "Preservation", "Decisions correct, all items", "Items that differ"], rows), ""]  # fmt: skip
 
     if "reasoning" in S:
@@ -216,7 +234,8 @@ def main() -> None:
             rows.append(["check on development material", f"{g.get('verdict')}: {g.get('reason', '')}"])
         for k in ("a_correct_at_A", "a_correct_at_B_and_D", "a_correct_at_E", "b_correct_at_C", "b_correct_elsewhere", "mean_distance_of_the_change_point_from_the_lower_limit"):
             if k in pat:
-                rows.append([k.replace("_", " "), f"{pat[k]:.3f}" if isinstance(pat[k], float) else pat[k]])
+                v = pat[k]
+                rows.append([k.replace("_", " "), ("yes" if v else "no") if isinstance(v, bool) else ("n/a" if v != v else f"{v:.3f}") if isinstance(v, float) else v])
         if "controlled_v1" in other:
             v = other["controlled_v1"]
             rows.append(["controlled intervals: slope on P; slope on U; distance from P; the four conditions",

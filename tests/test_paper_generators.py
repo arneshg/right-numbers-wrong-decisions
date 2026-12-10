@@ -101,11 +101,74 @@ def test_h1_not_met_claims_no_remedy_anywhere():
         assert "one sufficient remedy" not in text, name
     for name in ("abstract", "talk", "email"):
         assert "did not raise BSRA detectably" in out[name], name
-        assert "what helps" not in out[name], name
+        # the ingredient sentence may appear only as an item that was not licensed, never as a claim
+        assert "what helps" not in out[name].replace("that writing the condition is what helps: criterion met, not licensed", ""), name
+        # the contrast with the generic reasoning field is reported in every piece, not only in the summary
+        assert "less accurate than a generic reasoning field" in out[name], name
     assert "criterion met, not licensed (an earlier sentence failed)" in out["summary"]
     assert "less accurate than a generic reasoning field" in out["summary"]
     assert "one change of format that helped it" not in out["talk"]
-    assert "not licensed, since H1 was not" in out["email"]
+    assert "criterion met, not licensed (H1 was not confirmed)" in out["email"]
+
+
+def test_h1_not_met_and_the_generic_field_not_distinguished():
+    S, others = all_met()
+    fail_h1(S)
+    S["generic_contrast"].update(verdict="the chosen format is not distinguished from the generic reasoning field")
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email", "summary"):
+        assert "not distinguished from a generic reasoning field" in out[name], name
+        assert "one sufficient remedy" not in out[name], name
+
+
+def test_a_failed_wording_arm_restricts_the_finding_to_the_benchmarks_wording():
+    S, others = all_met()
+    S["controlled_v1b"] = {**S["controlled_v1"]}
+    S["controlled_neutral"] = {**S["controlled_v1"], "met": False}
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email", "summary"):
+        assert "benchmark's wording only" in out[name], name
+        assert "manufacturing problem" in out[name], name
+    S["controlled_neutral"]["met"] = True
+    out = pieces(S, others)
+    for name, text in out.items():
+        assert "benchmark's wording only" not in text, name
+    assert "also held under every other wording tried" in out["summary"]
+
+
+def test_the_summary_shows_why_h5_failed_and_the_number_it_failed_against():
+    S, others = all_met()
+    S["H5"].update(met=False, above_line=False, bsra_sequential=r(0.598, 0.55, 0.64), how={"above_line": "lower end 55.00", "not_disturbed": "x"})
+    fd = fx.Findings(S, others, "v3m")
+    text = summary.results_block(fd)
+    assert "because it was not shown to do better than an answer built only from the kind of update and the earlier decision, which scores 60.6" in text
+    assert "59.8 (98.75% interval 55.0 to 64.0 by evidence cluster" in text
+
+
+def test_a_held_out_summary_that_does_not_say_it_is_the_frozen_analysis_is_flagged(tmp_path):
+    S, others = all_met()
+    del S["frozen_analysis"]
+    fd = fx.Findings(S, others, "v3m")
+    note = "The summary does not record that the analysis was the frozen one."
+    for text in (outreach.abstract(fd), outreach.talk(fd, None), outreach.email(fd), section7.section(S, others, "v3m", "heldout", "synthmain", tmp_path)):
+        assert note in text
+    assert "frozen-protocol results" not in outreach.email(fd)
+
+
+def test_an_amended_summary_beside_the_frozen_one_is_never_passed_over(tmp_path):
+    S, _ = all_met()
+    (tmp_path / "confirm_heldout_summary_x.json").write_text(json.dumps(S))
+    A = copy.deepcopy(S)
+    A["frozen_analysis"] = {"as_frozen": False, "amended": "2026-12-11", "problems": ["a file changed"]}
+    (tmp_path / "confirm_heldout_summary_x_amended.json").write_text(json.dumps(A))
+    with pytest.raises(SystemExit, match="an amended analysis exists"):
+        fx.load(tmp_path, "heldout", "x", [])
+    loaded, _ = fx.load(tmp_path, "heldout", "x", [], amended=True)
+    assert loaded["frozen_analysis"]["as_frozen"] is False
+    with pytest.raises(SystemExit, match="stale summary"):
+        fx.check({"H1": {"met": True}}, "v3m")
+    with pytest.raises(SystemExit, match="not for v3m"):
+        fx.check({**S, "format": "v2"}, "v3m")
 
 
 def test_generic_field_not_distinguished_is_reported_and_no_ingredient_is_claimed():

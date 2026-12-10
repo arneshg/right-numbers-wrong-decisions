@@ -4,7 +4,7 @@ Written by `paper/results_tables.py` from `results/confirm_dev_summary_medgemma2
 
 ## Free generation, one version of the evidence per prompt, at the revised version
 
-| Format | Decision correct | Revision | Preservation | BSRA (by cluster; by review) | New tokens | New tokens per correct decision |
+| Format | Decision correct | Revision (95%) | Preservation (95%) | BSRA (95%, by cluster; by review) | New tokens | New tokens per correct decision |
 | --- | --- | --- | --- | --- | --- | --- |
 | v1, default | 87 of 144 | 65.1 (48.7 to 81.0) | 58.4 (52.0 to 64.2) | 61.8 (52.8 to 70.0); by review 61.8 (52.6 to 71.0) | 52 | 86 |
 | v1r, a free-text reasoning field in front | 104 of 144 | 67.4 (52.3 to 82.2) | 74.3 (66.3 to 80.6) | 70.8 (61.6 to 79.0); by review 70.8 (61.2 to 79.8) | 124 | 171 |
@@ -18,13 +18,14 @@ Answers that need no model, BSRA: never change 50.0; always comparator 31.9; alw
 |  | Quantity | Estimate (95% or 98.75% interval as the criterion states) | Criterion | Verdict |
 | --- | --- | --- | --- | --- |
 | H1 (primary) | BSRA, v3m minus v1 | 38.2 (30.0 to 47.2); by review 38.2 (29.0 to 47.4) | lower end above 0 (95%) | met |
-| H1, sentence 1: more accurate than a generic reasoning field | BSRA, v3m minus v1r | 29.2 (21.0 to 38.4); by review 29.2 (20.2 to 38.8) | lower end above 0 (95%) | criterion met; licensed (the chosen format is more accurate than the generic reasoning field) |
+| H1, sentence 1: more accurate than a generic reasoning field | BSRA, v3m minus v1r | 29.2 (21.0 to 38.4); by review 29.2 (20.2 to 38.8) | lower end above 0 (95%) | criterion met; licensed |
 | H1, sentence 2: writing the condition is what helps | BSRA, v3m minus v3mn | 20.5 (12.2 to 31.3); by review 20.5 (12.2 to 30.0) | lower end above 0 (95%) | criterion met; licensed |
 | H1, sentence 3: more than 90% of decisions follow the rule, among those that should change and among those that should not | BSRA; revision; preservation under v3m | 100.0; 100.0; 100.0 | all lower ends above 90% and BSRA above 59.4; revision: fewer than 36 units hold such an item under one of the two units of inference: not decided; preservation: fewer than 36 units hold such an item under one of the two units of inference: not decided; bsra: both components at exactly 100%: decided by them; bsra above the best answer that needs no model: BSRA is exactly 100%; exact bound 0.594^20 = 3e-05 by cluster, 0.594^23 = 6.4e-06 by review, needed at most 0.025 | criterion not met; not licensed |
 | H2 | p_in; p_out; p_gate (counts) | 119 of 136; 31 of 99; 1 of 116 | see protocol | not tested: fewer than 20 units in one of the three groups of requirements |
 | H3 | comparison b affirmed where true | 12.8 (5.9 to 20.1); by review 12.8 (6.7 to 19.4) | upper end below 50% (98.75%); upper end of the interval 20.08 by cluster, 19.37 by review, needed below 50.00 | met |
 | H4 | errors of v1 on 'insufficient' items answered 'intervention' | 11 of 11 | share above 50% (98.75%); at least 30 errors | not tested (fewer than 30 such errors) |
 | H5 | sequential v3m: BSRA; sequential minus fresh (BSRA), each by cluster; by review | 100.0; by review 100.0 / 0.0; by review 0.0 | (i) BSRA above 56.9: all correct; exact bound 0.569^20 = 1.3e-05 by cluster, 0.569^23 = 2.3e-06 by review, needed at most 0.00625; (ii) a loss of 5 points or more excluded: 30 clusters and 36 reviews: fewer than the 99 units a margin of 5 points needs; not decided (98.75%) | not met ((i) met; (ii) not met) |
+| Replication | second controlled set, benchmark's wording | no result in the summary |  |  |
 
 ## Decision correct by where the requirement lies
 
@@ -58,7 +59,7 @@ L, P, U: lower limit, point estimate and upper limit of the interval; T: the pat
 
 ## Sequential condition against fresh (differences are sequential minus fresh, paired)
 
-Intervals by evidence cluster. For v3m the two BSRA columns are 98.75% intervals, the level of H5; every other interval in this table is 95%.
+Intervals by evidence cluster (the row of hypotheses above gives both units for H5). For v3m the two BSRA columns are 98.75% intervals, the level of H5; every other interval in this table is 95%.
 
 | Format | BSRA, sequential | BSRA | Revision | Preservation | Decisions correct, all items | Items that differ |
 | --- | --- | --- | --- | --- | --- | --- |

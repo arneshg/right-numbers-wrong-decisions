@@ -127,19 +127,19 @@ def talk(fd: fx.Findings, case: str | None) -> str:
               ["195 questions from published meta-analyses; 2,082 evidence-change scenarios", "MedGemma 2 E4B, 4-bit, local, weights unchanged; JSON under a grammar, reasoning off",
                f"Developed on 36 topics; protocol, code and every request then frozen by one hash; {fd.setting()}", f"Reviewed before the freeze by {fx.REVIEWED_BY}"],
               f"Everything was developed on a small set of topics. Then the hypotheses, the code and every prompt were bound by one hash, and the other topics were run once. {frozen_note}"),
-        slide(5, "What the model does instead of the rule" if fd.specific() else "Where the default format goes wrong", 45,
+        slide(5, "Where the default format goes wrong", 45,
               [f"{fx.POSITION['A'].capitalize()}: default format {posA.get('v1', '?')} of {posA.get('n', '?')} correct" if posA else "",
                f"{fx.POSITION['C'].capitalize()}: default format {posC.get('v1', '?')} of {posC.get('n', '?')} correct" if posC else "",
                "; ".join([held_word("H2"), held_word("H3"), held_word("H4"), rep_word])],
               f1 + ("None of the pre-specified descriptions of how the default format fails was confirmed; the slide shows the counts by position." if nothing else fd.failure_compact())
               + (" Not confirmed, or not tested: " + "; ".join(failed_here) + "." if failed_here else "")),
         slide(6, "The written-condition format and its controls", 45,
-              [*fmt_rows, f"H1 (written-condition format minus default): {fd.verdict(fd.H1)}", f"On a subsample: {reasoning}" if reasoning else ""],
+              [*fmt_rows, f"H1 (written-condition format minus default): {fd.verdict(fd.H1)}", f"On a subsample: {reasoning}" if reasoning else "Reasoning subsample: no result in the summary"],
               fd.h1(define=True)
               + (" Not licensed: " + "; ".join(x for x in fd.unconfirmed() if x.startswith("that ") or x.startswith("the three")) + "." if any(x.startswith(("that ", "the three")) for x in fd.unconfirmed()) else "")),
         slide(7, "History in context, and other models", 30,
               [held_word("H5") + " (earlier evidence, own earlier answer and the notice in context)", f"Pattern in this model: {fd.main_verdict()}; {other_bits}" if fd.others else "",
-               fd.recognition()],
+               fd.recognition() or "Recognition of the change: no result in the summary"],
               fd.h5(short=True) + " " + fd.others_text()),
         slide(8, "Limits, and what I would ask", 25,
               ["One small model in one 4-bit conversion, one rule, hypothetical patients; mostly controlled perturbations of real evidence",
@@ -164,6 +164,8 @@ def email(fd: fx.Findings) -> str:
     head = "".join(x + "\n" for x in banner(fd, "do not send. The results paragraph below is not a confirmatory result."))
     if fd.heldout:
         run = f"Protocol, code and prompts were frozen before a single run on {S['items']['n']} held-out patient decisions."
+        if fd.amended_note():
+            run += " " + fd.amended_note()
     else:
         run = f"(Rehearsal on {S['items']['n']} development decisions; not a confirmatory result.)"
     results = " ".join(x for x in [fd.h1(define=True, third=False), fd.strongest(), fd.unconfirmed_line()] if x)
@@ -180,7 +182,8 @@ def email(fd: fx.Findings) -> str:
     n = len(" ".join(body[1:4]).split())
     return ("# Draft email (edit and send yourself; nothing is sent from here)\n\n"
             f"{head}_Each paragraph is one line, so that it pastes into a mail client without ragged breaks. Body: {n} words._\n\n"
-            "**Subject:** MedGemma 2 E4B applying a stated rule to updated evidence: frozen-protocol results\n\n" + "\n\n".join(body) + "\n")  # fmt: skip
+            "**Subject:** MedGemma 2 E4B applying a stated rule to updated evidence: " + ("frozen-protocol results" if fd.as_frozen() else "results (amended analysis)")
+            + "\n\n" + "\n\n".join(body) + "\n")  # fmt: skip
 
 
 def main() -> None:
@@ -192,12 +195,16 @@ def main() -> None:
     ap.add_argument("--results-dir", type=Path, default=ROOT / "results")
     ap.add_argument("--out-dir", type=Path, default=ROOT / "paper")
     ap.add_argument("--case", help="scenario of the worked example on slide 2 (default: the one fixed for the split)")
+    ap.add_argument("--amended", action="store_true", help="write the pieces from the amended analysis stored beside the frozen one")
     args = ap.parse_args()
-    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models)
+    S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models, amended=args.amended)
     if args.split == "heldout" and not S.get("complete", False):
         raise SystemExit("the confirmatory run is not complete: there is nothing to write")
+    fx.check(S, args.fmt)
     fd = fx.Findings(S, others, args.fmt)
-    case = args.case or CASES[args.split]
+    # the worked example is read from the repository's figure table: a trial on other summaries gets it only if asked for
+    default_results = args.results_dir.resolve() == (ROOT / "results").resolve()
+    case = args.case or (CASES[args.split] if default_results else None)
     for name, text in (("ABSTRACT", abstract(fd)), ("TALK", talk(fd, case)), ("EMAIL", email(fd))):
         dest = args.out_dir / f"{name}_{args.split}.md"
         dest.write_text(text, encoding="utf-8")

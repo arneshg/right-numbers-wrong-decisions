@@ -1112,3 +1112,51 @@ summary prints on two pages is checked when it is rendered.
 paused the model server six times between 08:28 and 08:47, each time for under a minute (free disk under its
 3 GB limit once, critical memory pressure otherwise), and resumed it. No step was stopped and no row was lost;
 download caches and finished scratch files were removed to restore the margin (free disk 4.4 to 5.1 GB afterwards).
+
+### Second pass on the reader-facing generators, and a trace of the manuscript's numbers (2026-12-10, 13:30 to 14:40)
+
+The account's usage limit cut off the first re-check of the rewritten generators and a first trace of the
+manuscript's numbers at about 09:35, before either had reported; one of the three agents had kept notes, from which
+eight imprecise statements of the manuscript were corrected. Both tasks were run again from 13:30, each agent
+writing its findings to a file as it went. Neither opened a held-out output.
+
+**Re-check of the generators** (one agent; 39 synthetic summaries re-rendered, 14 read sentence by sentence against
+their inputs, and 27 further summaries built for branches the 39 do not reach). Of the 33 earlier findings it was
+asked about, 26 are resolved and 7 partly; the 13 reader-lens findings were outside its brief. It found 20 new
+points, 3 of which had to be fixed: with H1 not confirmed, the abstract, email and talk were silent about the
+contrast with the generic reasoning field that the summary reported; a wording arm of the replication that fails
+was named in no piece, although the protocol then restricts the finding to the benchmark's wording; and the
+summary could print the favourable numbers of H5 beside "not confirmed" without the interval or the reason. All
+three are fixed, with the points that were worth fixing among the rest: an amended analysis stored beside the
+frozen one can no longer be passed over; a held-out summary that does not record that it is the frozen analysis
+is flagged in every piece; the one-sentence description of the failure now carries its three shares and the words
+"no error rate"; section 7 names a second plan hash in the run-info file instead of the first only, gives the
+forecast for the format under test, uses the development range in a rehearsal and says where the untabulated
+reports are; a trial on stand-in summaries no longer reads the worked example from the repository's figure table.
+`tests/test_paper_generators.py` now has 25 cases. Not done: a count of recognition and reasoning answers against
+the plan beyond one sentence in section 7; intervals for H2 to H4 in the short pieces (they are in section 7 and
+the tables).
+
+**Trace of the manuscript's numbers** (one agent; about 500 numbers and statements of sections 1 to 6, 8 and 9.2
+traced to this ledger, the result files, the code and the literature records). 33 mismatches and 8 internal
+contradictions: 7 wrong, 4 unsupported, 2 stale, 20 that had lost a denominator, a unit, a level or a qualifier.
+Each was checked by hand against its source before the manuscript was changed. Four of them correct this ledger
+and are entered below.
+
+**Corrections to earlier entries, found by that trace** (the entries are left as written).
+
+1. *R6b, "Reading".* "With neutral names the model is right on every true pair and every false pair" overstates the
+   entry's own table: 1,055 of 1,056 neutral-name probes are right. The exception is one false pair of
+   `x_below_y` (25.0 called below 22.5, probability 0.62).
+2. *R7, table.* New tokens per correct decision for v1r is 171 (17,835 new tokens over 104 correct decisions,
+   171.5), not 172, which was a second rounding of the report's 171.5.
+3. *R8a.* The shuffled-label control is the read-out of the rule's comparison over all 1,344 prompts, not the
+   read-out restricted to prompts answered "true" at the boundary, under which the entry places it. "The two
+   requirements either side of the unseen lower limit" are the requirements within 1.5 of it: up to two on each
+   side, none below for a lower limit of 0.4 (196 cells, 84 true by the rule). The regression that reads the lower
+   limit leaves out one point estimate, not one lower limit. The accuracy at the boundary is 0.71 at layers 12 and
+   13, 0.908 at layer 17 and 0.949 at layers 37 to 41, which "0.91 or above" and "0.95 or above" round up.
+4. *R8b, table.* The share of the log-odds distance in the point series at layer 27 is 0.86 (0.8646), not 0.87.
+5. *R4.* "It seems to write the rule's condition and then evaluate it" describes a minority of v2's answers: where
+   the rule's condition does not hold, v2 wrote the other operator, a true statement, in 422 of 432 fields, and the
+   rule's own operator as a false statement in 10 (10 of 288 answers). The manuscript had generalised the minority.
