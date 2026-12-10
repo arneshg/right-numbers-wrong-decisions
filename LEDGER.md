@@ -1488,3 +1488,48 @@ the main model's file. The first of the five, `HuatuoGPT-o1-7B-Q4_K_M.gguf`, is 
 of the extension's pipeline on development topics.
 
 **Nothing of the extension has been asked of any model.** Its protocol is still a draft.
+
+### The extension: a fifth forced restart, the move to a notebook GPU, and the code (2026-12-11, 01:15 to 02:00)
+
+**A trial load on the laptop, and the restart.** At 01:17:29 the author's session started the first of the five
+other models (`HuatuoGPT-o1-7B-Q4_K_M.gguf`, 4.7 GB) on the laptop with the frozen `scripts/serve.sh`, to check that
+it loads. The machine stopped responding and was force-restarted at 01:19 (the fifth time since 17:57). The log of
+that start ends while the model was loading: no request reached it and nothing was read from it. A 4-bit file of
+these models has no lazily read tensors, so all of it has to be resident, and with the session's other processes
+that does not fit in 8 GB. No model of the extension is loaded on the laptop again.
+
+**Where the extension runs.** The owner proposed Kaggle's free GPU sessions and gave an API token (kept in
+`~/.kaggle/`, nowhere in the repository). Every model of the extension now runs in private sessions with two Tesla
+T4 GPUs; the code and the benchmark go there as a private dataset (`extension/kaggle/push.py`), the session script
+is `extension/kaggle/run_models.py`, and the outputs come back into `extension/runs/` and `extension/results/`.
+The first session (`k0-feasibility`, version 1) stopped at the configure step of the server build, because the
+CUDA driver library was not found; version 2 links it explicitly.
+
+**Code written, none of it frozen yet.** `extension/common.py` rebuilds the frozen study's own requests with its
+own functions (the frozen plan hash recomputed there is `473ab47de7cb92ea…`, the frozen protocol's), holds three
+rules for other tokenizers and templates (candidate tokens, system role, token limit) and the extension's plan and
+lock. `extension/run.py` is the runner, `extension/analyse.py` the analysis, `extension/solver.py` the
+deterministic reference. `extension/HARNESS_MAP.md` is a map of the frozen harness written by a language-model
+agent from the code, with seventeen hazards; the design follows it.
+
+**Tests** (`tests/test_extension.py`, 19). Given the frozen study's own stored rows, laid out as the extension lays
+out a model, the extension's analysis reproduces the frozen study: 387, 402, 493 and 630 correct decisions of 632,
+the BSRA intervals under both units, the 95% interval of the primary difference, the table of probes by position,
+the verdict "no conclusion", and 56 of 60 in the free-form arm.
+
+**The solver on the frozen study's stored answers (a re-reading of stored outputs; no test).** The rule applied by
+code to the numbers parsed from the prompt gives the reference decision on 3,792 of 3,792 held-out prompts and 864
+of 864 development prompts. Applied to the numbers the model itself wrote at the revised version it is right on
+631 of 632 default-format answers (the model's own decision: 387), on 632 of 632 with the reasoning field (402), on
+630 of 632 with the numbers side by side (493) and on 630 of 632 with each condition written (630)
+(`extension/results/solver_frozen_study.json`). The default format's wrong decisions are therefore wrong
+applications of a three-line rule to numbers the model had read correctly.
+
+**Fresh evidence: the first source is too small.** Of the 15 data sets of the R package `metadat` that hold
+two-arm binary counts, 3 meet the benchmark's own eligibility rules (5 to 15 studies, every year known):
+`extension/fresh/list_metadat.R`. Three topics are not a replication. Searches of Zenodo and of Kaggle's data sets
+on 2026-12-11 found no larger open collection of study-level counts; the search is not finished.
+
+**Running at 02:00.** Two notebook sessions (`k0-feasibility`, version 2; `k1-dev`: the gate and a development
+rehearsal of the five models) and a review of the protocol draft and the code by three language-model reviewers
+(`verification/extension_review/`). Nothing has been asked of any model on reserved material.
