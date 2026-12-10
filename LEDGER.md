@@ -1390,3 +1390,47 @@ no model receives the verdict "same pattern", and nothing may be said about the 
 The exact form found in development (a change point that follows the point estimate one for one in every order,
 and a gate that is all or nothing for every lower limit above zero) is not confirmed; what the sweep on real
 evidence confirms is H2 as registered.
+
+### After the analysis: what was written from it, and the review of the older text (2026-12-11, 00:10 to 01:00)
+
+**Order.** The ledger entry above was committed first (`2136980`, 00:10), with the reports, the summaries and the
+run files. Everything below came after it.
+
+**Generated from the stored analysis** by `scripts/after_analysis.sh` (nothing in it calls a model or recomputes a
+result): `paper/tables_heldout.md`, `paper/section7_heldout.md`, the figures `fig_results_heldout_*`,
+`fig_case_T138-withdraw_hi` and `fig_sweep_confirm_heldout_sweep_*`, the two-page summary
+(`paper/SUMMARY_heldout.md`, 1,339 words), the abstract (353 words), the talk outline (`paper/TALK_heldout.md`), the
+draft email (`paper/EMAIL_heldout.md`, sent by nobody), and the demonstration page (158 scenarios, 632 decisions,
+387 correct in the default format and 630 under v3m; its test passes with 19,933 panel checks). The title is the
+neutral one: the generators use the title that names a reading only if H2 holds and the replication is met.
+
+**Copied, not rewritten.** `paper/assemble.py` put the generated title, abstract and section 7 into
+`paper/manuscript.md`. **Written by hand** from the licensed sentences and the reports: the status paragraph, the
+introduction's statement of findings and contributions, and section 9.1.
+
+**The talk as a deck.** `paper/slides.py` lays out the generated outline as one HTML file that needs no network
+(`paper/slides_heldout.html`, 9 slides, figures embedded). It was opened in a browser and slides 1, 2, 5 and 6 were
+looked at; the layout of slides with a figure was changed after the first look. The first slide still holds the
+placeholder for the author's name and affiliation.
+
+**A defect in the worked-example figure, found by looking at it.** Two patients of scenario T138 share a baseline
+risk, and their two requirement labels were printed on top of each other. `figures/fig_case.py` now writes one
+label for each baseline risk. The figure's table of plotted values is byte-identical before and after.
+
+**Review of the text written before the results.** Three language-model reviewers, briefed by the author and
+working read-only, each read one part of the manuscript, the README, `docs/LIMITATIONS.md`, `docs/COVERAGE.md` and
+the notes for outreach against the reports, and wrote down every passage that the results contradict or
+supersede, or that uses the development account of the first comparison as if it were established
+(`verification/post_results_audit/notes_A.md`, `notes_B.md`, `notes_C.md`: 21, 16 and 16 findings). The author read
+each proposed replacement against the reports. 33 were applied as proposed (`applied.md` lists them); the 13 on
+the introduction were met by the author's own rewriting of it; 7 were applied in another form or were already met
+by the rewritten README (C01, C07, C08, C09, C12, C13, C15). The reviewers are not independent experts. Their
+workflow was stopped at 00:56, when they had written nothing new for half an hour while the passages they had
+quoted were being replaced; the number trace planned as its last step had not started. Two checkers were then
+started on the finished files (`final_trace.md`, `final_review.md` in the same folder); what they find is recorded
+in the next entry.
+
+**Tests.** The full suite, 220 tests, passes with no model loaded. `tests/test_assemble.py` (11) and
+`tests/test_slides.py` (9) are new.
+
+**Housekeeping.** The login agent of the previous entry was removed at 00:21, when the queue had ended.
