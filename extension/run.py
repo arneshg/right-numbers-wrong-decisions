@@ -15,6 +15,7 @@ Stages run in this order, whatever order is given:
                 teacher-forced probes. On the held-out split they run only after the gate's verdict PASS.
     gen, gen0   free generation: the revised version in the four formats; the earlier version in v1 and v3m (MedGemma
                 only). They do not depend on the gate, which checks a property of the probes.
+    free        exploratory: a free-form explanation ending in a decision line, on the frozen study's subsample.
 
 The development split is a rehearsal and needs no freeze. On the held-out split every stage refuses unless the
 frozen study is reported and docs/EXTENSION_PROTOCOL.md is frozen under the plan hash computed here; the frozen run
@@ -36,7 +37,7 @@ from common import RESULTS, ROOT, RUNS, cf
 from clinrevise.llm import Cache, LlamaServer, open_append, sha256_file
 from clinrevise.runner import Probe, load_results, run_calls, run_probes
 
-ORDER = ("check", "gate", "probes", "controlled", "sweep", "gen", "gen0")
+ORDER = ("check", "gate", "probes", "controlled", "sweep", "gen", "gen0", "free")
 PROBE_STAGES = ("probes", "controlled", "sweep")
 MIN_MASS, MIN_SHARE_PERCENT, MIN_PROBES = 0.90, 99, 100  # the frozen gate's criterion (scripts/control_gate.py)
 
@@ -124,7 +125,7 @@ def main() -> None:
     for s in PROBE_STAGES:
         if s in wanted:
             c1[s] = common.apply_candidates(url, sets[s])
-    for s in ("gen", "gen0"):
+    for s in ("gen", "gen0", "free"):
         if s in sets:
             common.apply_token_limit(sets[s], m["token_limit_factor"])
 

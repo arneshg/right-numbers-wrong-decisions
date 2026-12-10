@@ -148,8 +148,9 @@ def test_the_token_limit_factor():
 
 def test_the_requests_are_the_frozen_studys_own():
     sets = common.request_sets("heldout", "A")
-    assert {k: len(v) for k, v in sets.items()} == {"probes": 1896, "gen": 2528, "controlled": 4275, "gen0": 1264, "sweep": 9834}
-    assert set(common.request_sets("heldout", "B")) == {"probes", "gen", "controlled"}
+    assert {k: len(v) for k, v in sets.items()} == {"probes": 1896, "gen": 2528, "free": 60, "controlled": 4275, "gen0": 1264, "sweep": 9834}
+    assert set(common.request_sets("heldout", "B")) == {"probes", "gen", "free", "controlled"}
+    assert {c.mode for c in sets["free"]} == {"free"}
     assert {c.fmt for c in sets["gen"]} == {"v1", "v1r", "v3mn", "v3m"} and {c.meta["v"] for c in sets["gen"]} == {1}
     assert len(common.gate_probes()) == 1001
 
@@ -197,7 +198,7 @@ def frozen_as_a_model(tmp_path_factory):
     results.mkdir()
     tag = "medgemma2-e4b-q4km-t4"
     plan = analyse.planned_ids("heldout", "A")
-    sources = {"gen": "confirm_heldout_items", "gen0": "confirm_heldout_items", "probes": "confirm_heldout_probes", "controlled": "confirm_controlled", "sweep": "confirm_heldout_sweep"}
+    sources = {"gen": "confirm_heldout_items", "gen0": "confirm_heldout_items", "probes": "confirm_heldout_probes", "controlled": "confirm_controlled", "sweep": "confirm_heldout_sweep", "free": "confirm_heldout_think"}
     for stage, name in sources.items():
         keep = [line for line in (ROOT / "runs" / f"{name}_{MAIN}.jsonl").read_text(encoding="utf-8").splitlines() if json.loads(line)["call_id"] in plan[stage]]
         (runs / f"heldout_{stage}_{tag}.jsonl").write_text("\n".join(keep) + "\n", encoding="utf-8")
@@ -220,6 +221,7 @@ def test_the_analysis_reproduces_the_frozen_study_from_its_own_rows(frozen_as_a_
         assert np.allclose(s["contrasts"]["F_minus_v1"]["interval_95"][unit], stored["H1"]["difference"][unit])
     assert s["contrasts"]["F_minus_v1"]["lower_end_above_zero"] and s["contrasts"]["F_minus_v1"]["p_one_sided"] == {"cluster": 0.0, "review": 0.0}
     assert s["formats"]["v1"]["code_on_model_numbers"]["correct"] == 631 and s["formats"]["F"]["code_on_model_numbers"]["correct"] == 630
+    assert (s["free_form"]["answers"], s["free_form"]["correct"]) == (60, 56)  # the frozen study's free-form arm
     assert s["probes_v1_by_position"] == stored["probes_v1_by_position"]
     assert s["pattern"] == stored["pattern"] and s["pattern"]["verdict"] == "no conclusion"
     # a run compared with itself, and the pooled estimate of one model

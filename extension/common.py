@@ -82,6 +82,9 @@ def request_sets(split: str, family: str) -> dict[str, list]:
         cf.check_against_frozen_benchmark(items, "heldout")
     gen = cf.gen_calls(items, FMT)
     sets: dict[str, list] = {"probes": cf.probe_set(items, "v1"), "gen": [c for c in gen if c.meta["v"] == 1]}
+    # exploratory: the frozen study's subsample (12 items a position), answered as a free-form explanation that ends
+    # with a decision line, reasoning off and no grammar: the way of answering nearest to how a model was trained
+    sets["free"] = [c for c in cf.think_calls(items) if c.mode == "free"]
     if split == "heldout":
         sets["controlled"] = cf.controlled_probes(True)
         if family in FULL_FAMILIES:

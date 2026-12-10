@@ -120,6 +120,11 @@ def model_summary(m: dict, split: str, topics: pd.DataFrame, plan: dict[str, set
                              "revision": an.both(rate_ci, w[w.role == "affected"], col), "preservation": an.both(rate_ci, w[w.role == "unaffected"], col),
                              "code_on_model_numbers": {"correct": int(w[f"sv_{n}"].sum()), "bsra": an.both(bsra_ci, w, f"sv_{n}")},
                              "tokens_per_correct_decision": float(w[f"tok_{n}"].sum() / max(int(w[col].sum()), 1))}  # fmt: skip
+    fr = frames.get("free")
+    if fr is not None and len(fr):  # exploratory: the free-form explanation on the subsample, no test
+        out["free_form"] = {"answers": int(len(fr)), "planned": len(plan["free"]), "correct": int(fr.correct.fillna(False).astype(bool).sum()),
+                            "valid": int(fr.valid.fillna(False).astype(bool).sum()), "cut_at_token_limit": int((fr.finish_reason == "length").sum()),
+                            "tokens_mean": float(fr.gen_tokens.mean())}  # fmt: skip
     out["contrasts"] = {}
     for name, a, b in (("F_minus_v1", "ok_F", "ok_v1"), ("F_minus_R", "ok_F", "ok_R"), ("F_minus_K", "ok_F", "ok_K")):
         d = an.both(bsra_diff_ci, w, a, b, **TEST)
@@ -198,6 +203,8 @@ def main() -> None:
         for name, c in s["contrasts"].items():
             print(f"   {name}: {pct(c['interval_97.5'])} (97.5%); lower end above zero under both units: {c['lower_end_above_zero']}")
         print(f"   invalid answers {s['invalid']}; cut at the token limit {s['cut_at_token_limit']}; pattern verdict: {s['pattern']['verdict']}")
+        if "free_form" in s:
+            print(f"   free-form explanation on the subsample (no test): {s['free_form']}")
 
     out: dict = {"split": args.split, "models": {t: s["status"] for t, s in summaries.items()}}
     b_tags = [m["tag"] for m in reg["models"] if m["family"] == "B" and m["tag"] in ws]
