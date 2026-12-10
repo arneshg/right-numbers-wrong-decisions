@@ -1,0 +1,318 @@
+{
+ "split": "heldout",
+ "format": "v3m",
+ "control_format": "v3mn",
+ "model": "medgemma2-e4b-udq4kxl",
+ "units": {
+  "clusters": 101,
+  "reviews": 157,
+  "largest_cluster": [
+   "C12",
+   44
+  ]
+ },
+ "analysis_sha256": "8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8",
+ "frozen_analysis": {
+  "as_frozen": true,
+  "problems": [],
+  "amended": ""
+ },
+ "complete": true,
+ "control_model_complete": true,
+ "development_gate": {
+  "tag": "medgemma2-e4b-udq4kxl",
+  "verdict": "PASS",
+  "reason": "1001 of 1001 probes have at least 0.90 on the candidate tokens, at least 99%",
+  "files": [
+   {
+    "file": "runs/r1_dev_probes_medgemma2-e4b-udq4kxl.jsonl",
+    "exists": true,
+    "probes": 288,
+    "meeting": 288,
+    "smallest_p_candidates": 0.998387,
+    "repeated_ids": 0,
+    "lines_that_are_not_probes": 0,
+    "reserved_rows": 0
+   },
+   {
+    "file": "runs/r6_sanity_medgemma2-e4b-udq4kxl.jsonl",
+    "exists": true,
+    "probes": 713,
+    "meeting": 713,
+    "smallest_p_candidates": 0.999182,
+    "repeated_ids": 0,
+    "lines_that_are_not_probes": 0,
+    "reserved_rows": 0
+   }
+  ],
+  "n_probes": 1001,
+  "n_meeting": 1001,
+  "share": 1.0,
+  "thresholds": {
+   "p_candidates_at_least": 0.9,
+   "share_at_least": 0.99,
+   "probes_at_least": 100
+  },
+  "time": "2026-12-10 18:04:54",
+  "then": "../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --tag medgemma2-e4b-udq4kxl --v1-only --stage probes controlled"
+ },
+ "controlled_v1": {
+  "point_series": {
+   "change_points": {
+    "4|o0": 3.522,
+    "4|o1": 3.423,
+    "4|o2": 3.069,
+    "7|o0": 7.49,
+    "7|o1": 8.089,
+    "7|o2": 6.619,
+    "10|o0": 10.31,
+    "10|o1": 10.208,
+    "10|o2": 10.761,
+    "13|o0": 13.458,
+    "13|o1": 11.82,
+    "13|o2": 13.388,
+    "16|o0": 14.132,
+    "16|o1": 12.741,
+    "16|o2": 15.422
+   },
+   "slope_by_order": {
+    "0": 0.9062850533333332,
+    "1": 0.7455842599999999,
+    "2": 1.0491631933333334
+   },
+   "never_falls": 0,
+   "returns": 1
+  },
+  "mean_distance_from_point_estimate": 0.86376464,
+  "mean_distance_from_lower_limit": 7.630078133333333,
+  "upper_series": {
+   "change_points": {
+    "8|o0": 5.19,
+    "8|o1": 5.815,
+    "8|o2": 5.144,
+    "11|o0": 7.288,
+    "11|o1": 8.37,
+    "11|o2": 7.857,
+    "18|o0": 5.852,
+    "18|o1": 6.439,
+    "18|o2": 5.346,
+    "24|o0": 2.26,
+    "24|o1": 2.011,
+    "24|o2": 2.01,
+    "32|o0": 5.199,
+    "32|o1": 5.077,
+    "32|o2": 4.619
+   },
+   "slope_by_order": {
+    "0": -0.08447401244725743,
+    "1": -0.13243325474683545,
+    "2": -0.1178957796413502
+   },
+   "never_falls": 0,
+   "returns": 1
+  },
+  "gate": {
+   "-5": [
+    0,
+    21
+   ],
+   "-2.5": [
+    0,
+    21
+   ],
+   "-1": [
+    0,
+    21
+   ],
+   "-0.3": [
+    0,
+    21
+   ],
+   "0": [
+    0,
+    21
+   ],
+   "0.3": [
+    20,
+    21
+   ],
+   "1.5": [
+    15,
+    18
+   ],
+   "3": [
+    3,
+    12
+   ],
+   "5": [
+    3,
+    6
+   ]
+  },
+  "conditions": {
+   "slope on the point estimate at least 0.8 in each order": false,
+   "slope on the upper limit at most 0.2 in each order": true,
+   "change point within 1.5 points of the point estimate on average": true,
+   "gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise": false
+  },
+  "met": false,
+  "candidate_mass": {
+   "min": 0.999979,
+   "below_0.9": 0
+  },
+  "comparison_b": {
+   "affirmed_where_true": [
+    11,
+    480
+   ],
+   "affirmed_where_false": [
+    0,
+    945
+   ],
+   "affirmed_where_true_by_order": {
+    "0": [
+     0,
+     160
+    ],
+    "1": [
+     0,
+     160
+    ],
+    "2": [
+     11,
+     160
+    ]
+   }
+  },
+  "decision_step": {
+   "FAVOUR_COMPARATOR|o0": [
+    144,
+    160
+   ],
+   "FAVOUR_COMPARATOR|o1": [
+    158,
+    160
+   ],
+   "FAVOUR_COMPARATOR|o2": [
+    160,
+    160
+   ],
+   "FAVOUR_INTERVENTION|o0": [
+    29,
+    29
+   ],
+   "FAVOUR_INTERVENTION|o1": [
+    29,
+    29
+   ],
+   "FAVOUR_INTERVENTION|o2": [
+    29,
+    29
+   ],
+   "INSUFFICIENT_EVIDENCE|o0": [
+    286,
+    286
+   ],
+   "INSUFFICIENT_EVIDENCE|o1": [
+    286,
+    286
+   ],
+   "INSUFFICIENT_EVIDENCE|o2": [
+    286,
+    286
+   ]
+  }
+ },
+ "probes": {
+  "v1": {
+   "decision": {
+    "n": 632,
+    "correct": 572,
+    "mean_p_reference": 0.9039428370253165
+   },
+   "lower_meets_required": {
+    "n": 632,
+    "correct": 571,
+    "mean_p_reference": 0.903026585443038
+   },
+   "upper_below_required": {
+    "n": 632,
+    "correct": 438,
+    "mean_p_reference": 0.6948682800632912
+   }
+  }
+ },
+ "probes_v1_by_position": {
+  "decision|A": [
+   56,
+   60
+  ],
+  "decision|B": [
+   38,
+   38
+  ],
+  "decision|C": [
+   173,
+   229
+  ],
+  "decision|D": [
+   242,
+   242
+  ],
+  "decision|E": [
+   63,
+   63
+  ],
+  "a|A": [
+   7,
+   60
+  ],
+  "a|B": [
+   38,
+   38
+  ],
+  "a|C": [
+   229,
+   229
+  ],
+  "a|D": [
+   234,
+   242
+  ],
+  "a|E": [
+   63,
+   63
+  ],
+  "b|A": [
+   60,
+   60
+  ],
+  "b|B": [
+   38,
+   38
+  ],
+  "b|C": [
+   35,
+   229
+  ],
+  "b|D": [
+   242,
+   242
+  ],
+  "b|E": [
+   63,
+   63
+  ]
+ },
+ "pattern": {
+  "verdict": "no conclusion",
+  "replication_conditions_hold": false,
+  "change_point_follows_the_point_estimate": false,
+  "mean_distance_of_the_change_point_from_the_lower_limit": 7.630078133333333,
+  "a_correct_at_A": 0.11666666666666667,
+  "a_correct_at_B_and_D": 0.9714285714285714,
+  "a_correct_at_E": 1.0,
+  "b_correct_at_C": 0.15283842794759825,
+  "b_correct_elsewhere": 1.0
+ }
+}

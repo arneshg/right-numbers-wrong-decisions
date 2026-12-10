@@ -32,6 +32,6 @@
   "share_at_least": 0.99,
   "probes_at_least": 100
  },
- "time": "2026-12-09 21:28:28",
- "then": "echo the gate passed for medgemma2-e4b-udq4kxl: nothing else is run now"
+ "time": "2026-12-10 18:04:54",
+ "then": "../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --tag medgemma2-e4b-udq4kxl --v1-only --stage probes controlled"
 }

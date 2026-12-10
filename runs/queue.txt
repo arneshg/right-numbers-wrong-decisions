@@ -1,1 +1,16 @@
-# --- the freeze and the held-out stages are inserted here by hand, after the rehearsal is analysed ---
+# The confirmatory run. Installed as runs/queue.txt only after docs/PROTOCOL.md is frozen (experiments/confirm.py refuses a held-out stage before that).
+# Order: every model stage of all three models, then @stop, then the analysis. The reason: the plan hash covers analysis/confirm.py,
+# and every held-out stage recomputes that hash and refuses to start if it differs, so a repair of the analysis made while a model
+# stage was still to run would lock that stage out.
+# Main model (the runner serves it by default): one line for each stage, in the order fixed in experiments/confirm.py, so that the
+# runner's tries (6 for a line) are counted for each stage and not once for the whole of about 30 hours.
+# If the runner is started again inside the block of one of the two other models, put that block's @server line back at the
+# head of the queue first: by itself a restarted runner serves the main model, and the block's steps would then refuse.
+# Second conversion of the main model: two short runs on development material, then the gate (scripts/control_gate.py). The gate
+# reads what the two runs wrote. If that is at least 100 probes and at least 99% of them have at least 0.90 of the next-token
+# probability on the candidate tokens, it runs the held-out probes; if not, it runs nothing, the queue goes on, and the model is
+# reported as "not run".
+# The base model in the same conversion recipe: the same three lines.
+# No model stage is left below this line. The model server is stopped and stays stopped: the analysis runs with no model in memory.
+# The analysis, once for each model, the main model first. If one of these lines is changed after the runner has stopped, put @stop
+# above it again before the runner is started: by itself the runner goes on without a model only if the line at the head is unchanged.

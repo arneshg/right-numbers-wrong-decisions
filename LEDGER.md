@@ -1259,3 +1259,134 @@ file; that is done when the queue has ended.
 
 **As before.** No output file was opened, edited or truncated by hand and no hashed file was changed. The
 interrupted step now has start lines at 18:16:44, 19:16:23 and 23:53:53 and will have one end line.
+
+### The confirmatory run: end, and the analysis (2026-12-11, 00:05)
+
+This entry is written from the three reports that `analysis/confirm.py` printed and from `scripts/run_facts.py`,
+before any table, figure or text has been generated from the results. Every number below is in a report.
+
+**The run.** The runner was started on 2026-12-09 at 21:47:17 and finished on 2026-12-11 at 00:05:39 with an empty
+queue. The main model's seven stages ran from 21:47 to 17:02 without interruption (items 8.18 h, sweep 1.40 h,
+controlled 2.12 h, probes 0.70 h, sequential 3.20 h, recognition 0.17 h, reasoning subsample 3.47 h), each with
+exit code 0. The two other models' blocks were interrupted by three forced restarts of the machine (17:57, 19:13
+and 19:48; three entries above) and resumed each time: the runner was started four times in all, the second
+model's gate step twice (17:02:56, 18:04:54) and the base model's three times (18:16:44, 19:16:23, 23:53:53). The
+runner itself stopped or repeated no step. The governor paused the model 10 times, 4.1 minutes in all. Every file
+holds the planned rows: items 3,792, sweep 9,834, controlled 18,825, probes 5,688, sequential 1,264, recognition
+158, reasoning subsample 240; for each of the two other models probes 1,896 and controlled 4,275. The three
+analysis lines ran at 00:05 with no model loaded, each with exit code 0.
+
+**The analysis's own check.** Each report begins with the hash of the analysis file,
+`8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8` (the value recorded at the freeze), and the
+lines "frozen state: every file and input the plan hashed is unchanged, the stored plan is the one named in the
+frozen protocol, and the formats are the plan's" and "plan 473ab47de7cb92ea: confirmatory stages of the main model
+complete". The stored summaries say `complete: true` and `as_frozen: true` with no problem listed.
+
+**Files (SHA-256).**
+
+| File | SHA-256 |
+| --- | --- |
+| `results/confirm_heldout_report_medgemma2-e4b-q4km.txt` | `22dc8151e2848d38150ab63ac721eec486bb401d71b071df5279029eaaea1bff` |
+| `results/confirm_heldout_summary_medgemma2-e4b-q4km.json` | `747d9afb27eafacbf61966351b3c28a2a0673f750b2eac42fd8ce1f2d33dc3bb` |
+| `results/confirm_heldout_report_medgemma2-e4b-udq4kxl.txt` | `4a3857a3a6ea64e744177445122e093ad4bbb4522f7e89241cedf5b4787e9b5d` |
+| `results/confirm_heldout_summary_medgemma2-e4b-udq4kxl.json` | `1ef9cb33e80cf60ddfba388dc10409400bd0ad4534be93dcd93a5978b69b9d8b` |
+| `results/confirm_heldout_report_gemma4-e4b-udq4kxl.txt` | `ff24ef5ad74c90c2bbac5f11715a60f3da8e17f99a405b2e5baee3a6daa2175f` |
+| `results/confirm_heldout_summary_gemma4-e4b-udq4kxl.json` | `9efcdd685db999244eb033ab643d835a5d5ee22283861ca15e842caf72767aa2` |
+| `results/control_gate_medgemma2-e4b-udq4kxl.json` | `fbb2dae65a2d8271753ebfaaa4480c0fd1a3ffec4ed6cd0384a176ce01e43448` |
+| `results/control_gate_gemma4-e4b-udq4kxl.json` | `786979ef86f893e2845b98176f399191789a1b7928b47d9fb9cc14c2f4e2fc6b` |
+
+**The sample.** 632 patient decisions at the revised version of the evidence, 202 that the update changes and 430
+that it does not, from 101 evidence clusters and 157 source reviews (largest cluster C12, 172 of the 632 items). No answer
+was invalid in any of the four formats.
+
+**Free generation, one version of the evidence in the prompt.** Percent, with the 95% interval by evidence
+cluster and then by source review.
+
+| Format | BSRA | Revision | Preservation | Decisions correct |
+| --- | --- | --- | --- | --- |
+| default (v1) | 63.0 (58.0 to 67.1; 58.4 to 67.5) | 67.8 (59.9 to 76.5; 59.4 to 75.9) | 58.1 (51.7 to 61.8; 53.4 to 62.6) | 61.2 (56.7 to 64.4; 57.2 to 65.1) |
+| each condition written (v3m) | 99.8 (99.3 to 100.0; 99.4 to 100.0) | 100.0 | 99.5 (98.6 to 100.0; 98.8 to 100.0) | 99.7 (99.1 to 100.0; 99.2 to 100.0) |
+| same numbers, no condition (v3mn) | 79.8 (76.2 to 83.8; 75.5 to 83.7) | 84.7 (79.2 to 91.4; 78.2 to 90.1) | 74.9 (69.5 to 78.8; 69.9 to 79.6) | not printed |
+| reasoning field first (v1r) | 64.9 (60.4 to 69.7; 59.9 to 70.0) | 68.3 (60.4 to 75.5; 60.2 to 76.0) | 61.4 (56.2 to 67.4; 55.9 to 66.9) | not printed |
+
+Answers that need no model, on these items: never change 50.0; always "insufficient" 56.3 (the best); always
+comparator 33.3; always intervention 10.3. Correct answers: v1 387 of 632, v3m 630, v3mn 493, v1r 402. The two
+wrong answers under v3m both fail at reading the numbers.
+
+**H1 (primary): MET.** BSRA of v3m minus BSRA of v1: 36.8 points (32.6 to 41.6 by cluster; 32.2 to 41.4 by
+review). Without the largest cluster 37.2 (32.0 to 42.9); without the topics whose year column contradicts the
+study names 36.9 (32.7 to 41.6). The absolute levels of v3m hold (revision exactly 100%, exact bound 0.9^75 by
+cluster and 0.9^104 by review; preservation lower end 98.59 and 98.83; BSRA lower end 99.30 and 99.42, above 90 and
+above the best model-free answer). The four sentences are licensed in their fixed order: more accurate than the
+default; more accurate than a generic reasoning field (v3m minus v1r 34.9, 29.8 to 39.4 and 29.7 to 39.9); writing
+the condition is what helps (v3m minus v3mn 20.0, 15.9 to 23.6 and 16.0 to 24.3); more than 90% of the decisions
+follow the stated rule among those that should change and those that should not.
+
+**H2: MET.** Comparison a ("lower limit ≥ requirement") where the rule says false, in the sweep (3,278 thresholds,
+155 topics): affirmed at 75.5% (68.8 to 81.8; 68.9 to 81.6) of the 644 thresholds between the lower limit and the
+point estimate when the lower limit is above zero (486); at 30.4% (23.5 to 35.9; 24.1 to 37.0) of the 434 between
+the point estimate and the upper limit (132); at 0.2% (0.0 to 1.1; 0.0 to 1.0) of the 421 of the first kind when
+the lower limit is not above zero (1). All three conditions hold under both units.
+
+**H3: MET.** Comparison b ("upper limit < requirement") is affirmed at 11.7% (8.7 to 15.8; 8.4 to 15.2) of the 944
+thresholds where it is true, and at 0 of 2,334 where it is false. By the line on which "insufficient" stands in the
+rule: first 103 of 313, second 1 of 329, last 6 of 302.
+
+**H4: MET.** Of the wrong valid default-format decisions on items whose reference is "insufficient", 52 of 52 are
+"intervention" (exact bound). Reference against default decision: comparator items 36 right and 193 answered
+"insufficient"; insufficient items 288 right and 52 "intervention"; intervention items 63 right of 63.
+
+**H5: MET.** With the earlier evidence, the model's own earlier answer and the notice in context, v3m is right on
+632 of 632 (BSRA 100.0); sequential minus fresh 0.2 points (0.0 to 0.9; 0.0 to 0.7), 2 items differ. It is above
+the answer built from the kind of update and the earlier decision alone (BSRA 60.6; exact bound), and a loss of 5
+points is excluded. Reported without a test: the default format in the same condition 64.3 (59.9 to 67.9; 59.9 to
+68.8), sequential minus fresh 1.3 (−1.6 to 4.5; −1.3 to 4.2); of its 62 affected items answered wrongly, all 62
+give the earlier reference decision.
+
+**The replication on new controlled numbers: NOT replicated.** Second controlled set, benchmark's wording, 18,825
+probes in all arms. Two of the four conditions fail. The slope of the change point on the point estimate is 0.81,
+0.71 and 1.00 in the three orders of the rule's lines (needed: at least 0.8 in each). The gate holds at and below
+zero (0 affirmed of 105 probes at lower limits −5 to 0) and just above it (21 of 21 at 0.3, 18 of 18 at 1.5), and
+fails further up (3 of 12 at 3, 4 of 6 at 5; needed: all but at most one). The two others hold: slope on the upper
+limit −0.09, −0.13, −0.10; mean distance of the change point from the point estimate 0.98. None of the four
+wording arms meets the four conditions (neutral names: slope 0.17, 0.17, 0.21, mean distance 5.22). By the
+definition of protocol section 2 the pattern verdict for the main model is therefore "no conclusion".
+
+**By position of the requirement** (decision correct, percent; v1, v3m, v3mn, v1r): A, between the lower limit and
+the point estimate with the lower limit above zero (60 items): 23.3, 98.3, 96.7, 88.3. B, the same with the lower
+limit not above zero (38): 100.0, 100.0, 100.0, 89.5. C, above the upper limit (229): 15.7, 100.0, 40.2, 18.8. D,
+between the point estimate and the upper limit (242): 97.5, 99.6, 100.0, 86.4. E, at or below the lower limit
+(63): 100.0 in all four. First failing step of the default format's 245 wrong answers: comparison b 191,
+comparison a 51, numbers 2, decision 1.
+
+**Against the forecast of protocol section 8.** Default-format BSRA was forecast between 54 and 68 and is 63.0;
+v3m was forecast at 92.8 or above and is 99.8. Every position is inside its forecast range for both formats: v1 at
+A 23.3 (forecast 0 to 25), B 100.0 (at least 95), C 15.7 (0 to 25), D 97.5 (at least 95), E 100.0 (at least 95);
+v3m at A 98.3 and C 100.0 (at least 90), B 100.0, D 99.6 and E 100.0 (at least 95).
+
+**Probes at the revised version** (5,688; percent correct by the more probable token; decision, comparison a,
+comparison b): v1 85.1, 91.8, 71.2; v3m 100.0, 100.0, 100.0; v3mn 99.8, 99.8, 79.4.
+
+**Recognition.** Asked whether the notice changes the evidence: 128 of 128 real changes recognised, 28 of 30
+control notices recognised as no change, kind of change named correctly in 156 of 158, no invalid answer.
+
+**Reasoning subsample** (60 items; decision correct, generated tokens per answer): default 68.3 (52); v3m 100.0
+(83); reasoning field first 80.0 (123); free-form explanation with reasoning off 93.3 (84.8 to 98.6; 201); the
+model's reasoning mode decoded greedily 85.0 (72.0 to 93.9; 1,013; 7 answers unfinished at the token limit); the
+reasoning mode with the model card's sampler 100.0 (828); the default object without a grammar 66.7 (76).
+
+**Cost.** Generated tokens per correct decision: v1 85.1, v3m 84.0, v3mn 112.7, v1r 194.7.
+
+**The two other models (default-format probes only; both complete, both gates passed with 1,001 of 1,001).** By
+the registered definition the verdict is "no conclusion" for both, because the replication conditions do not hold
+in either. Reported: comparison a is right at position A in 11.7% of probes in the second 4-bit conversion of
+MedGemma 2 and in 8.3% in the Gemma 4 base model (main model 21.7%); comparison b is right at position C in 15.3%
+and 4.8% (main model 20.5%). On the controlled set the slopes on the point estimate are 0.91, 0.75, 1.05 and
+0.57, 0.48, 0.58.
+
+**What held and what did not, in one place.** H1 with its four sentences, H2, H3, H4 and H5 are met under both
+units of inference. The pre-specified replication of the functional form on new controlled numbers is not met, so
+no model receives the verdict "same pattern", and nothing may be said about the base model sharing "the pattern".
+The exact form found in development (a change point that follows the point estimate one for one in every order,
+and a gate that is all or nothing for every lower limit above zero) is not confirmed; what the sweep on real
+evidence confirms is H2 as registered.

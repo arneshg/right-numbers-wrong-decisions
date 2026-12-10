@@ -1,0 +1,48 @@
+split heldout; format under test v3m; control format v3mn; model medgemma2-e4b-udq4kxl; units {'clusters': 101, 'reviews': 157, 'largest_cluster': ['C12', 44]}
+analysis file sha256 8268b1915672ae0d3b974e88b8ac8ab58e8d7c778cc913c697bbdafa497316c8
+frozen state: every file and input the plan hashed is unchanged, the stored plan is the one named in the frozen protocol, and the formats are the plan's
+plan 473ab47de7cb92ea: confirmatory stages of the main model complete
+a model other than the main one, probes only; rows present {'probes': 1896, 'controlled': 4275}, planned {'controlled': 4275, 'probes': 1896}: complete
+   check on development material before its held-out probes (scripts/control_gate.py): {'tag': 'medgemma2-e4b-udq4kxl', 'verdict': 'PASS', 'reason': '1001 of 1001 probes have at least 0.90 on the candidate tokens, at least 99%', 'files': [{'file': 'runs/r1_dev_probes_medgemma2-e4b-udq4kxl.jsonl', 'exists': True, 'probes': 288, 'meeting': 288, 'smallest_p_candidates': 0.998387, 'repeated_ids': 0, 'lines_that_are_not_probes': 0, 'reserved_rows': 0}, {'file': 'runs/r6_sanity_medgemma2-e4b-udq4kxl.jsonl', 'exists': True, 'probes': 713, 'meeting': 713, 'smallest_p_candidates': 0.999182, 'repeated_ids': 0, 'lines_that_are_not_probes': 0, 'reserved_rows': 0}], 'n_probes': 1001, 'n_meeting': 1001, 'share': 1.0, 'thresholds': {'p_candidates_at_least': 0.9, 'share_at_least': 0.99, 'probes_at_least': 100}, 'time': '2026-12-10 18:04:54', 'then': '../.venv/bin/python experiments/confirm.py --split heldout --fmt v3m --model /Users/arneshgade/deepmind/models/medgemma-2-E4B-it-UD-Q4_K_XL.gguf --tag medgemma2-e4b-udq4kxl --v1-only --stage probes controlled'}
+
+================ CONTROLLED INTERVALS, SECOND SET (4275 probes): a pre-specified replication, not a test
+the benchmark's wording (reported: not the main model):
+   slope of the change point on the point estimate by order {0: 0.91, 1: 0.75, 2: 1.05}; on the upper limit {0: -0.08, 1: -0.13, 2: -0.12}; mean distance from the point estimate 0.86
+   curves that never fall 0, that return to 'true' 2
+   gate (affirmed / probes with the requirement between the lower limit and one point below the point estimate): {'-5': [0, 21], '-2.5': [0, 21], '-1': [0, 21], '-0.3': [0, 21], '0': [0, 21], '0.3': [20, 21], '1.5': [15, 18], '3': [3, 12], '5': [3, 6]}
+   slope on the point estimate at least 0.8 in each order: NOT met
+   slope on the upper limit at most 0.2 in each order: met
+   change point within 1.5 points of the point estimate on average: met
+   gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise: NOT met
+   the four conditions do not all hold here
+   comparison b (reported): affirmed where true [11, 480], where false [0, 945]; where true, by order of the rule's lines {0: [0, 160], 1: [0, 160], 2: [11, 160]}
+   probability on the two candidate tokens: smallest 1.0000; probes below 0.9: 0
+   decision with both comparisons written, correct / n by reference decision and order of the rule's lines (reported): {'FAVOUR_COMPARATOR|o0': [144, 160], 'FAVOUR_COMPARATOR|o1': [158, 160], 'FAVOUR_COMPARATOR|o2': [160, 160], 'FAVOUR_INTERVENTION|o0': [29, 29], 'FAVOUR_INTERVENTION|o1': [29, 29], 'FAVOUR_INTERVENTION|o2': [29, 29], 'INSUFFICIENT_EVIDENCE|o0': [286, 286], 'INSUFFICIENT_EVIDENCE|o1': [286, 286], 'INSUFFICIENT_EVIDENCE|o2': [286, 286]}
+
+================ PROBES AT THE REVISED VERSION (1896 probes): each step with reference text before it
+percent correct by the more probable token:
+fmt                     v1
+field                     
+decision              90.5
+lower_meets_required  90.3
+upper_below_required  69.3
+mean probability of the reference token, in percent (the expected accuracy when sampling at temperature 1):
+fmt                     v1
+field                     
+decision              90.4
+lower_meets_required  90.3
+upper_below_required  69.5
+percent correct by reference decision:
+ref_decision              comparator  insufficient  intervention
+fmt field                                                       
+v1  decision                    75.5          98.8         100.0
+    lower_meets_required       100.0          82.1         100.0
+    upper_below_required        15.3         100.0         100.0
+percent correct by position of the requirement (A: between lower limit and point estimate, lower limit above zero; B: the same, not above zero; C: above the upper limit; D: between point estimate and upper limit; E: at or below the lower limit):
+stratum_label                 A      B      C      D      E
+fmt field                                                  
+v1  decision               93.3  100.0   75.5  100.0  100.0
+    lower_meets_required   11.7  100.0  100.0   96.7  100.0
+    upper_below_required  100.0  100.0   15.3  100.0  100.0
+   comparison with the pattern found in development (protocol section 2): {'verdict': 'no conclusion', 'replication_conditions_hold': False, 'change_point_follows_the_point_estimate': False, 'mean_distance_of_the_change_point_from_the_lower_limit': 7.630078133333333, 'a_correct_at_A': 0.11666666666666667, 'a_correct_at_B_and_D': 0.9714285714285714, 'a_correct_at_E': 1.0, 'b_correct_at_C': 0.15283842794759825, 'b_correct_elsewhere': 1.0}
+   probability on the candidate tokens: smallest 0.9989; probes below 0.9: 0
