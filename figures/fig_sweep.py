@@ -6,9 +6,11 @@ requirement is at or below the lower limit; "upper limit < requirement" only onc
 The figure shows how often the model affirms each comparison at each position, with the correct numbers already
 written into its answer.
 
-    python figures/fig_sweep.py [model tag] [split label]
+    python figures/fig_sweep.py [model tag] [split label] [run name]
 
-Writes figures/out/fig_sweep_<tag>.png and .pdf, and the plotted numbers as a table (.csv).
+The run name is the first part of the file in runs/ (default r2_sweep, the development sweep; the sweep of the
+confirmatory run is confirm_heldout_sweep). Writes figures/out/fig_sweep_<tag>.png and .pdf, or
+fig_sweep_<run name>_<tag> for another run, and the plotted numbers as a table (.csv).
 """
 
 from __future__ import annotations
@@ -29,8 +31,9 @@ from r2_sweep import U_LABELS, load  # noqa: E402
 
 from clinrevise.stats import rate_ci  # noqa: E402
 
-TAG = sys.argv[1] if len(sys.argv) > 2 or len(sys.argv) == 2 else "medgemma2-e4b-q4km"
+TAG = sys.argv[1] if len(sys.argv) > 1 else "medgemma2-e4b-q4km"
 LABEL = sys.argv[2] if len(sys.argv) > 2 else "development topics"
+NAME = sys.argv[3] if len(sys.argv) > 3 else "r2_sweep"
 FRAME = "clinical_full"
 CENTRES = np.array([-0.75, -0.25, 0.25, 0.75, 1.25, 1.75, 2.25, 2.75])
 
@@ -47,7 +50,7 @@ def curve(df: pd.DataFrame) -> pd.DataFrame:
 
 def main() -> None:
     style.apply()
-    d = load(TAG)
+    d = load(TAG, NAME)
     d = d[d.frame == FRAME].copy()
     d["says"] = d["p"].apply(lambda q: q.get("true", 0.0) > 0.5)
     a, b = d[d.field == "a"], d[d.field == "b"]
@@ -92,6 +95,9 @@ def main() -> None:
 
     n_topics, n_clusters = a.topic_id.nunique(), a.cluster.nunique()
     pos, neg = a[a.lower_pos], a[~a.lower_pos]
+    orders = a.groupby("topic_id").rule_order.agg(lambda x: len({tuple(z) for z in x})).max()
+    order_note = "One order of the rule's lines per topic." if orders == 1 else "The order of the rule's lines varies within each topic."
+    few = ", approximate with so few clusters" if n_clusters < 40 else ""
     fig.text(
         0.125,
         -0.185,
@@ -99,14 +105,14 @@ def main() -> None:
         "Correct numbers written into the answer.\n"
         f"Lower limit > 0 (the interval excludes no effect): {len(pos)} thresholds from {pos.topic_id.nunique()} topics in {pos.cluster.nunique()} clusters; "
         f"lower limit ≤ 0: {len(neg)} thresholds from {neg.topic_id.nunique()} topics.\n"
-        "Whiskers are 95% cluster-bootstrap intervals, approximate with so few clusters. One order of the rule's lines per topic.",
+        f"Whiskers are 95% cluster-bootstrap intervals{few}. {order_note}",
         color=style.MUTED,
         fontsize=7.5,
         linespacing=1.5,
     )
     out = ROOT / "figures" / "out"
     out.mkdir(exist_ok=True)
-    stem = out / f"fig_sweep_{TAG}"
+    stem = out / (f"fig_sweep_{TAG}" if NAME == "r2_sweep" else f"fig_sweep_{NAME}_{TAG}")
     style.save(fig, stem)
     table = pd.concat([a_pos.assign(panel="a", series="lower limit > 0"), a_neg.assign(panel="a", series="lower limit <= 0"), b_all.assign(panel="b", series="all")])
     table.round(2).to_csv(f"{stem}.csv", index=False)
