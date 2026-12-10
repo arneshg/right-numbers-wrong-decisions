@@ -215,3 +215,10 @@ Added after the document was fixed. They clarify how the definitions above are a
    89% coverage at eleven clusters in simulation); such intervals are marked approximate and given with their
    cluster count. A rate of 0% or 100% has no bootstrap interval and is given with its counts.
 
+**Addendum, 2026-12-10 (after the freeze; no definition changed).** A reader given this document, `DATA.md` and
+`PROTOCOL.md` without the code could not derive the reference from them alone: the estimator of τ², the form of the
+interval, the heterogeneity statistic, the conversion to absolute risk, the rounding, and the definitions of margin,
+margin class, transition and influence were stated only in the code. They are now written out in `DATA.md`,
+"Exact definitions of the reference", and the reader's report is in `verification/fresh_eyes/`. Two symbols of
+section 1 are used twice: in every later section and every other document, L, U and T denote only the lower limit,
+the upper limit and the patient's requirement.

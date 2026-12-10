@@ -133,11 +133,18 @@ retracted, corrected or duplicated.
 ## Patients
 
 All patients are hypothetical. A patient is a baseline-risk stratum and a minimum required benefit in percentage
-points. Four are chosen per scenario by a seeded rule (`scenarios._pick_patients`): where the update changes any
-decision, two patients whose reference decision changes and two whose decision does not, one of each near a
-decision boundary and one far from it, and one unchanged patient with the same initial decision as a changed one.
-No patient lies within 0.3 percentage points of a boundary in any version, and the reference decision must be the
-same whether read from the absolute-effects table or recomputed from the displayed pooled odds ratio.
+points. Four are chosen per scenario by a seeded rule (`scenarios._pick_patients`). The target, where the update
+changes any decision, is two patients whose reference decision changes and two whose decision does not, one of each
+near a decision boundary and one far from it, with an unchanged patient who has the same initial decision as a
+changed one. Where no admissible patient fills a slot the nearest substitute is taken, so the target is not met
+everywhere. Counted on the frozen files: of the 1,694 scenarios whose notice changes the evidence, 1,342 have two
+patients whose decision changes, 44 have one and 308 have none (the change moves no admissible patient's decision);
+the two changing patients are one far and one near in 645 scenarios, one at an intermediate distance and one near in
+547, both near in 114, and otherwise in 36; an unchanged patient shares the initial decision of a changed one in
+1,323 of the 1,386 scenarios that have a changed patient. The 388 control notices have four unchanged patients
+each. No patient lies within 0.3 percentage points of a boundary in any version (0.3 itself is allowed), and the
+reference decision must be the same whether read from the absolute-effects table or recomputed from the displayed
+pooled odds ratio.
 
 Counts over the 1,735 two-version scenarios: 2,109 affected and 4,831 unaffected patient items. Reference
 transitions: I→N 300, N→I 227, N→C 616, C→N 966; unchanged I 516, N 2,349, C 1,966.
@@ -167,6 +174,66 @@ decision but never the revised numbers (`stats.update_type_line`: the most frequ
 of update and earlier decision, fitted on other clusters). On development items that answer reaches a BSRA of
 about 0.64 to 0.68, most of it from keeping the decision after a control notice, which is the right behaviour
 there; it is the line a sequential result has to beat before it shows any use of the new evidence.
+
+## Exact definitions of the reference
+
+Added on 2026-12-10. A reviewing agent that was given this document, `FRAMEWORK.md`, `PROTOCOL.md`, the manifest and
+the development file, and was forbidden to open the code, re-derived every stored value of the development file
+(882 syntheses, 26,460 displayed numbers, 3,528 decisions, every label; no disagreement), but only after trying
+alternatives wherever the documents were silent (`verification/fresh_eyes/`). The definitions it had to find are
+written here. Nothing in the benchmark changed; these sentences describe the frozen files.
+
+- **Synthesis.** Inverse-variance random effects: μ = Σw·y/Σw with w = 1/(se² + τ²). τ² is the restricted
+  maximum-likelihood estimate, defined as the global maximiser of the restricted likelihood over τ² ≥ 0, the
+  boundary included. The restricted likelihood can have two local maxima (2 of the 336 distinct evidence sets of
+  the development file); the one with the higher likelihood is taken, which an iteration from one starting value
+  need not reach. The 95% interval is μ ± t(k−1; 0.975)·sqrt(max(1, q)/Σw) with q = Σw(y−μ)²/(k−1): the
+  Hartung-Knapp interval with its variance factor never below 1 (`RE/REML/HKSJ-adhoc` in the manifest).
+  I² = 100·τ²/(τ² + s²) with s² = (k−1)·Σ(1/v)/((Σ1/v)² − Σ(1/v²)) and v = se², to the nearest integer.
+- **Display and rounding.** Odds ratios and their limits are shown to two decimals; risks, absolute risk
+  reductions, margins and requirements to one. Rounding is half to even on the decimal representation
+  (`policy.round_dp`). A version whose displayed interval of the odds ratio leaves 0.01 to 99 is not built.
+- **Absolute effects.** Risk with the intervention p1 = OR·p0/(1 − p0 + OR·p0); ARR = p0 − p1 in percentage points.
+  The lower limit L of the ARR comes from the upper limit of the odds ratio and the upper limit U from the lower.
+  The table is computed from the unrounded pooled values; a second route recomputes L and U from the two-decimal
+  odds ratios (`arr_low_pp_from_displayed_or`, `arr_high_pp_from_displayed_or`). The two can differ by up to 0.4
+  points.
+- **The rule** is applied to the displayed one-decimal L and U: intervention if L ≥ T, comparator if U < T,
+  otherwise insufficient. For every patient and version in the frozen files the table, the second route and the
+  unrounded limits give the same decision.
+- **Admissible patients.** The requirement T lies on a grid of 0.1 from 0.5 to the smaller of 30.0 and the baseline
+  risk in percent minus 0.5. In every version T is at least 0.3 points (0.3 allowed) from each of four displayed
+  limits, L and U of the table and L and U of the second route, and both routes give the same decision.
+- **`margins_pp[v]`** is the smallest of those four distances in version v, to one decimal.
+- **`margin_class`** is "near" if the margin at the revised version is at most 0.6 (in a chain: the smallest margin
+  over the versions after the first); otherwise "far" if the smallest margin over all versions is at least 1.5;
+  otherwise "mid". "Near" therefore refers to the revised version: 46 development patients within 0.6 of a limit
+  before the update only are "mid".
+- **`transition`** is the decision letters of all versions joined by ">" (I, N, C). **`role`** is "affected" if the
+  decision differs between the first two versions, and in a chain if it changes at any update.
+- **`influence_pp`** is |L1 − L0| + |U1 − U0| on the displayed limits at the middle baseline risk, between the first
+  two versions, to one decimal.
+- **Which study.** `withdraw_hi` and `withdraw_lo` withdraw the study whose removal gives the largest and the
+  smallest such sum; `uncertainty`, `correct` and `dedup` perturb the study whose perturbation gives the largest;
+  `reversal` uses the study of `withdraw_hi`. The sums are compared in binary floating point before rounding, so
+  two studies with the same displayed influence can be separated by the last bit and not by their order: this
+  decided the study in 5 development scenarios (T246 and T322, `withdraw_hi` and `reversal`; T16, `withdraw_lo`).
+  The frozen files are the benchmark; a rebuild on another platform could pick the other study in such a tie.
+- **Chains** start from the first k − n studies (ordered by year, then source row) and add n = min(4, k − 4) one at
+  a time; topics with five studies have none. **Criteria scenarios** exist only where the restriction removes at
+  least one study and leaves at least three; a study whose risk of bias is not reported is kept. Every other
+  version has at least four studies.
+- **Study rows in a notice** show exp(y) and exp(y ± z·se) with z the 0.975 normal quantile, to two decimals.
+- **Seeded choices** cannot be reproduced from a document. Each uses Python's `random.Random` seeded with the first
+  16 hexadecimal digits of the SHA-256 of its parts joined by "|" (`scenarios._rng`): the set of baseline risks of
+  a topic from ("topic", topic id), the patients from ("patients", scenario id), the study named in a control
+  notice likewise. The split ranks clusters by the SHA-256 of "clinrevise-split-v1|<cluster>" and takes the first
+  30 as development (`topics.assign_splits`).
+- **Positions of the requirement** (protocol section 8): A and B include a requirement equal to the point estimate.
+- **A source review** is identified by `source_ma_id`, not by its name (two reviews are called "Zhang 2017").
+- **Fields.** `p0_pct` is the baseline risk in percent and `strata` the same risks as fractions; `p1_low_pct` is the
+  risk at the lower limit of the odds ratio and therefore pairs with `arr_high_pp`; `threshold_pp` is the
+  requirement T; `decisions` holds one decision per version.
 
 ## Frozen files
 

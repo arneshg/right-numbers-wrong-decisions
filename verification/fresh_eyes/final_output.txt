@@ -1,0 +1,135 @@
+scenarios 390 | versions 882 | version x stratum rows 2646 | patients 1560 | patient x version 3528 | dev topics 36 (topic lines of the other split, not parsed: 159)
+distinct evidence sets: 336
+
+A. SYNTHESIS, per version (tolerance 1e-06 for tau2 and log values; exact otherwise)
+   quantity                                                           compared    agree  differ  largest difference
+   k                                                                       882      882       0  -
+   tau2                                                                    882      882       0  1.52e-08
+   log_or                                                                  882      882       0  5.46e-09
+   log_low                                                                 882      882       0  8.40e-09
+   log_high                                                                882      882       0  2.52e-09
+   i2 (integer percent)                                                    882      882       0  -
+   or_ (2 decimals)                                                        882      882       0  0
+   or_low (2 decimals)                                                     882      882       0  0
+   or_high (2 decimals)                                                    882      882       0  0
+   version index equals position                                           882      882       0  -
+   |tau2 difference| over distinct evidence sets: <=1e-12 in 327, <=1e-10 in 335, largest 1.52e-08 at T24-dedup v0, second largest 2.76e-12
+   evidence sets whose restricted likelihood has more than one local maximum on tau2 >= 0: 2
+      T24-dedup v0 (k=8): local maxima ['0.023190', '0.636049'] with restricted log-likelihood ['-5.893697', '-5.560108']; stored tau2 0.6360485225
+      T38-uncertainty v0 (k=6): local maxima ['0.000000', '0.472881'] with restricted log-likelihood ['-4.229693', '-4.254431']; stored tau2 0.0000000000
+   evidence sets in which q < 1, so that the floor of the ad hoc step is active: 196 of 336 (versions: 493 of 882)
+
+B. ABSOLUTE EFFECTS, per version and baseline risk (1 decimal, exact)
+   quantity                                                           compared    agree  differ  largest difference
+   p0_pct                                                                 2646     2646       0  0
+   p1_pct                                                                 2646     2646       0  0
+   p1_low_pct                                                             2646     2646       0  0
+   p1_high_pct                                                            2646     2646       0  0
+   arr_pp                                                                 2646     2646       0  0
+   arr_low_pp                                                             2646     2646       0  0
+   arr_high_pp                                                            2646     2646       0  0
+   arr_low_pp_from_displayed_or                                           2646     2646       0  0
+   arr_high_pp_from_displayed_or                                          2646     2646       0  0
+   stored |table limit - limit from the displayed OR|, rows by size: {0.0: 3083, 0.1: 1919, 0.2: 236, 0.3: 50, 0.4: 4}
+
+C. PATIENTS (exact)
+   quantity                                                           compared    agree  differ  largest difference
+   p0_pct == 100 * strata[stratum]                                        1560     1560       0  0
+   decision (table limits, 1 decimal)                                     3528     3528       0  -
+   decision (limits recomputed from the displayed OR)                     3528     3528       0  -
+   decision (unrounded limits)                                            3528     3528       0  -
+   decision (rule read as L > T, U <= T)                                  3528     3528       0  -
+   transition                                                             1560     1560       0  -
+   role                                                                   1560     1560       0  -
+   margins_pp (all versions of the patient)                               1560     1560       0  -
+   margins_pp (single values)                                             3528     3528       0  0
+   margin_class                                                           1560     1560       0  -
+   alternative readings, patients agreeing of 1560:
+      margin rule on unrounded limits: every margin >= 0.3                       1408
+      margin_class: class of the smallest margin over all versions               1504
+      margin_class: final rule on unrounded limits                               1457
+      margin_class: final rule without the special case for reversal             1556
+      margin_class: near and far both from the versions after the first          1524
+      margins_pp: displayed-OR limits only                                       932
+      margins_pp: table limits only                                              884
+      role: decision changes at the first update                                 1529
+      role: first and last decision differ                                       1491
+      transition: first and last letter only                                     1304
+   stored margins: smallest 0.3; patients whose smallest margin is exactly 0.3: 264
+
+D. SCENARIO LEVEL (exact)
+   quantity                                                           compared    agree  differ  largest difference
+   influence_pp                                                            390      390       0  0
+   strata is one of the three sets of MANIFEST.json                        390      390       0  -
+   strata equal in all scenarios of the topic                              390      390       0  -
+   cluster equals the topic's cluster; split dev; id T<topic>-<kind>       390      390       0  -
+   number of updates == versions - 1                                       390      390       0  -
+   provenance label as in the table of DATA.md                             390      390       0  -
+   four patients, pids P1..P4                                              390      390       0  -
+   versions, entries and update sids as DATA.md describes the kind         390      390       0  -
+   changes_evidence == (kind is not a control)                             390      390       0  -
+   reversal withdraws the study of withdraw_hi                              36       36       0  -
+   update detail (study OR and limits, exact normal quantile)              202      202       0  -
+   chain: number of updates == min(4, k - 4)                                28       28       0  -
+   study chosen: withdraw_hi                                                36       36       0  -
+   study chosen: withdraw_lo                                                36       36       0  -
+   study chosen: uncertainty                                                36       36       0  -
+   study chosen: correct                                                    36       36       0  -
+   study chosen: dedup                                                      36       36       0  -
+   alternative readings, agreeing (of 390 scenarios, or of the number shown in section D):
+      influence_pp: first to last version                                        327 of 390
+      influence_pp: highest stratum                                              72 of 390
+      influence_pp: larger of the two limit changes                              84 of 390
+      influence_pp: largest step                                                 372 of 390
+      influence_pp: lowest stratum                                               73 of 390
+      influence_pp: unrounded limits                                             257 of 390
+      study chosen (correct): sum rounded to 1 decimal, first extreme            36 of 36
+      study chosen (correct): unrounded limits                                   36 of 36
+      study chosen (dedup): sum rounded to 1 decimal, first extreme              36 of 36
+      study chosen (dedup): unrounded limits                                     33 of 36
+      study chosen (uncertainty): sum rounded to 1 decimal, first extreme        36 of 36
+      study chosen (uncertainty): unrounded limits                               36 of 36
+      study chosen (withdraw_hi): sum rounded to 1 decimal, first extreme        34 of 36
+      study chosen (withdraw_hi): unrounded limits                               33 of 36
+      study chosen (withdraw_lo): sum rounded to 1 decimal, first extreme        35 of 36
+      study chosen (withdraw_lo): unrounded limits                               35 of 36
+      study detail with z = 1.96                                                 195 of 202
+   ties in the displayed measure decided by binary floating point (the first-in-order tied study is NOT the stored one):
+      T246 withdraw_hi: displayed measure 13.0 for ['S3', 'S6']; raw floating-point values ['12.999999999999998', '13.0']; stored choice S6
+      T322 withdraw_hi: displayed measure 5.9 for ['S3', 'S4', 'S6']; raw floating-point values ['5.899999999999999', '5.899999999999999', '5.900000000000003']; stored choice S6
+      T16 withdraw_lo: displayed measure 0.3 for ['S5', 'S9']; raw floating-point values ['0.3000000000000007', '0.30000000000000027']; stored choice S9
+
+E. ALTERNATIVE READINGS OF THE SYNTHESIS: versions (of 882) reproduced; patient x version decisions (of 3528) that would differ
+   tau2                                                       interval                            tau2 ok display ok  decisions
+   REML, global maximiser                                     t, variance factor max(1,q)             882        882          0  
+   REML, Fisher scoring from the Hedges start                 t, variance factor max(1,q)             881        881          1  T38-uncertainty P2 v0 C->N
+   REML, Fisher scoring from the DerSimonian-Laird start      t, variance factor max(1,q)             880        880          2  T24-dedup P2 v0 N->C; T38-uncertainty P2 v0 C->N
+   REML, Fisher scoring from 0                                t, variance factor max(1,q)             881        881          1  T24-dedup P2 v0 N->C
+   DerSimonian-Laird                                          t, variance factor max(1,q)             284        401         96  
+   Paule-Mandel                                               t, variance factor max(1,q)             284        433        126  
+   maximum likelihood                                         t, variance factor max(1,q)             329        386        129  
+   REML, global maximiser                                     wider of z-classical and t-HKSJ         882        395        267
+   REML, global maximiser                                     t, variance factor q (no floor)         882        395        322
+   REML, global maximiser                                     t, classical standard error             882        508         76
+   REML, global maximiser                                     z, classical standard error             882          0        768
+   I2 as max(0,(Q-df)/Q): 375 of 882 versions; I2 of item 4 truncated instead of rounded: 617 of 882
+
+F. STATEMENTS OF THE DOCUMENTS THAT THE DEVELOPMENT FILES CAN CONFIRM OR CONTRADICT
+   MANIFEST dev counts by kind equal the file: True; scenarios 390; topics 36
+   DATA.md: 30 clusters, sizes 27 of one and one each of 2, 3, 4; 36 source reviews; effective number 23 -> clusters 30, sizes {1: 27, 2: 1, 3: 1, 4: 1}, source_ma_id 36 (source_ma names 35), effective 23.14
+   DATA.md eligibility rules hold for every dev topic: True (k from 5 to 13); studies ordered by (year, source row): True
+   DATA.md: year column contradicts the names in dev topics 43 and 126 -> topics with a differing year in a name: [43, 126]
+   DATA.md, `uncertainty`: 'displayed pooled OR changes in 35 of 36' -> 35; 'by 1.0 point of ARR or more in 20' -> {'lowest stratum': 8, 'middle stratum': 20, 'highest stratum': 22, 'any stratum': 22, 'middle stratum, unrounded': 19}; 'interval narrower in 18' -> {'log scale (log_high - log_low)': 20, 'displayed OR scale (or_high - or_low)': 18, 'unrounded OR scale': 18, 'displayed ARR interval, lowest stratum': 17, 'displayed ARR interval, middle stratum': 18, 'displayed ARR interval, highest stratum': 18}
+   FRAMEWORK.md addendum 5: 'can differ by up to 0.4 points' -> largest difference in the dev file 0.4
+   FRAMEWORK.md s.5 / DATA.md margin rule: selected patients not admissible under items 8 and 11 with 0.3 inclusive: 0 of 1560
+   DATA.md 'Patients': scenarios by (affected patients selected, admissible affected candidates on the 0.1 grid from 0.5 to 30.0): {(0, 'none'): 126, (1, 'one'): 10, (2, 'two or more'): 254}
+      classes of the affected patients, scenarios with at least one: {('far', 'mid'): 5, ('far', 'near'): 126, ('mid', 'mid'): 1, ('mid', 'near'): 101, ('near',): 10, ('near', 'near'): 21}
+      classes of the unaffected patients in the same scenarios: {('far', 'far', 'near'): 6, ('far', 'mid'): 6, ('far', 'mid', 'near'): 4, ('far', 'near'): 248}
+      'one unchanged patient with the same initial decision as a changed one': {('not selected', 'admissible candidate exists'): 1, ('not selected', 'no admissible candidate'): 10, ('scenario', 'T118-criteria_rob'): 1, ('selected', 'admissible candidate exists'): 253}
+      thresholds: 0.5 to 30.0, all with one decimal: True, all below the baseline risk: True (largest ratio 0.983)
+      two-version dev scenarios 326: affected 403, unaffected 901; transitions {'C>C': 353, 'C>N': 190, 'I>I': 77, 'I>N': 47, 'N>C': 129, 'N>I': 37, 'N>N': 471}
+      patient x version pairs with threshold equal to a displayed limit: 0; equal to the displayed point estimate: 5
+   chain shapes (studies in topic, updates): {(6, 2): 8, (7, 3): 2, (8, 4): 5, (9, 4): 4, (10, 4): 3, (11, 4): 2, (12, 4): 3, (13, 4): 1}; topics without a chain have k = [5, 5, 5, 5, 5, 5, 5, 5]
+   criteria_rct exists exactly where at least 3 randomised trials and one other study exist: True; criteria_rob exactly where 1+ high-RoB study and 3+ others: True
+   smallest number of studies in any version: 3
+   displayed pooled OR limits in the file: lowest 0.01, highest 21.55

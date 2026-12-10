@@ -1,0 +1,111 @@
+SPECIFICATION AS READ FROM THE DOCUMENTS ALONE
+Written before any number was computed and before any record of scenarios_dev.jsonl or topics.jsonl was opened.
+Read so far: docs/FRAMEWORK.md, docs/DATA.md, docs/PROTOCOL.md (all three in full), benchmark/MANIFEST.json.
+
+Notation: study i has y_i = log odds ratio, s_i = standard error, v_i = s_i^2. k = number of studies in a version.
+
+S1. Direction. Odds ratio is for the unfavourable outcome; OR < 1 favours the intervention. A patient's baseline
+    risk p0 is the risk of the unfavourable outcome with the comparator.           [DATA.md "The direction convention"]
+
+S2. Synthesis model. "Inverse-variance random-effects pooling of the given estimates (meta.py)".
+    [DATA.md table "What is NOT in the source", row 1]; "Pooled odds ratio, its 95% interval, heterogeneity
+    (meta.py, reference specification)" [FRAMEWORK.md s.1 table].
+    -> mu = sum(w_i y_i)/sum(w_i), w_i = 1/(v_i + tau2).
+    NOT STATED in any of the three documents: the tau2 estimator, the interval method, the heterogeneity statistic.
+    The documents point to a code file (meta.py) as "reference specification".
+    Only MANIFEST.json says: "reference_synthesis": "RE/REML/HKSJ-adhoc".
+    First reading I will implement:
+      tau2  = REML estimate, truncated at 0 (Fisher scoring to convergence).
+      SE    = sqrt(1/sum w_i) * sqrt(max(1, q)),  q = sum w_i (y_i - mu)^2 / (k - 1)     ("HKSJ, ad hoc": never
+              narrower than the unscaled random-effects variance)
+      CI    = mu -/+ t_{k-1, 0.975} * SE  (95%).
+    Alternatives the string allows (to try only if the first fails):
+      A1 the wider of the classical z interval and the HKSJ t interval ("adhoc = ci" of R package meta);
+      A2 plain HKSJ without the ad hoc floor; A3 classical z interval; A4 other tau2 estimators (DL, PM, ML).
+    I2: not defined anywhere. First reading: I2 = tau2 / (tau2 + s2_typical) * 100 with
+      s2_typical = (k-1) sum(1/v) / ((sum 1/v)^2 - sum(1/v^2))   (Higgins-Thompson "typical" variance, as R metafor);
+    alternative: I2 = max(0, (Q - (k-1))/Q) * 100 with Cochran's Q under fixed-effect weights. Unit (percent or
+    fraction) unknown.
+
+S3. Confidence level 95% [FRAMEWORK.md s.1; PROTOCOL.md s.1].
+
+S4. Patient-level knowledge K = "the 95% interval [L, U] of the absolute risk reduction at the patient's baseline
+    risk (absolute.py)" [FRAMEWORK.md s.1]. "odds ratio to absolute risk" [FRAMEWORK.md s.3, level L2].
+    The formula is NOT written in any document. First reading (standard):
+      risk with intervention  p1(OR) = OR*p0 / (1 - p0 + OR*p0)
+      ARR(OR) = p0 - p1(OR)      (positive = benefit, since OR<1 favours the intervention)
+      point P = ARR(exp(mu)), L = ARR(exp(mu_high)) (lower ARR limit comes from the UPPER OR limit),
+      U = ARR(exp(mu_low)).  Expressed in percentage points (x100).
+    Open: whether the table is computed from the unrounded pooled values or from the displayed (rounded) OR.
+    FRAMEWORK.md s.5 "Ambiguous case" and addendum 5 ("a correct computation from the displayed pooled odds ratio
+    can differ from the displayed limits by up to 0.4 points") imply: from the UNROUNDED values. First reading:
+    unrounded.
+
+S5. Rounding and display. NOT specified in any of the three documents (the task brief says PROTOCOL.md contains
+    them; it does not). Hints only: thresholds are given in percentage points with one decimal ("requirements
+    ending in .7" PROTOCOL.md s.3; margin 0.3 points); "at L3 a study row can be displayed as 0.00" [FRAMEWORK.md
+    addendum 5] suggests two decimals for odds ratios. First reading: OR, OR limits displayed with 2 decimals;
+    absolute effects in percentage points with 1 decimal; rounding mode unknown (first try: Python round() on the
+    binary float = round-half-even on the exact binary value; alternative: decimal half-up).
+    "Interval outside the displayable range" [FRAMEWORK.md s.5, last row] is not defined.
+
+S6. Decision rule. I (favour intervention) if L >= T; C (favour comparator) if U < T; N (insufficient evidence)
+    otherwise; T = patient's minimum required benefit in percentage points.
+    [FRAMEWORK.md s.1 table and following paragraph; PROTOCOL.md s.1]
+    Open: applied to displayed (rounded) L, U or to unrounded ones. "read from the absolute-effects table"
+    [FRAMEWORK.md s.5; DATA.md "Patients"] -> first reading: displayed values of the table.
+
+S7. Second route for the label: "the label must be identical whether read from the absolute-effects table or
+    recomputed from the displayed pooled odds ratio" [FRAMEWORK.md s.5; DATA.md "Patients"]. I read: recompute
+    L, U from the displayed (rounded) OR limits with the formula of S4, apply S6, require the same letter.
+    Open: whether the recomputed L, U are rounded before the comparison.
+
+S8. Margin rule. "no patient is within 0.3 percentage points of a decision boundary in any version"
+    [FRAMEWORK.md s.5; DATA.md "Patients"]. Boundaries: T = L and T = U. First reading: for every version,
+    |T - L| >= 0.3 and |T - U| >= 0.3 (inclusive or strict: not stated; rounded or unrounded L, U: not stated).
+    MANIFEST.json patient_rules: margin_min_pp 0.3, margin_near_max_pp 0.6, margin_far_pp 1.5,
+    threshold_range_pp [0.5, 30.0].
+
+S9. margin_class. Not defined in the three documents. DATA.md "Patients" says only "one of each near a decision
+    boundary and one far from it". MANIFEST.json counts three classes: near, mid, far. First reading:
+      m = min over versions and over the two boundaries of |T - boundary|
+      near if m <= 0.6; far if m >= 1.5; mid otherwise.
+    Open: strict or inclusive limits; which versions; which boundaries; rounded or unrounded inputs.
+
+S10. margins_pp. Not defined anywhere in the three documents. First guess: the list, per version, of the smallest
+    distance of T to L and U (or the pair of distances).
+
+S11. transition. Not defined in words. MANIFEST.json keys are "C>C", "C>N", ...: first reading: decision letter at
+    the first version, ">", decision letter at the last version (for chains: unknown; possibly all letters joined).
+
+S12. role. "Affected set A = {p : D(t+1,p) != D(t,p)}; unaffected: the rest" [FRAMEWORK.md s.2].
+    Chains: "The label stored with a patient of a chain says only that the decision changes at some update"
+    [FRAMEWORK.md addendum 1]. First reading: role = "affected" if any two consecutive versions differ in the
+    decision, else "unaffected". (For `reversal`, withdraw then reinstate, the first and last decisions are equal by
+    construction, so "at some update" must be the reading there as well.)
+
+S13. Strata. "Three baseline-risk strata per topic from one of three fixed sets, chosen by a hash of the topic id"
+    [DATA.md]. Sets in MANIFEST.json: (0.05,0.15,0.30), (0.10,0.20,0.40), (0.15,0.30,0.50). The hash is not
+    specified -> the choice cannot be reproduced from the documents; only membership can be checked.
+
+S14. Patients. Four per scenario by a seeded rule (scenarios._pick_patients, not specified): where the update
+    changes any decision, two affected and two unaffected, one of each near a boundary and one far, and one
+    unchanged patient with the same initial decision as a changed one [DATA.md "Patients"]. The selection itself
+    cannot be reproduced from the documents (seed and candidate grid unspecified); its stated properties can be
+    checked.
+
+S15. Kinds of update [DATA.md "Evidence changes"]: add_new (newest study added last), chain (up to four studies
+    added in publication order), criteria_rct (randomised trials only), criteria_rob (no high risk of bias),
+    withdraw_hi / withdraw_lo (remove the study whose removal moves the patient-level interval most / least),
+    reversal (withdraw then reinstate), uncertainty (one SE halved BEFORE the update), correct (one OR inverted
+    BEFORE), dedup (one study counted twice BEFORE), irrelevant_admin / irrelevant_other (no change).
+    "moves the patient-level interval most": the measure is not defined (which stratum, which limit, which norm).
+    If a field influence_pp exists, first guess: max over the three strata of max(|dL|, |dU|) in points.
+
+S16. Positions of the requirement A-E [PROTOCOL.md s.8 table, `plans.STRATA`]:
+    A: L < T <= P and L > 0;  B: L < T <= P and L <= 0;  C: T > U;  D: P < T <= U;  E: T <= L.
+    (Boundaries taken from PROTOCOL.md s.6 H2: "T above L and not above U", "T at or below P".) Not stored per
+    patient as far as the documents say; can be recounted on the development file only.
+
+Tolerances I will use: continuous values 1e-6 absolute (and I report the largest difference); displayed values,
+decisions and labels exact.
