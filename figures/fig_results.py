@@ -118,24 +118,29 @@ def main() -> None:
     # ---------------------------------------------------------------- C: accuracy against tokens, subsample
     ax = axes[2]
     arms = S.get("reasoning", {})
-    # label, horizontal alignment, shift of the label in points (x, y)
-    names = {"same items, v1": ("default format", "right", (-7, -9)), f"same items, {F}": ("each condition written", "left", (8, 0)),
-             "same items, v1r": ("reasoning field first", "right", (-8, 7)), "free-form explanation, reasoning off": ("free-form answer", "left", (8, -8)),
-             "unconstrained": ("same object, no grammar", "left", (8, -9)), "reasoning": ("reasoning mode, greedy", "right", (-8, 0)),
-             "reasoning, model card sampler": ("reasoning mode, sampled", "right", (-8, 9))}  # fmt: skip
+    # label, horizontal alignment, shift of the label in points (x, y), colour and marker. The three formats of the
+    # legend keep their colour and marker; the arms that exist only on the subsample take the muted ink. A label that
+    # is long, or that has a neighbour on its own height, goes under or over its point and not beside it.
+    names = {"same items, v1": ("default format", "right", (-7, -9), style.BLUE, "o"),
+             f"same items, {F}": ("each condition written", "left", (8, 0), style.ORANGE, "o"),
+             "same items, v1r": ("reasoning field first", "right", (-8, 7), style.INK_2, "D"),
+             "free-form explanation, reasoning off": ("free-form answer", "left", (8, -8), style.MUTED, "o"),
+             "unconstrained": ("same object, no grammar", "left", (8, -9), style.MUTED, "o"),
+             "reasoning": ("reasoning mode,\ngreedy", "right", (4, -17), style.MUTED, "o"),
+             "reasoning, model card sampler": ("reasoning mode, sampled", "center", (0, 10), style.MUTED, "o")}  # fmt: skip
     pts = []
-    for arm, (label, ha, shift) in names.items():
+    for arm, (label, ha, shift, color, marker) in names.items():
         r = arms.get(arm)
         if not r or "cost" not in r:
             continue
-        pts.append((r["cost"]["generated_tokens_mean"], 100 * r["correct"][0], 100 * r["correct"][1], 100 * r["correct"][2], label, r["cost"]["answers"], r.get("unfinished", 0), ha, shift))
+        pts.append((r["cost"]["generated_tokens_mean"], 100 * r["correct"][0], 100 * r["correct"][1], 100 * r["correct"][2], label, r["cost"]["answers"], r.get("unfinished", 0), ha, shift, color, marker))  # fmt: skip
     ax.set_xscale("log")
-    for x, y, lo, hi, label, n, unfinished, ha, shift in pts:
-        ax.vlines(x, lo, hi, color=style.BLUE, linewidth=1.1, alpha=0.45, zorder=2)
-        dot(ax, x, y, style.BLUE, "o")
+    for x, y, lo, hi, label, n, unfinished, ha, shift, color, marker in pts:
+        ax.vlines(x, lo, hi, color=color, linewidth=1.1, alpha=0.45, zorder=2)
+        dot(ax, x, y, color, marker)
         ax.annotate(label + (f" ({unfinished} unfinished)" if unfinished else ""), (x, y), xytext=shift, textcoords="offset points", fontsize=7.5, color=style.INK, ha=ha, va="center",
-                    zorder=5, bbox={"facecolor": style.SURFACE, "edgecolor": "none", "pad": 0.6, "alpha": 0.85})  # fmt: skip
-        rows.append({"panel": "C", "way": label, "tokens": x, "correct_pct": y, "low": lo, "high": hi, "n": n, "unfinished": unfinished})
+                    linespacing=1.15, zorder=5, bbox={"facecolor": style.SURFACE, "edgecolor": "none", "pad": 0.6, "alpha": 0.85})  # fmt: skip
+        rows.append({"panel": "C", "way": label.replace("\n", " "), "tokens": x, "correct_pct": y, "low": lo, "high": hi, "n": n, "unfinished": unfinished})
     if pts:
         ax.set_xlim(min(q[0] for q in pts) * 0.42, max(q[0] for q in pts) * 1.5)
     ax.set_ylim(-6, 106)
