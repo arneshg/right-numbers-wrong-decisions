@@ -1,0 +1,26 @@
+[{"stream_name":"stdout","time":3.890026513,"data":"$ cp -r /kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/. /tmp/work/\n"}
+,{"stream_name":"stdout","time":8.223499481,"data":"$ rm -rf /tmp/work/clinrevise/extension/runs \u0026\u0026 ln -s /kaggle/working/runs /tmp/work/clinrevise/extension/runs\n"}
+,{"stream_name":"stderr","time":8.229957011,"data":"ln: failed to create symbolic link '/tmp/work/clinrevise/extension/runs': No such file or directory\n"}
+,{"stream_name":"stdout","time":8.230434014,"data":"$ rm -rf /tmp/work/clinrevise/extension/results \u0026\u0026 ln -s /kaggle/working/results /tmp/work/clinrevise/extension/results\n"}
+,{"stream_name":"stderr","time":8.233166238,"data":"ln: failed to create symbolic link '/tmp/work/clinrevise/extension/results': No such file or directory\n"}
+,{"stream_name":"stdout","time":8.233521367,"data":"$ pip install -q uv \u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv venv -q /tmp/venv --python 3.12 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv pip install -q --python /tmp/venv/bin/python numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 requests==2.34.2 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":17.484104502,"data":"$ git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp \u0026\u0026 cd /tmp/llama.cpp \u0026\u0026 git checkout -q 171527522\n"}
+,{"stream_name":"stdout","time":55.752390611,"data":"$ LIBCUDA=$(ls /usr/local/cuda/lib64/stubs/libcuda.so /usr/local/cuda/targets/x86_64-linux/lib/stubs/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so /usr/lib/x86_64-linux-gnu/libcuda.so.1 /usr/local/nvidia/lib64/libcuda.so.1 /usr/lib64/libcuda.so.1 2\u003e/dev/null | head -n 1); echo libcuda=$LIBCUDA; mkdi\n"}
+,{"stream_name":"stdout","time":55.757786118,"data":"libcuda=/usr/local/nvidia/lib64/libcuda.so.1\n"}
+,{"stream_name":"stdout","time":55.761227165,"data":"$ cd /tmp/llama.cpp \u0026\u0026 cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release -DCUDA_cuda_driver_LIBRARY=/tmp/cudastub/libcuda.so \u003e /kaggle/working/logs/cmake.log 2\u003e\u00261 \u0026\u0026 cmake --build build --config Release -j 4 --target llama-server \u003e /kaggle/working/logs/build.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":2115.062298068,"data":"$ mkdir -p /tmp/llama \u0026\u0026 cp -r /tmp/llama.cpp/build/bin /tmp/llama/ \u0026\u0026 tar -czf /kaggle/working/llama_bin.tar.gz -C /tmp/llama bin\n"}
+,{"stream_name":"stderr","time":2118.257838086,"data":"Traceback (most recent call last):\n"}
+,{"stream_name":"stderr","time":2118.258459704,"data":"  File \"/kaggle/src/script.py\", line 196, in \u003cmodule\u003e\n"}
+,{"stream_name":"stderr","time":2118.25848664,"data":"    main()\n"}
+,{"stream_name":"stderr","time":2118.258491757,"data":"    ~~~~^^\n"}
+,{"stream_name":"stderr","time":2118.25849594,"data":"  File \"/kaggle/src/script.py\", line 165, in main\n"}
+,{"stream_name":"stderr","time":2118.258500436,"data":"    reg = json.load(open(f\"{REPO}/extension/models.json\"))\n"}
+,{"stream_name":"stderr","time":2118.25850469,"data":"                    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n"}
+,{"stream_name":"stderr","time":2118.259470883,"data":"FileNotFoundError: [Errno 2] No such file or directory: '/tmp/work/clinrevise/extension/models.json'\n"}
+,{"stream_name":"stderr","time":2120.40510556,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2120.405144312,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2120.634397812,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2120.634424036,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2121.558224828,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2122.534205866,"data":"[NbConvertApp] Writing 325686 bytes to __results__.html\n"}
+]

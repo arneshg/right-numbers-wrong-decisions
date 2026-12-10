@@ -1,0 +1,37 @@
+{
+ "config": {
+  "models": [
+   "huatuogpt-o1-7b-q4km",
+   "llama3-med42-8b-q4km",
+   "meditron3-gemma2-9b-q4km",
+   "biomistral-7b-q4km",
+   "ii-medical-8b-q4km"
+  ],
+  "split": "dev",
+  "stages": [
+   "check",
+   "gate",
+   "probes",
+   "controlled",
+   "gen"
+  ],
+  "limit": {
+   "llama3-med42-8b-q4km": 120,
+   "meditron3-gemma2-9b-q4km": 120,
+   "biomistral-7b-q4km": 120,
+   "ii-medical-8b-q4km": 120
+  },
+  "note": "code 87c2ac0b5b5675067ed9ba54f3909160f32d646b06f46a3bc0d5950505d40819 files=75 git_head=976e0aa9ecf45a0a536b22643d48773cdcff728f dirty=0"
+ },
+ "started": "2026-12-10 20:20:23 UTC",
+ "models": {},
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "disk": "/dev/loop2       20G  136K   20G   1% /kaggle/working\noverlay         8.0T  5.6T  2.5T  70% /",
+ "code_sha256": "",
+ "python": "3.12.3 2.5.5 3.1.2 1.18.1 2.34.2",
+ "server_from": "built here in 35.0 min",
+ "server_version": "/tmp/llama/bin/llama-server: error while loading shared libraries: libcuda.so.1: cannot open shared object file: No such file or directory"
+}

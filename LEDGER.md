@@ -1533,3 +1533,33 @@ on 2026-12-11 found no larger open collection of study-level counts; the search 
 **Running at 02:00.** Two notebook sessions (`k0-feasibility`, version 2; `k1-dev`: the gate and a development
 rehearsal of the five models) and a review of the protocol draft and the code by three language-model reviewers
 (`verification/extension_review/`). Nothing has been asked of any model on reserved material.
+
+## The extension: review, adjudication, and the rehearsal sessions (2026-12-11, 02:20 to 02:55)
+
+**The review.** Three reviewers (language-model agents, read-only; not a substitute for the human reviewers of
+`review/`) read the protocol draft and the extension's code, each with one lens: statistics, harness, validity
+(`verification/extension_review/notes_*.md`). Their findings that had to be fixed before a freeze: the order of
+tests that the protocol states was not what the analysis computed (family A had no order, X2 stood outside the
+order of family B, so the family-wise error could reach about 10% against the stated 2.5%); a notebook session
+could not continue from an earlier one, and the fetch tool replaced stored rows by file size; the server's
+sampler defaults, which this build takes from the model file, were not pinned; the readings of family A did not
+use the control arm; "complete", "incomplete" and "two sessions" did not pick the same models for two analysts,
+and the analysis could be looked at before a family was closed. Every finding was accepted or decided in
+`verification/extension_review/adjudication.md`; where a choice was open, the one that cannot favour a positive
+result was taken.
+
+**The first rehearsal failed in set-up.** Session `k1-dev` built the server (35 minutes) and stopped before any
+model was served: the platform had unpacked the code archive, and the script's fallback copied it one folder too
+deep (the reviewers had named this fault, F6 of the harness notes). It wrote no row.
+
+**Two rehearsal sessions started at 02:36** on a rewritten session script (time budget, rows carried from one
+session to the next, the plan computed before any model is fetched, neutral sampler flags, the built server of
+`k0-feasibility` reused): `k2-mg` (the control A0 and arm A with the gate and probes, the 26B checkpoint and the
+base model with free generation only; 60 requests a stage) and `k3-b5` (the five other models, every stage, 120
+requests a stage). Their answers are development material and are read for technical facts only, by
+`extension/dev_facts.py`, which reads no field that says what a model answered or whether it was right.
+
+**Committed before any output of these sessions was opened:** the protocol draft rewritten to the adjudication,
+the registry with three descriptive arms (the control asked again, MedGemma 2 26B in 4 bits, the Gemma 4 base model
+at full precision; no hypothesis), the session tools, and the reader of the rehearsal. The analysis and the
+harness are being changed to the adjudication by two implementers, each followed by an independent checker.

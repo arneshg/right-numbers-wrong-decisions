@@ -15,6 +15,8 @@ import subprocess
 import time
 import urllib.request
 
+CONFIG = {"smoke": False}  # filled in by push.py; a smoke session builds the tool and runs it on two made-up prompts only
+
 W = "/kaggle/working"
 T = "/kaggle/temp" if os.path.isdir("/kaggle/temp") else "/tmp"
 WORK = f"{T}/work"
@@ -65,8 +67,16 @@ def main() -> None:
     os.makedirs(f"{W}/mech", exist_ok=True)
     os.makedirs(WORK, exist_ok=True)
     summary["gpus"] = out("nvidia-smi --query-gpu=index,name,memory.total --format=csv,noheader").split("\n")
-    tars = glob.glob("/kaggle/input/**/clinrevise_code.tar.gz", recursive=True)
-    assert tars and sh(f"tar -xzf {tars[0]} -C {WORK}") == 0, "the code dataset is not attached"
+    tars = [p for p in glob.glob("/kaggle/input/**/clinrevise_code.tar.gz", recursive=True) if os.path.isfile(p)]
+    if tars:
+        assert sh(f"tar -xzf '{tars[0]}' -C {WORK}") == 0, "the code archive could not be unpacked"
+    else:  # the platform unpacks an uploaded archive: copy the folder that holds clinrevise/
+        hits = sorted(glob.glob("/kaggle/input/**/clinrevise/extension/run.py", recursive=True))
+        assert hits, "the code dataset is not attached"
+        root = os.path.dirname(os.path.dirname(os.path.dirname(hits[0])))
+        assert sh(f"cp -r '{root}/.' {WORK}/ && chmod -R u+w {WORK}") == 0, "the code could not be copied"
+    assert os.path.isfile(f"{REPO}/tools/actx.cpp") and os.path.isfile(f"{REPO}/mech/ext_causal.py"), "the archive lacks the activation tool or the experiments"
+    summary["code_sha256"] = out(f"cat {WORK}/CODE_SHA256 2>/dev/null")
     os.makedirs(f"{WORK}/models", exist_ok=True)
     os.makedirs(f"{T}/acts", exist_ok=True)
     sh(f"mkdir -p {REPO}/runs && rm -rf {REPO}/runs/acts && ln -s {T}/acts {REPO}/runs/acts")
@@ -74,9 +84,12 @@ def main() -> None:
                           f"uv pip install -q --python {PY} {PINS} >> {W}/logs/uv.log 2>&1")  # fmt: skip
     # llama.cpp at the pinned commit: the headers always, the libraries from an earlier session's build if one is attached
     assert step("clone", f"git clone -q https://github.com/ggml-org/llama.cpp {T}/llama.cpp && cd {T}/llama.cpp && git checkout -q {COMMIT}")
-    built = glob.glob("/kaggle/input/**/llama_bin.tar.gz", recursive=True)
+    built = sorted(p for p in glob.glob("/kaggle/input/**/llama_bin.tar.gz", recursive=True) if os.path.isfile(p))
+    unpacked = sorted(p for p in glob.glob("/kaggle/input/**/bin/llama-server", recursive=True) if os.path.isfile(p))
     if built:
-        assert step("unpack server", f"mkdir -p {T}/llama && tar -xzf {built[0]} -C {T}/llama")
+        assert step("unpack server", f"mkdir -p {T}/llama && tar -xzf '{built[0]}' -C {T}/llama")
+    elif unpacked:
+        assert step("copy server", f"mkdir -p {T}/llama/bin && cp -r '{os.path.dirname(unpacked[0])}/.' {T}/llama/bin/ && chmod -R u+rwx {T}/llama/bin")
     else:
         sh(STUB)
         assert step("build server", f"cd {T}/llama.cpp && cmake -B build -DGGML_CUDA=ON -DLLAMA_CURL=OFF -DCMAKE_BUILD_TYPE=Release "
@@ -95,8 +108,22 @@ def main() -> None:
             h.update(chunk)
     assert h.hexdigest() == MODEL["sha256"], "the model file's SHA-256 is not the registered one"
 
-    env = f"CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH={T}/llama/bin"
-    server = subprocess.Popen(f"{env} {T}/llama/bin/llama-server -m '{path}' --host 127.0.0.1 --port 8089 {FLAGS} > {W}/logs/serve.out 2>&1", shell=True)
+    env = f"CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH={T}/llama/bin:/usr/local/nvidia/lib64:${{LD_LIBRARY_PATH}}"
+    tok = '--tokens " true| false"'
+    if CONFIG.get("smoke"):
+        with open(f"{T}/smoke.prompts", "wb") as fh:
+            for pid, text in (("s1", "Is 2.0 at or above 1.5? Answer:"), ("s2", "Is 2.0 at or above 3.5? Answer:")):
+                data = text.encode("utf-8")
+                fh.write(f"### {pid} {len(data)}\n".encode() + data + b"\n")
+        step("smoke pass", f"cd {T} && {env} {T}/actx --model '{path}' --prompts {T}/smoke.prompts --out {T}/smoke {tok}", f"{W}/logs/smoke_pass.log")
+        summary["smoke_files"] = out(f"ls -l {T}/smoke* | cut -c1-160").split("\n")
+        summary["smoke_tail"] = out(f"tail -n 15 {W}/logs/smoke_pass.log")[-2500:]
+        summary["ended"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+        with open(f"{W}/mech_summary.json", "w") as fh:
+            json.dump(summary, fh, indent=1)
+        print(json.dumps(summary, indent=1))
+        return
+    server = subprocess.Popen(f"exec env {env} {T}/llama/bin/llama-server -m '{path}' --host 127.0.0.1 --port 8089 {FLAGS} > {W}/logs/serve.out 2>&1", shell=True)
     for _ in range(200):
         if healthy() or server.poll() is not None:
             break
@@ -108,7 +135,6 @@ def main() -> None:
     sh("pkill -f llama-server; true")
     assert ok, "the grid prompts were not written"
 
-    tok = '--tokens " true| false"'
     assert step("plain pass", f"cd {REPO} && {env} {T}/actx --model '{path}' --prompts runs/acts/controlled_a.prompts --out runs/acts/controlled_a {tok}", f"{W}/logs/plain_pass.log")
     assert step("prepare", f"cd {REPO} && {PY} -B mech/ext_causal.py prepare", f"{W}/logs/ext_prepare.log")
     step("passes", f"cd {REPO} && {env} ACTX={T}/actx MODEL='{path}' bash runs/acts/ext_commands.sh", f"{W}/logs/ext_passes.log")

@@ -13,7 +13,10 @@
       "revision": "5b481e71fa41e2ccffdd863dc01f27be48075bd1",
       "file": "HuatuoGPT-o1-7B-Q4_K_M.gguf",
       "sha256": "4643521a184cb26df0f7c57da9aead0c632b286a9aff103c9f9dca4dc059abd7",
-      "token_limit_factor": 2
+      "token_limit_factor": 2,
+      "free_token_limit": 2400,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "llama3-med42-8b-q4km",
@@ -25,7 +28,10 @@
       "revision": "4a0a9531f9fd542101cc2fe8c43199a1303738dc",
       "file": "Llama3-Med42-8B.Q4_K_M.gguf",
       "sha256": "40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0",
-      "token_limit_factor": 2
+      "token_limit_factor": 2,
+      "free_token_limit": 2400,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "meditron3-gemma2-9b-q4km",
@@ -37,7 +43,10 @@
       "revision": "58afa5379cce0ec09ad7f56ad5381578b98ebf6e",
       "file": "Meditron3-Gemma2-9B.Q4_K_M.gguf",
       "sha256": "2103feac20dd1dd13fce5354d4e61c19181660cd359e48ac50b357aa4be6ef77",
-      "token_limit_factor": 2
+      "token_limit_factor": 2,
+      "free_token_limit": 2400,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "biomistral-7b-q4km",
@@ -50,7 +59,10 @@
       "file": "ggml-model-Q4_K_M.gguf",
       "save_as": "BioMistral-7B.Q4_K_M.gguf",
       "sha256": "0fc1397c3eb2ba46904540accce468479c17aaabe4c51f06665fddc1babef75d",
-      "token_limit_factor": 2
+      "token_limit_factor": 2,
+      "free_token_limit": 2400,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "ii-medical-8b-q4km",
@@ -62,7 +74,10 @@
       "revision": "9314dafac920562cf389d2eb818cfb4f2f84f491",
       "file": "II-Medical-8B.Q4_K_M.gguf",
       "sha256": "60165ce88768ffb9e050f65c3c31156fcf8f4d8b0008b41c66873419c0e38346",
-      "token_limit_factor": 2
+      "token_limit_factor": 2,
+      "free_token_limit": 2400,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "medgemma2-e4b-q4km-t4",
@@ -75,7 +90,9 @@
       "file": "medgemma-2-E4B-it-Q4_K_M.gguf",
       "save_as": "medgemma-2-E4B-it-Q4_K_M--t4.gguf",
       "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f",
-      "token_limit_factor": 1
+      "token_limit_factor": 1,
+      "system_role": null,
+      "chat_template_sha256": null
     },
     {
       "tag": "medgemma2-e4b-bf16-t4",
@@ -88,7 +105,99 @@
       "file": "medgemma-2-E4B-it-BF16.gguf",
       "sha256": "4e4f1951205ebc5ac06f87ba9da65bed19ef4672bf8d55f4a69e92d148ae38c2",
       "token_limit_factor": 1,
-      "converted_from": "google/medgemma-2-E4B-it at 394ee9f08c07a240872abc64a7b63e0bb8cbc13b (the repository's .src_sha), convert_hf_to_gguf.py --outtype bf16"
+      "converted_from": "google/medgemma-2-E4B-it at 394ee9f08c07a240872abc64a7b63e0bb8cbc13b (the repository's .src_sha), convert_hf_to_gguf.py --outtype bf16",
+      "gpus": "all",
+      "system_role": null,
+      "chat_template_sha256": null
+    },
+    {
+      "tag": "medgemma2-e4b-q4km-t4r",
+      "family": "A0R",
+      "name": "MedGemma 2 E4B, the frozen study's 4-bit file on the notebook's GPU, asked a second time in another session (what a repeat changes)",
+      "source": "google/medgemma-2-E4B-it",
+      "base": "Gemma 4",
+      "repo": "ggml-org/medgemma-2-E4B-it-GGUF",
+      "revision": "4f44cb925ca052cb7152d759c0edfcfea68a6116",
+      "file": "medgemma-2-E4B-it-Q4_K_M.gguf",
+      "save_as": "medgemma-2-E4B-it-Q4_K_M--t4r.gguf",
+      "sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f",
+      "token_limit_factor": 1,
+      "system_role": null,
+      "chat_template_sha256": null
+    },
+    {
+      "tag": "medgemma2-26b-q4km-t4",
+      "family": "S",
+      "name": "MedGemma 2 26B-A4B, 4-bit (the larger checkpoint, same converter and recipe as the frozen study's file)",
+      "source": "google/medgemma-2-26B-A4B-it",
+      "base": "Gemma 4",
+      "repo": "ggml-org/medgemma-2-26B-A4B-it-GGUF",
+      "revision": "81e8c820099d82ce84cdc907dcc9618f9749e976",
+      "file": "medgemma-2-26B-A4B-it-Q4_K_M.gguf",
+      "sha256": "b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9",
+      "token_limit_factor": 1,
+      "gpus": "all",
+      "system_role": null,
+      "chat_template_sha256": null
+    },
+    {
+      "tag": "gemma4-e4b-bf16-t4",
+      "family": "G",
+      "name": "Gemma 4 E4B at full precision (the base model MedGemma 2 E4B was tuned from; same converter as the full-precision MedGemma file)",
+      "source": "google/gemma-4-E4B-it",
+      "base": "Gemma 4",
+      "repo": "ggml-org/gemma-4-E4B-it-GGUF",
+      "revision": "8903cb408c7df39cde2ed15fac397e6d7be92951",
+      "file": "gemma-4-E4B-it-BF16.gguf",
+      "sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+      "token_limit_factor": 1,
+      "gpus": "all",
+      "system_role": null,
+      "chat_template_sha256": null
     }
-  ]
+  ],
+  "stages": {
+    "B": [
+      "check",
+      "gen",
+      "free",
+      "gate",
+      "probes",
+      "controlled"
+    ],
+    "A": [
+      "check",
+      "gen",
+      "gen0",
+      "free",
+      "gate",
+      "probes",
+      "controlled",
+      "sweep"
+    ],
+    "A0": [
+      "check",
+      "gen",
+      "gen0",
+      "free",
+      "gate",
+      "probes",
+      "controlled",
+      "sweep"
+    ],
+    "A0R": [
+      "check",
+      "gen"
+    ],
+    "S": [
+      "check",
+      "gen",
+      "free"
+    ],
+    "G": [
+      "check",
+      "gen",
+      "free"
+    ]
+  }
 }

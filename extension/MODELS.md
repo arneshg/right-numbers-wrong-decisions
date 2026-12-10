@@ -21,3 +21,20 @@ Notes. The developer of II-Medical-8B also publishes a GGUF repository, but for 
 are static conversions. The laptop holds one of these files at a time beside the main model: the two secondary
 files of the frozen study (`gemma-4-E4B-it-UD-Q4_K_XL.gguf`, `medgemma-2-E4B-it-UD-Q4_K_XL.gguf`) were removed on
 2026-12-11 to make room and can be fetched again from the repositories, revisions and hashes in `docs/MODEL.md`.
+
+## MedGemma arms and the descriptive arms
+
+Looked up on the same API on 2026-12-11 (01:40 to 02:30 IST). All are conversions published by `ggml-org`, the
+publisher of the frozen study's 4-bit file; none was downloaded to the laptop.
+
+| Arm | Repository and revision | File | Size | SHA-256 |
+| --- | --- | --- | --- | --- |
+| A, MedGemma 2 E4B, unquantized bf16 | `ggml-org/medgemma-2-E4B-it-GGUF` @ `4f44cb925ca052cb7152d759c0edfcfea68a6116` | `medgemma-2-E4B-it-BF16.gguf` | 15.05 GB | `4e4f1951205ebc5ac06f87ba9da65bed19ef4672bf8d55f4a69e92d148ae38c2` |
+| A0 and A0R, the frozen study's 4-bit file | the same repository and revision | `medgemma-2-E4B-it-Q4_K_M.gguf` | 5.65 GB | `dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f` |
+| S, MedGemma 2 26B-A4B, 4-bit | `ggml-org/medgemma-2-26B-A4B-it-GGUF` @ `81e8c820099d82ce84cdc907dcc9618f9749e976` | `medgemma-2-26B-A4B-it-Q4_K_M.gguf` | 16.39 GB | `b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9` |
+| G, Gemma 4 E4B (the base model), unquantized bf16 | `ggml-org/gemma-4-E4B-it-GGUF` @ `8903cb408c7df39cde2ed15fac397e6d7be92951` | `gemma-4-E4B-it-BF16.gguf` | 15.05 GB | `490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089` |
+
+Notes. The base model's repository of that publisher holds no Q4_K_M file (Q4_0, Q8_0 and BF16 only), so the base
+model is compared with MedGemma at full precision, where both files come from the same converter. The frozen
+client refuses the name `medgemma-2-E4B-it-Q4_K_M.gguf` under any tag but the frozen study's, so the control's
+file is stored in a session under another name (`…--t4.gguf`, `…--t4r.gguf`); its hash is checked as registered.
