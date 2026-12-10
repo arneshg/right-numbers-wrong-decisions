@@ -60,8 +60,9 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
 ## The inference
 
 - **Development and confirmation are by one author on one machine.** The held-out topics are untouched until the
-  protocol is frozen, the freeze binds the requests and the code by hash, and the protocol was attacked by
-  independent reviewing agents before freezing. None of this replaces replication by someone else.
+  protocol is frozen, the freeze binds the requests and the code by hash, and the protocol was attacked before
+  freezing by reviewing agents (language models briefed by the author, not independent experts). None of this
+  replaces replication by someone else.
 - **Clusters.** The rule that links topics into evidence clusters joins unrelated topics through common study-name
   strings; one held-out cluster holds 44 of 159 topics. Confirmatory intervals are therefore given under two units
   of inference and a conclusion needs both.
