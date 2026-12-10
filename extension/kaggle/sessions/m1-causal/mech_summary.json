@@ -1,0 +1,51 @@
+{
+ "started": "2026-12-10 22:24:33 UTC",
+ "steps": {
+  "python": {
+   "exit_code": 0,
+   "minutes": 0.2
+  },
+  "clone": {
+   "exit_code": 0,
+   "minutes": 0.7
+  },
+  "unpack server": {
+   "exit_code": 0,
+   "minutes": 0.0
+  },
+  "build tool": {
+   "exit_code": 0,
+   "minutes": 0.0
+  },
+  "fetch model": {
+   "exit_code": 0,
+   "minutes": 5.1
+  },
+  "grid prompts": {
+   "exit_code": 0,
+   "minutes": 0.1
+  },
+  "plain pass": {
+   "exit_code": 0,
+   "minutes": 2.2
+  },
+  "prepare": {
+   "exit_code": 0,
+   "minutes": 0.1
+  },
+  "passes": {
+   "exit_code": 0,
+   "minutes": 30.3
+  },
+  "analyse": {
+   "exit_code": 0,
+   "minutes": 0.0
+  }
+ },
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "code_sha256": "e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50 files=84 git_head=f1b6e4db4ffaa79ac84deff40b0fa70fa6ce1adc dirty=3",
+ "ended": "2026-12-10 23:03:55 UTC"
+}

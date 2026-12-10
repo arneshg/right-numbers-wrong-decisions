@@ -1,0 +1,135 @@
+[{"stream_name":"stdout","time":3.830406375,"data":"$ cp -r '/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/.' /tmp/work/ \u0026\u0026 chmod -R u+w /tmp/work\n"}
+,{"stream_name":"stdout","time":6.358063649,"data":"$ mkdir -p /tmp/work/clinrevise/runs \u0026\u0026 rm -rf /tmp/work/clinrevise/runs/acts \u0026\u0026 ln -s /tmp/acts /tmp/work/clinrevise/runs/acts\n"}
+,{"stream_name":"stdout","time":6.3834781,"data":"$ pip install -q uv \u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv venv -q /tmp/venv --python 3.12 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv pip install -q --python /tmp/venv/bin/python numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 requests==2.34.2 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":16.564034119,"data":"$ git clone -q https://github.com/ggml-org/llama.cpp /tmp/llama.cpp \u0026\u0026 cd /tmp/llama.cpp \u0026\u0026 git checkout -q 171527522\n"}
+,{"stream_name":"stdout","time":57.356271154,"data":"$ mkdir -p /tmp/llama \u0026\u0026 tar -xzf '/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz' -C /tmp/llama\n"}
+,{"stream_name":"stdout","time":58.099519002,"data":"$ g++ -std=c++17 -O2 -Wno-deprecated-declarations /tmp/work/clinrevise/tools/actx.cpp -I/tmp/llama.cpp/include -I/tmp/llama.cpp/ggml/include -L/tmp/llama/bin -lllama -lggml -lggml-base -Wl,-rpath,/tmp/llama/bin -o /tmp/actx \u003e /kaggle/working/logs/actx_build.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":60.446181356,"data":"$ curl -L --fail --retry 10 --retry-all-errors -sS -o '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M.gguf' 'https://huggingface.co/ggml-org/medgemma-2-E4B-it-GGUF/resolve/4f44cb925ca052cb7152d759c0edfcfea68a6116/medgemma-2-E4B-it-Q4_K_M.gguf'\n"}
+,{"stream_name":"stderr","time":92.51410514,"data":"curl: (92) HTTP/2 stream 1 was not closed cleanly: INTERNAL_ERROR (err 2)\n"}
+,{"stream_name":"stderr","time":225.649172229,"data":"curl: (92) HTTP/2 stream 3 was not closed cleanly: INTERNAL_ERROR (err 2)\n"}
+,{"stream_name":"stdout","time":392.662985684,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 /tmp/venv/bin/python -B mech/prepare_controlled.py --model '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":407.258161548,"data":"$ pkill -f llama-server; true\n"}
+,{"stream_name":"stdout","time":407.301117287,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/actx --model '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M.gguf' --prompts runs/acts/controlled_a.prompts --out runs/acts/controlled_a --tokens \" true| false\"\n"}
+,{"stream_name":"stdout","time":542.195756849,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 /tmp/venv/bin/python -B mech/ext_causal.py prepare\n"}
+,{"stream_name":"stdout","time":546.22507968,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} ACTX=/tmp/actx MODEL='/tmp/work/models/medgemma-2-E4B-it-Q4_K_M.gguf' bash runs/acts/ext_commands.sh\n"}
+,{"stream_name":"stdout","time":2362.683652771,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 /tmp/venv/bin/python -B mech/ext_causal.py analyse\n"}
+,{"stream_name":"stdout","time":2364.525841892,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 cp runs/acts/*.tsv runs/acts/*.csv runs/acts/*.shape runs/acts/ext_commands.sh /kaggle/working/mech/ 2\u003e/dev/null; cp results/mech_ext_causal.txt /kaggle/working/mech/ 2\u003e/dev/null; true\n"}
+,{"stream_name":"stdout","time":2364.534365859,"data":"{\n"}
+,{"stream_name":"stdout","time":2364.534391356,"data":" \"started\": \"2026-12-10 22:24:33 UTC\",\n"}
+,{"stream_name":"stdout","time":2364.534398175,"data":" \"steps\": {\n"}
+,{"stream_name":"stdout","time":2364.534403895,"data":"  \"python\": {\n"}
+,{"stream_name":"stdout","time":2364.534429022,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534434617,"data":"   \"minutes\": 0.2\n"}
+,{"stream_name":"stdout","time":2364.534439489,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534443834,"data":"  \"clone\": {\n"}
+,{"stream_name":"stdout","time":2364.534448368,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534452708,"data":"   \"minutes\": 0.7\n"}
+,{"stream_name":"stdout","time":2364.534456563,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534478053,"data":"  \"unpack server\": {\n"}
+,{"stream_name":"stdout","time":2364.534485574,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534489653,"data":"   \"minutes\": 0.0\n"}
+,{"stream_name":"stdout","time":2364.534493952,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534497602,"data":"  \"build tool\": {\n"}
+,{"stream_name":"stdout","time":2364.534501383,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534505125,"data":"   \"minutes\": 0.0\n"}
+,{"stream_name":"stdout","time":2364.534508974,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534514639,"data":"  \"fetch model\": {\n"}
+,{"stream_name":"stdout","time":2364.534523238,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534526063,"data":"   \"minutes\": 5.1\n"}
+,{"stream_name":"stdout","time":2364.534528671,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534531141,"data":"  \"grid prompts\": {\n"}
+,{"stream_name":"stdout","time":2364.534533674,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534536194,"data":"   \"minutes\": 0.1\n"}
+,{"stream_name":"stdout","time":2364.53453879,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534541257,"data":"  \"plain pass\": {\n"}
+,{"stream_name":"stdout","time":2364.534543783,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.5345463,"data":"   \"minutes\": 2.2\n"}
+,{"stream_name":"stdout","time":2364.534548871,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534552254,"data":"  \"prepare\": {\n"}
+,{"stream_name":"stdout","time":2364.534572745,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534577455,"data":"   \"minutes\": 0.1\n"}
+,{"stream_name":"stdout","time":2364.534582345,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534586859,"data":"  \"passes\": {\n"}
+,{"stream_name":"stdout","time":2364.534591561,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.534595409,"data":"   \"minutes\": 30.3\n"}
+,{"stream_name":"stdout","time":2364.534599336,"data":"  },\n"}
+,{"stream_name":"stdout","time":2364.534602987,"data":"  \"analyse\": {\n"}
+,{"stream_name":"stdout","time":2364.534606722,"data":"   \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":2364.53461051,"data":"   \"minutes\": 0.0\n"}
+,{"stream_name":"stdout","time":2364.534614377,"data":"  }\n"}
+,{"stream_name":"stdout","time":2364.534617975,"data":" },\n"}
+,{"stream_name":"stdout","time":2364.534621711,"data":" \"gpus\": [\n"}
+,{"stream_name":"stdout","time":2364.534625506,"data":"  \"0, Tesla T4, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":2364.534629483,"data":"  \"1, Tesla T4, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":2364.534633318,"data":" ],\n"}
+,{"stream_name":"stdout","time":2364.534637164,"data":" \"code_sha256\": \"e9f3ac1e30f66c62d87cd5975faf6e9edadeca5c6145f3e3ac0775343ef0da50 files=84 git_head=f1b6e4db4ffaa79ac84deff40b0fa70fa6ce1adc dirty=3\",\n"}
+,{"stream_name":"stdout","time":2364.534647227,"data":" \"ended\": \"2026-12-10 23:03:55 UTC\"\n"}
+,{"stream_name":"stdout","time":2364.534654235,"data":"}\n"}
+,{"stream_name":"stdout","time":2364.534671797,"data":"$ tail -n 60 /kaggle/working/logs/ext_analyse.log\n"}
+,{"stream_name":"stdout","time":2364.536509922,"data":"39     196        196          7.806                            0.996                 196\n"}
+,{"stream_name":"stdout","time":2364.536523356,"data":"41     196        196          7.871                            1.000                 196\n"}
+,{"stream_name":"stdout","time":2364.536527425,"data":"\n"}
+,{"stream_name":"stdout","time":2364.536531358,"data":"reverse_point: 82 pairs. Before any patch: recipients 'true' 0, mean log-odds -2.79; donors 'true' 82, mean log-odds 6.39. After replacing the residual after each layer (share: of the log-odds distance from the recipient's answer to the donor's, pairs more than one unit apart):\n"}
+,{"stream_name":"stdout","time":2364.536535647,"data":"         n  says_true  mean_log_odds  mean_share_of_log_odds_distance  pairs_with_a_share\n"}
+,{"stream_name":"stdout","time":2364.536539223,"data":"layer                                                                                    \n"}
+,{"stream_name":"stdout","time":2364.536542873,"data":"0      198         12         -2.750                            0.011                 198\n"}
+,{"stream_name":"stdout","time":2364.536548158,"data":"3      198         13         -2.791                            0.012                 198\n"}
+,{"stream_name":"stdout","time":2364.536555599,"data":"6      198         15         -2.797                            0.008                 198\n"}
+,{"stream_name":"stdout","time":2364.536558018,"data":"9      198         14         -2.811                            0.006                 198\n"}
+,{"stream_name":"stdout","time":2364.536561188,"data":"12     198         15         -2.733                            0.020                 198\n"}
+,{"stream_name":"stdout","time":2364.536590099,"data":"15     198         13         -2.779                            0.014                 198\n"}
+,{"stream_name":"stdout","time":2364.536594422,"data":"18     198         16         -2.747                            0.017                 198\n"}
+,{"stream_name":"stdout","time":2364.536598548,"data":"21     198         56         -1.952                            0.108                 198\n"}
+,{"stream_name":"stdout","time":2364.536602708,"data":"24     198        136          0.975                            0.439                 198\n"}
+,{"stream_name":"stdout","time":2364.53660683,"data":"27     198        194          5.907                            0.991                 198\n"}
+,{"stream_name":"stdout","time":2364.53661093,"data":"30     198        198          6.705                            1.078                 198\n"}
+,{"stream_name":"stdout","time":2364.536614488,"data":"33     198        198          6.677                            1.073                 198\n"}
+,{"stream_name":"stdout","time":2364.536618102,"data":"36     198        198          6.701                            1.075                 198\n"}
+,{"stream_name":"stdout","time":2364.536621628,"data":"39     198        198          6.706                            1.077                 198\n"}
+,{"stream_name":"stdout","time":2364.536625209,"data":"41     198        198          6.722                            1.078                 198\n"}
+,{"stream_name":"stdout","time":2364.536629061,"data":"\n"}
+,{"stream_name":"stdout","time":2364.536633514,"data":"steer, layer 18: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:\n"}
+,{"stream_name":"stdout","time":2364.536644344,"data":"     mean_log_odds         sd_over_directions        share_true       \n"}
+,{"stream_name":"stdout","time":2364.536647992,"data":"kind      declared  random           declared random   declared random\n"}
+,{"stream_name":"stdout","time":2364.536651478,"data":"dose                                                                  \n"}
+,{"stream_name":"stdout","time":2364.536656805,"data":"-4.0        10.175  10.402                NaN  0.148      1.000  0.993\n"}
+,{"stream_name":"stdout","time":2364.536664366,"data":"-2.0        10.152  10.127                NaN  0.098      1.000  0.993\n"}
+,{"stream_name":"stdout","time":2364.536666849,"data":"-1.0        10.092  10.069                NaN  0.059      0.992  0.995\n"}
+,{"stream_name":"stdout","time":2364.536669222,"data":"-0.5        10.114  10.078                NaN  0.028      1.000  0.996\n"}
+,{"stream_name":"stdout","time":2364.536671572,"data":" 0.5        10.070  10.096                NaN  0.023      1.000  0.997\n"}
+,{"stream_name":"stdout","time":2364.536674087,"data":" 1.0        10.092  10.128                NaN  0.039      1.000  0.995\n"}
+,{"stream_name":"stdout","time":2364.536692383,"data":" 2.0        10.053  10.226                NaN  0.077      0.992  0.993\n"}
+,{"stream_name":"stdout","time":2364.536696682,"data":" 4.0        10.057  10.435                NaN  0.142      1.000  0.993\n"}
+,{"stream_name":"stdout","time":2364.536701007,"data":"\n"}
+,{"stream_name":"stdout","time":2364.536704647,"data":"steer, layer 24: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:\n"}
+,{"stream_name":"stdout","time":2364.536709921,"data":"     mean_log_odds         sd_over_directions        share_true       \n"}
+,{"stream_name":"stdout","time":2364.536713459,"data":"kind      declared  random           declared random   declared random\n"}
+,{"stream_name":"stdout","time":2364.53671699,"data":"dose                                                                  \n"}
+,{"stream_name":"stdout","time":2364.536720452,"data":"-4.0        -4.041   9.470                NaN  0.226      0.133  0.967\n"}
+,{"stream_name":"stdout","time":2364.53672394,"data":"-2.0         3.512   9.915                NaN  0.118      0.783  0.989\n"}
+,{"stream_name":"stdout","time":2364.536727378,"data":"-1.0         7.079  10.034                NaN  0.071      0.967  0.989\n"}
+,{"stream_name":"stdout","time":2364.536730882,"data":"-0.5         8.627  10.074                NaN  0.037      0.983  0.993\n"}
+,{"stream_name":"stdout","time":2364.536734417,"data":" 0.5        11.458  10.081                NaN  0.036      1.000  0.996\n"}
+,{"stream_name":"stdout","time":2364.536737953,"data":" 1.0        12.759  10.042                NaN  0.080      1.000  0.995\n"}
+,{"stream_name":"stdout","time":2364.536741369,"data":" 2.0        15.158   9.915                NaN  0.158      1.000  0.994\n"}
+,{"stream_name":"stdout","time":2364.536745364,"data":" 4.0        18.334   9.456                NaN  0.331      1.000  0.971\n"}
+,{"stream_name":"stdout","time":2364.536766498,"data":"\n"}
+,{"stream_name":"stdout","time":2364.536772076,"data":"steer, layer 30: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:\n"}
+,{"stream_name":"stdout","time":2364.536793064,"data":"     mean_log_odds         sd_over_directions        share_true       \n"}
+,{"stream_name":"stdout","time":2364.536802023,"data":"kind      declared  random           declared random   declared random\n"}
+,{"stream_name":"stdout","time":2364.536807098,"data":"dose                                                                  \n"}
+,{"stream_name":"stdout","time":2364.536811091,"data":"-4.0        -3.612   8.709                NaN  0.296      0.000  0.976\n"}
+,{"stream_name":"stdout","time":2364.536815008,"data":"-2.0        -0.792   9.533                NaN  0.139      0.358  0.989\n"}
+,{"stream_name":"stdout","time":2364.53682615,"data":"-1.0         4.211   9.918                NaN  0.084      0.917  0.993\n"}
+,{"stream_name":"stdout","time":2364.536830037,"data":"-0.5         7.108  10.038                NaN  0.048      0.975  0.997\n"}
+,{"stream_name":"stdout","time":2364.536833873,"data":" 0.5        13.173  10.031                NaN  0.055      1.000  0.996\n"}
+,{"stream_name":"stdout","time":2364.536837671,"data":" 1.0        16.411   9.912                NaN  0.101      1.000  0.992\n"}
+,{"stream_name":"stdout","time":2364.536841452,"data":" 2.0        20.357   9.540                NaN  0.189      1.000  0.988\n"}
+,{"stream_name":"stdout","time":2364.536845455,"data":" 4.0        20.723   8.797                NaN  0.343      1.000  0.982\n"}
+,{"stream_name":"stderr","time":2367.33053963,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":2367.330561585,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":2367.817376481,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":2367.81740184,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":2369.652544527,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":2371.118417295,"data":"[NbConvertApp] Writing 319051 bytes to __results__.html\n"}
+]

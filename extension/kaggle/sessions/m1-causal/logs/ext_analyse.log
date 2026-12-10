@@ -1,0 +1,113 @@
+
+cross: 120 pairs. Before any patch: recipients 'true' 120, mean log-odds 10.11; donors 'true' 120, mean log-odds 17.07. After replacing the residual after each layer (share: of the log-odds distance from the recipient's answer to the donor's, pairs more than one unit apart):
+         n  says_true  mean_log_odds  mean_share_of_log_odds_distance  pairs_with_a_share
+layer                                                                                    
+18     120        120         10.157                            0.006                 120
+19     120        120         10.259                            0.017                 120
+20     120        120         11.370                            0.188                 120
+21     120        120         11.227                            0.160                 120
+22     120        120         10.636                            0.071                 120
+23     120        120         10.978                            0.115                 120
+24     120        120         12.750                            0.362                 120
+25     120        120         15.618                            0.780                 120
+26     120        120         15.960                            0.830                 120
+27     120        120         16.256                            0.875                 120
+28     120        120         16.629                            0.934                 120
+29     120        120         16.836                            0.966                 120
+30     120        120         16.860                            0.969                 120
+41     120        120         17.070                            1.000                 120
+
+within: 256 pairs. Before any patch: recipients 'true' 256, mean log-odds 8.30; donors 'true' 256, mean log-odds 7.59. After replacing the residual after each layer (share: of the log-odds distance from the recipient's answer to the donor's, pairs more than one unit apart):
+         n  says_true  mean_log_odds  mean_share_of_log_odds_distance  pairs_with_a_share
+layer                                                                                    
+18     256        256          8.273                            0.039                 228
+19     256        254          8.190                            0.033                 228
+20     256        255          8.218                            0.114                 228
+21     256        256          8.293                            0.163                 228
+22     256        256          8.246                            0.113                 228
+23     256        256          8.244                            0.160                 228
+24     256        256          8.148                            0.354                 228
+25     256        256          7.862                            0.779                 228
+26     256        256          7.859                            1.003                 228
+27     256        256          7.842                            0.876                 228
+28     256        256          7.665                            1.004                 228
+29     256        256          7.622                            0.972                 228
+30     256        255          7.593                            1.006                 228
+41     256        256          7.594                            1.000                 228
+
+reverse_gate: 196 pairs. Before any patch: recipients 'true' 0, mean log-odds -10.63; donors 'true' 196, mean log-odds 7.87. After replacing the residual after each layer (share: of the log-odds distance from the recipient's answer to the donor's, pairs more than one unit apart):
+         n  says_true  mean_log_odds  mean_share_of_log_odds_distance  pairs_with_a_share
+layer                                                                                    
+0      196          0        -10.643                           -0.001                 196
+3      196          0        -10.636                           -0.001                 196
+6      196          0        -10.646                           -0.001                 196
+9      196          0        -10.645                           -0.001                 196
+12     196          0        -10.690                           -0.004                 196
+15     196          0        -10.720                           -0.005                 196
+18     196          0        -10.588                            0.002                 196
+21     196          0         -9.833                            0.044                 196
+24     196          1         -7.454                            0.172                 196
+27     196        128          2.736                            0.707                 196
+30     196        195          7.759                            0.994                 196
+33     196        196          7.763                            0.995                 196
+36     196        195          7.740                            0.993                 196
+39     196        196          7.806                            0.996                 196
+41     196        196          7.871                            1.000                 196
+
+reverse_point: 82 pairs. Before any patch: recipients 'true' 0, mean log-odds -2.79; donors 'true' 82, mean log-odds 6.39. After replacing the residual after each layer (share: of the log-odds distance from the recipient's answer to the donor's, pairs more than one unit apart):
+         n  says_true  mean_log_odds  mean_share_of_log_odds_distance  pairs_with_a_share
+layer                                                                                    
+0      198         12         -2.750                            0.011                 198
+3      198         13         -2.791                            0.012                 198
+6      198         15         -2.797                            0.008                 198
+9      198         14         -2.811                            0.006                 198
+12     198         15         -2.733                            0.020                 198
+15     198         13         -2.779                            0.014                 198
+18     198         16         -2.747                            0.017                 198
+21     198         56         -1.952                            0.108                 198
+24     198        136          0.975                            0.439                 198
+27     198        194          5.907                            0.991                 198
+30     198        198          6.705                            1.078                 198
+33     198        198          6.677                            1.073                 198
+36     198        198          6.701                            1.075                 198
+39     198        198          6.706                            1.077                 198
+41     198        198          6.722                            1.078                 198
+
+steer, layer 18: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:
+     mean_log_odds         sd_over_directions        share_true       
+kind      declared  random           declared random   declared random
+dose                                                                  
+-4.0        10.175  10.402                NaN  0.148      1.000  0.993
+-2.0        10.152  10.127                NaN  0.098      1.000  0.993
+-1.0        10.092  10.069                NaN  0.059      0.992  0.995
+-0.5        10.114  10.078                NaN  0.028      1.000  0.996
+ 0.5        10.070  10.096                NaN  0.023      1.000  0.997
+ 1.0        10.092  10.128                NaN  0.039      1.000  0.995
+ 2.0        10.053  10.226                NaN  0.077      0.992  0.993
+ 4.0        10.057  10.435                NaN  0.142      1.000  0.993
+
+steer, layer 24: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:
+     mean_log_odds         sd_over_directions        share_true       
+kind      declared  random           declared random   declared random
+dose                                                                  
+-4.0        -4.041   9.470                NaN  0.226      0.133  0.967
+-2.0         3.512   9.915                NaN  0.118      0.783  0.989
+-1.0         7.079  10.034                NaN  0.071      0.967  0.989
+-0.5         8.627  10.074                NaN  0.037      0.983  0.993
+ 0.5        11.458  10.081                NaN  0.036      1.000  0.996
+ 1.0        12.759  10.042                NaN  0.080      1.000  0.995
+ 2.0        15.158   9.915                NaN  0.158      1.000  0.994
+ 4.0        18.334   9.456                NaN  0.331      1.000  0.971
+
+steer, layer 30: 120 recipients, all 'true' before (mean log-odds 10.11). dose times the direction is added; a positive dose points from wrongly affirmed prompts towards prompts that are true by the rule. random: mean over directions of equal norm, and the standard deviation of their means:
+     mean_log_odds         sd_over_directions        share_true       
+kind      declared  random           declared random   declared random
+dose                                                                  
+-4.0        -3.612   8.709                NaN  0.296      0.000  0.976
+-2.0        -0.792   9.533                NaN  0.139      0.358  0.989
+-1.0         4.211   9.918                NaN  0.084      0.917  0.993
+-0.5         7.108  10.038                NaN  0.048      0.975  0.997
+ 0.5        13.173  10.031                NaN  0.055      1.000  0.996
+ 1.0        16.411   9.912                NaN  0.101      1.000  0.992
+ 2.0        20.357   9.540                NaN  0.189      1.000  0.988
+ 4.0        20.723   8.797                NaN  0.343      1.000  0.982
