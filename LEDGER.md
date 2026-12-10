@@ -1046,3 +1046,13 @@ opened before the analysis line of the queue has run.
 **Expected.** About 30 hours for the main model and 4 for the two others, then the three analysis lines with no
 model loaded. The machine has to stay awake and on power for that time; the runner holds off idle sleep but cannot
 prevent the sleep that closing the lid causes.
+
+### The held-out worked example, chosen before any held-out output is opened (2026-12-10, 08:24)
+
+The figure that shows one scenario patient by patient (`figures/fig_case.py`) will be drawn for the held-out run
+from the scenario that `figures/pick_case.py` selects by a rule on reference values only: the first sampled
+held-out scenario of kind `withdraw_hi`, in sorted id order, with at least one patient whose decision changes and
+one patient at position A or C at the revised version. It selects **T138-withdraw_hi** (12 scenarios meet the
+rule). The script reads the frozen plan and the frozen benchmark file, and no model output; the choice is recorded
+here so that the example cannot be picked for how the model did on it. The figure script was checked on the
+rehearsal's items file (scenario T156-withdraw_hi), which is in the same format as the held-out one.
