@@ -76,10 +76,12 @@ anything. Status as of 2026-12-09: development complete, confirmatory run not ye
   factorial grid of 1,344 controlled intervals built for the activation analysis (93.9% of its prompts are answered
   as "lower limit above zero and requirement below the point estimate"). The third look came after the
   replication's conditions were written and did not change them.
-- **Criteria were tightened after the rehearsal was seen.** A review of the protocol after the rehearsal led to
+- **Criteria were changed after the rehearsal was seen.** A review of the protocol after the rehearsal led to
   stricter or more exactly defined criteria (a fixed order for the further sentences of the primary hypothesis,
-  exact rules where a rate is 0% or 100%, the revision-in-context hypothesis judged on the primary endpoint and
-  only on a complete stage). None was loosened and no held-out output existed, but they were written by someone who
+  exact rules where a rate is 0% or 100%, the revision-in-context hypothesis judged only on a complete stage). One
+  change is not simply stricter: the second condition of that hypothesis now compares BSRA where it compared
+  decisions correct over all items, which is stricter for decisions that should change and less strict for those
+  that should stay (protocol section 8). No held-out output existed, but the changes were written by someone who
   had seen the development numbers.
 - **Activation analyses are descriptive.** Reading a variable from the residual stream shows that the information
   is available at a position, not that the model computes or uses it. Interventions touch one position.
