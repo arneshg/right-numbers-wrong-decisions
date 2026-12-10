@@ -1143,4 +1143,149 @@ No change to the C++ tool is needed for any of the three. Each needs a new prepa
    model's template. The extension protocol names no model for section 8; the existing material is all the 4-bit
    MedGemma.
 
+---
+
+## 10. A recommended minimal design, and the hazards
+
+All of this section is **[inference]** built on the sections above. Nothing here was run.
+
+### 10.1 Layout and output names
+
+```
+extension/plan.py  run.py  analyse.py  solver.py  serve_other.sh  queue_runner.sh  models.json  templates/  tests/
+extension/plan.json                              the stored extension plan (as benchmark/confirm_plan_heldout.json is for the frozen study)
+extension/runs/r1_dev_probes_<tag>.jsonl         gate, 288 probes      } names fixed by control_gate.SANITY_FILES
+extension/runs/r6_sanity_<tag>.jsonl             gate, 713 probes      }
+extension/runs/ext_probes_<tag>.jsonl            1,896                 extension/runs/ext_controlled_<tag>.jsonl   4,275
+extension/runs/ext_items_<tag>.jsonl             2,528 (3,792 at full precision)    extension/runs/ext_sweep_<tag>.jsonl   9,834 (full precision only)
+extension/runs/ext_runinfo_<tag>.jsonl           extension/runs/cache/<tag>_<first 8 of the template hash>.jsonl
+extension/runs/server_cmd_<tag>.txt              extension/runs/ext_items_solver-prompt.jsonl
+extension/results/control_gate_<tag>.json  summary_<tag>.json  report_<tag>.txt  pooled.json  report_pooled.txt
+```
+
+Nothing of the extension is written under `runs/`, `results/` or `benchmark/` (hazard H5, H12). Load both
+`confirm.py` files by path under different module names (`cf` for `experiments/`, `an` for `analysis/`).
+
+### 10.2 `extension/plan.py`: the plan hash and the lock
+
+Imports unchanged: `clinrevise.lock` (`require_reported`, `reserved`), `clinrevise.topics.eligible_topics`,
+`cf.plan`, `cf.sample_items`, `cf.check_against_frozen_benchmark`, `cf.gen_calls`, `cf.probe_set`,
+`cf.controlled_probes`, `cf.r2.build`, `cf.digest`, `cf.call_body`, `cf.probe_body`, `an.frozen_problems`,
+`plans.all_scenarios`, `r1_dev.fresh_probes`.
+
+Implements itself:
+
+- `stage_sets(model) -> dict[str, list]`: the six lists by the rules of sections 1.4, 2.5 and 4.5, then the model's
+  registered transforms (candidate names; the system text, if the client has to move it).
+- `ext_plan() -> dict` with `sha256 = sha256(json.dumps(body, sort_keys=True))`, the frozen study's construction.
+  `body` holds: the **frozen plan hash, recomputed** by `cf.plan(eligible_topics(), "heldout", "v3m")["sha256"]`;
+  for each stage `n`, the sorted ids' digest, and `cf.digest` over the model-free bodies (for probes without
+  `candidates`); for each model its file name, SHA-256, tag, template SHA-256, candidate map, system-role handling,
+  server flags and the digest of its probes with its candidates; the SHA-256 of every file under `extension/`
+  that builds a request or analyses a result, of `serve_other.sh`, `queue_runner.sh` and any template file; the
+  analysis constants (levels 0.975 and the Holm levels, 20,000 and 4,000 resamples, the ±5-point margin, the
+  minimum of three complete models).
+- A check that the subsets are subsets: every id of the extension's lists is an id of the frozen lists, and the
+  frozen lists rebuilt here give the four digests stored in `benchmark/confirm_plan_heldout.json` (section 2.3).
+- `ext_frozen_plan_hash()`: the first paragraph of `docs/EXTENSION_PROTOCOL.md` that begins `Status:`; frozen means
+  it begins `Status: **FROZEN**` and names ``extension plan sha256 `<64 hex>` ``. Today it begins
+  `Status: **DRAFT of 2026-12-10.` **[code, L3]**. `lock._status` cannot be reused (its path is fixed, L26).
+- `require_ext_frozen(what, ext_hash)`: (1) `lock.require_reported(what)` (the frozen summary says complete;
+  true today **[run]**), (2) the status line names `ext_hash`, (3) `ext_hash` is the hash just computed. Called by
+  `run.py` before any list in which `lock.reserved(meta)` is true for one element, and by `analyse.py` before it
+  opens a held-out output of the extension. The gate's lists are not reserved and run before the freeze.
+
+### 10.3 `extension/run.py`
+
+Imports unchanged: `LlamaServer`, `Cache`, `sha256_file`, `open_append` (`llm.py`); `run_calls`, `run_probes`,
+`load_results` (`runner.py`); `cf.server_settings`, `cf.SERVER_BUILD`, `cf.N_CTX`; `control_gate.evaluate`.
+
+Implements itself, because the frozen ones live in `confirm.main` (section 1.6) and are lost on import:
+
+1. the model is one of `models.json`; the file is hashed and the hash is the registered one;
+2. `LlamaServer.connect(url, path, tag, cache, sha256=<the hash just computed>)`;
+3. `identity.server_build == cf.SERVER_BUILD and identity.n_ctx == cf.N_CTX`; the server's resolved `model_path`
+   is the file that was hashed; `settings["chat_template_sha256"]` is the registered one;
+4. `fp = cf.plan(...)`; stop if `fp["too_long"]`; `plan.require_ext_frozen(...)` for a reserved stage; the gate's
+   verdict for this tag is PASS before any reserved stage;
+5. `run_probes(server, probes, out, plan_hash=fp["sha256"])` / `run_calls(server, calls, out, plan_hash=fp["sha256"])`:
+   **the frozen plan hash goes to the frozen loops** (section 2.2);
+6. its own run-info row (stage, both plan hashes, git head, file hash, `cf.server_settings(server)`, the server's
+   command line). Not `cf.log_start`, which writes under `runs/` (H12).
+
+One command line: `run.py --model <key of models.json> --stage gate|probes|controlled|items|sweep [--port 8089]`,
+one stage a queue line, as in `runs/queue_heldout.txt`.
+
+### 10.4 `extension/analyse.py`
+
+Imports unchanged (section 6.7): `an.read`, `an.topic_table`, `an.item_table`, `an.both`, `an.h1`,
+`an.control_contrast`, `an.generic_contrast`, `an.fixed_sequence`, `an.h4`, `an.sweep_frames`, `an.h2`, `an.h3`,
+`an.controlled`, `an.report_controlled`, `an.pattern`, `an.report_fidelity`, `an.bsra_units_ok`, `an.end_above`,
+`an.end_below`, `an.first_failing`, `an.cost_row`; `boot`, `cluster_totals`, `bsra_ci`, `bsra_diff_ci`, `rate_ci`,
+`diff_ci` (`stats.py`); `cf.r6.DESIGNS["d2"]["series"]`.
+
+Implements itself:
+
+- completeness of a model: the ids present are exactly the ids of the extension plan, for every stage (the guard
+  `item_table` lacks, section 6.3); a model that failed the gate is "not run", one that is incomplete enters no test;
+- `by_position` (the five inline lines of section 6.5), with a test that reproduces the three stored summaries;
+- the tests: `an.both(bsra_diff_ci, w, "ok_F", "ok_v1", level=0.975, n_boot=20000)` with
+  `an.bsra_units_ok(w) and an.end_above(d, 0.0)` (Q1, X2); Q2 is `an.h2`, `an.h3` as they are; Q3 a wide frame of
+  the two precisions joined on the item, `bsra_diff_ci` at 95%, inside ±0.05 under both units; X1 and X3 the
+  pooled call of section 6.7;
+- Holm's order for X2 needs a p-value for each model, and `boot` returns only the interval: repeat its three lines
+  (`default_rng(20261209)`, `integers(0, k, (n_boot, k))`, the statistic) to get the share of resamples at or below
+  zero, and test that the copy returns `boot`'s own interval;
+- the solver's columns (10.5) and the report. It never calls `an.main` (H5).
+
+### 10.5 `extension/solver.py`
+
+Imports unchanged: `policy.decide`, `runner.implied_decision`, `runner.score_struct`, `runner._CMP`,
+`render.DECISION_NAME`, `cf.gen_calls`, `cf.probe_set`. No server, no model.
+
+Implements itself: `parse_prompt(user_text, pid) -> (lower, upper, required)` by the two patterns of section 7.2;
+`solve(lower, upper, required) -> dict` (the six fields); `rows_from_prompts(items)` (the solver's answers in the
+layout of an items file, scored by `score_struct`, model name `solver-prompt`); `on_answers(rows)` (for each valid
+answer of a model, the decision the rule gives for the numbers that model wrote, section 7.5). Its own check: on
+the numbers parsed from the prompts it must agree with `truth` in all 632 items at both versions, and with
+`truth_decision` in all 4,275 and 9,834 probes; anything less is a fault of the harness.
+
+### 10.6 `extension/serve_other.sh` and the queue
+
+As section 5.2: `scripts/serve.sh` with `--lazy-mode on` left out (or kept after a check), `-ngl` as measured,
+every other flag identical, the command line written to `extension/runs/server_cmd_<tag>.txt`, the build checked
+before start. `extension/queue_runner.sh` as section 5.3. Decide first, on development prompts, whether the frozen
+`serve.sh` serves all five correctly; if it does, use it and write no second script.
+
+### 10.7 Before the freeze, on development material only (each result goes into `models.json`)
+
+For each model: the rendered prompt of one development item from `/apply-template` (where the system text is,
+whether a thinking block is written, no doubled beginning-of-sequence token); the tokens of `prefill + label` for
+every label (the candidate map, by the registered rule); the gate; free generation of the four formats on a few
+development items (valid objects, no answer at the token limit, empty `reasoning`); memory and speed at `-ngl 99`.
+
+### 10.8 Hazards
+
+| No. | Hazard                                                                                                                                                                                                                                                                                               | Where                                                                                                                        |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| H1  | **Candidate tokens are named by text for the MedGemma tokenizer**: `" true"`, `" false"`, and for the decision `intervention`, `comparator`, `ins`. In another tokenizer a wrong name reads as probability 0, without an error. The gate then fails for a harness reason.                            | `formats.py` L317-323; `frames.py` L129-131; `r2_sweep.py` L45; `r6_controlled.py` L84; `r1_dev.py` L32-33; `runner.py` L298 |
+| H2  | **The frozen run loops accept only the frozen plan hash** for every held-out or second-set request, and the frozen lock reads only `docs/PROTOCOL.md`. The extension needs its own lock on top and must hand the loops a frozen hash it has recomputed, not one read back.                           | `lock.py` L25-29, L67-77; `runner.py` L235-236, L288-289                                                                     |
+| H3  | `experiments/confirm.py` refuses every unregistered model before anything else, so it cannot be a command of the extension; the checks of its `main` (file hash, build, context, served path) do not come with its functions.                                                                        | `confirm.py` L377-386, L405-421; `llm.py` L31-35                                                                             |
+| H4  | **A system role is always sent.** Gemma 2 and Mistral 7B templates have none; a file may declare no template. What the server then does is not known here and is not checked by any frozen code.                                                                                                     | `conditions.py` L69-72, L86; `r6_controlled.py` L109, L147; `frames.py` L66, L81, L125; `llm.py` L196, L207                  |
+| H5  | `analysis/confirm.py` as a command would accept a new tag with `--control-model` and analyse its items file as the confirmatory one, if the files lay in `runs/`. Its functions are safe, but `item_table` does not guard completeness, `by_position` is inline in `main`, and `h1` is fixed at 95%. | `analysis/confirm.py` L749-753, L771, L787-803, L252-278, L1043-1061, L289                                                   |
+| H6  | Token limits (160, 220, 280) and the length estimate (2.6 characters a token) were calibrated on the Gemma tokenizer. An answer cut at the limit is stored as invalid and counted wrong, with no error.                                                                                              | `confirm.py` L86, L96-100, L153-156; `plans.py` L57; `runner.py` L109-110                                                    |
+| H7  | The default `--model-sha256` of the development scripts is the main model's, and `connect` does not hash an unregistered file when a hash is passed: rows and cache keys of one model under another's hash.                                                                                          | `r1_dev.py` L31, L66; `r2_sweep.py` L102; `r6_controlled.py` L249; `mech/prepare_controlled.py` L56; `llm.py` L169-177       |
+| H8  | A probe is `rendered prompt + prefill` as raw text. The token boundary after the template's last marker, a doubled beginning-of-sequence token and a thinking block in the generation prompt all depend on the template; verified for MedGemma only.                                                 | `llm.py` L214-216; `verification/rendered_reference.json`                                                                    |
+| H9  | The cache key holds the file hash and the build, not the server's flags or the template in force; `/apply-template` answers are cached too. Serving the same file with another template returns stale renderings and answers.                                                                        | `llm.py` L72-73, L183-202                                                                                                    |
+| H10 | `serve.sh` carries two flags made for the E4B (`--lazy-mode on`, `--swa-full`) and assumes a model that is resident only in part; the other files are larger in memory. `queue_runner.sh` starts only `serve.sh`, and its governor stops only scripts under `experiments/`.                          | `scripts/serve.sh` L25-27; `scripts/queue_runner.sh` L53, L73, L100                                                          |
+| H11 | "Affirmed" is the raw `p["true"] > 0.5`, not renormalised over the two candidates, and only the top 30 tokens are returned. Low mass on the candidates biases every verdict toward "not affirmed".                                                                                                   | `analysis/confirm.py` L413, L478-479, L540, L582; `runner.py` L44                                                            |
+| H12 | Three things write into the frozen study's own places: `confirm.py --stage plan --write` (the plan file), `scripts/build_benchmark.py` without `--check` (the benchmark), `cf.log_start` (a run-info file under `runs/`).                                                                            | `confirm.py` L392-395, L354; `build_benchmark.py` L98-100                                                                    |
+| H13 | Reasoning is switched off by a template argument only. A model that reasons by training (HuatuoGPT-o1, II-Medical-8B) has no such switch or may not honour it; the grammar then forces an object from the first token, which is not how the model was trained to answer.                             | `llm.py` L207, L249; `runner.py` L186                                                                                        |
+| H14 | `plans.all_scenarios` takes the unrelated study of a control from the next topic of the list as given: a filtered or reordered topic list changes scenarios. Fresh topics need ids outside the benchmark's range, and with a split label other than `heldout` the frozen lock does not cover them.   | `plans.py` L32; `scenarios.py` L295, L313; `lock.py` L64                                                                     |
+| H15 | Full precision does not fit this machine. With a server elsewhere the client cannot hash the file the server has loaded; `connect` compares base names only.                                                                                                                                         | `llm.py` L165-168; `docs/EXTENSION_PROTOCOL.md` section 10                                                                   |
+| H16 | The activation files of R8 are gone, steering was never run, and the patch script's layers and sets are constants. The tool forces `lazy_mode` on.                                                                                                                                                   | `runs/acts/`; `mech/patch_controlled.py` L43-46; `tools/actx.cpp` L188                                                       |
+| H17 | Fresh evidence: the step from study counts to log odds ratio and standard error is checked by nothing; and with fewer than 20 independent topics no criterion can be tested.                                                                                                                         | `r/crosscheck_scenarios.R` L98; `analysis/confirm.py` L63                                                                    |
+
+The five that can spoil a result without any error message: **H1, H2, H4, H5, H6**.
+
 <!-- END OF MAP: sections are appended above this line -->
