@@ -78,16 +78,17 @@
       "token_limit_factor": 1
     },
     {
-      "tag": "medgemma2-e4b-f16-t4",
+      "tag": "medgemma2-e4b-bf16-t4",
       "family": "A",
-      "name": "MedGemma 2 E4B at full precision (16-bit GGUF converted from the official weights)",
+      "name": "MedGemma 2 E4B at full precision (the official bf16 weights in a GGUF file, not quantized)",
       "source": "google/medgemma-2-E4B-it",
       "base": "Gemma 4",
-      "repo": "google/medgemma-2-E4B-it",
-      "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
-      "file": "medgemma-2-E4B-it-f16.gguf",
-      "sha256": null,
-      "token_limit_factor": 1
+      "repo": "ggml-org/medgemma-2-E4B-it-GGUF",
+      "revision": "4f44cb925ca052cb7152d759c0edfcfea68a6116",
+      "file": "medgemma-2-E4B-it-BF16.gguf",
+      "sha256": "4e4f1951205ebc5ac06f87ba9da65bed19ef4672bf8d55f4a69e92d148ae38c2",
+      "token_limit_factor": 1,
+      "converted_from": "google/medgemma-2-E4B-it at 394ee9f08c07a240872abc64a7b63e0bb8cbc13b (the repository's .src_sha), convert_hf_to_gguf.py --outtype bf16"
     }
   ]
 }
