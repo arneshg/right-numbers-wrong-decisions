@@ -1,0 +1,278 @@
+"""The pieces written for readers (summary, abstract, talk, email, section 7) may say only what the analysis licenses.
+
+Each test builds a stand-in analysis summary for one outcome (starting from the rehearsal's real summary, relabelled
+as a held-out one and filled in by hand) and checks what the generators write for it. The numbers are invented; the
+branches are what is tested. These are the outcomes two reviewers found wrong in the first version of the
+generators (ledger, 2026-12-10).
+"""
+
+from __future__ import annotations
+
+import copy
+import importlib.util
+import json
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load(name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / "paper" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+fx = _load("findings")
+outreach = _load("outreach")
+summary = _load("summary")
+section7 = _load("section7")
+
+CONV, BASE = "medgemma2-e4b-udq4kxl", "gemma4-e4b-udq4kxl"
+
+
+def r(e: float, lo: float, hi: float, lo2: float | None = None, hi2: float | None = None) -> dict:
+    return {"cluster": [e, lo, hi], "review": [e, lo - 0.004 if lo2 is None else lo2, hi + 0.004 if hi2 is None else hi2]}
+
+
+def all_met() -> tuple[dict, dict]:
+    """A held-out summary in which every hypothesis holds, and the two other models show the same pattern."""
+    S = copy.deepcopy(json.loads((ROOT / "results" / "confirm_dev_summary_medgemma2-e4b-q4km.json").read_text()))
+    S["split"] = "heldout"
+    S["frozen_analysis"] = {"as_frozen": True, "amended": None, "problems": []}
+    S["items"]["n"] = 632
+    S["units"] = {"clusters": 101, "reviews": 157}
+    S["v1"]["bsra"] = r(0.60, 0.565, 0.635)
+    S["F"].update(bsra=r(0.982, 0.968, 0.993), revision=r(0.975, 0.95, 0.995), preservation=r(0.988, 0.975, 0.997))
+    S["H1"].update(difference=r(0.382, 0.345, 0.42), met=True, tested=True)
+    for step in S["H1_sequence"]:
+        step.update(licensed=True, criterion_met=True, reached=True)
+    S["generic_contrast"].update(verdict="the chosen format is more accurate than the generic reasoning field", met=True, licensed=True)
+    S["control_contrast"].update(met=True, licensed=True)
+    S["H2"] = {"tested": True, "met": True, "p_in": r(0.856, 0.80, 0.90), "p_out": r(0.30, 0.21, 0.40), "p_in_lower_limit_not_above_zero": r(0.02, 0.0, 0.05),
+               "gate_difference": r(0.836, 0.78, 0.89), "conditions": {"p_in above one half": True, "p_out below one half": True, "p_in minus p_gate above zero": True},
+               "how": {"p_in above one half": "lower end 80.00"}, "n": {"in": 500, "out": 400, "gate": 450}, "affirmed": {"in": 428, "out": 120, "gate": 9}}  # fmt: skip
+    S["H3"].update(tested=True, met=True)
+    S["H4"] = {"tested": True, "met": True, "errors": 45, "to_intervention": 41, "to_comparator": 4, "how": "lower end 78.00 by cluster"}
+    S["H5"].update(evaluable=True, tested=True, met=True, above_line=True, not_disturbed=True, bsra_sequential=r(0.975, 0.958, 0.988), minus_fresh=r(-0.007, -0.028, 0.012),
+                   line=[0.327, 0.886, 0.606], how={"above_line": "lower end 95.80", "not_disturbed": "lower end -2.80"})  # fmt: skip
+    S["controlled_v1"] = {"met": True, "point_series": {"slope_by_order": {"INC": 0.95, "NIC": 0.96, "ICN": 0.95}}, "upper_series": {"slope_by_order": {"INC": 0.0, "NIC": 0.01, "ICN": 0.0}},
+                          "mean_distance_from_point_estimate": 0.52, "mean_distance_from_lower_limit": 4.1, "conditions": {"slope on P": True, "slope on U": True, "distance": True, "gate": True}}  # fmt: skip
+    S["pattern"] = {"verdict": "same pattern"}
+    others = {CONV: {"pattern": {"verdict": "same pattern"}}, BASE: {"pattern": {"verdict": "same pattern"}}}
+    return S, others
+
+
+def pieces(S: dict, others: dict) -> dict[str, str]:
+    fd = fx.Findings(S, others, "v3m")
+    return {"abstract": outreach.abstract(fd), "talk": outreach.talk(fd, None), "email": outreach.email(fd),
+            "summary": summary.lead(fd) + summary.results_block(fd) + summary.failure_block(fd)}  # fmt: skip
+
+
+def fail_h1(S: dict) -> None:
+    S["H1"].update(met=False, difference=r(0.03, -0.012, 0.071))
+    S["F"]["bsra"] = r(0.63, 0.59, 0.67)
+    for step in S["H1_sequence"]:
+        step.update(licensed=False, reached=False)
+    S["generic_contrast"].update(verdict="the chosen format is less accurate than the generic reasoning field", met=False, licensed=False)
+
+
+def test_everything_confirmed_is_stated_once_and_with_both_units():
+    S, others = all_met()
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email"):
+        assert "raised BSRA from 60.0 to 98.2" in out[name], name
+        assert "so writing the condition is what helps" in out[name], name
+        assert "by evidence cluster" in out[name] and "by source review" in out[name], name
+    assert "a significance reflex" in out["abstract"].splitlines()[0]
+    assert "Not confirmed" not in out["email"]
+    assert "H2 (lower-limit check on real evidence) confirmed" in out["abstract"]
+    assert "not specific to the medical tuning" in out["abstract"]
+
+
+def test_h1_not_met_claims_no_remedy_anywhere():
+    S, others = all_met()
+    fail_h1(S)
+    out = pieces(S, others)
+    for name, text in out.items():
+        assert "raised BSRA" not in text, name
+        assert "one sufficient remedy" not in text, name
+    for name in ("abstract", "talk", "email"):
+        assert "did not raise BSRA detectably" in out[name], name
+        assert "what helps" not in out[name], name
+    assert "criterion met, not licensed (an earlier sentence failed)" in out["summary"]
+    assert "less accurate than a generic reasoning field" in out["summary"]
+    assert "one change of format that helped it" not in out["talk"]
+    assert "not licensed, since H1 was not" in out["email"]
+
+
+def test_generic_field_not_distinguished_is_reported_and_no_ingredient_is_claimed():
+    S, others = all_met()
+    S["generic_contrast"].update(verdict="the chosen format is not distinguished from the generic reasoning field", met=False, licensed=False)
+    seq = S["H1_sequence"]
+    seq[1].update(licensed=False, criterion_met=False)
+    seq[2].update(licensed=False, criterion_met=True)
+    seq[3].update(licensed=False, criterion_met=True)
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email"):
+        assert "not distinguished from a reasoning field" in out[name], name
+        assert "one sufficient remedy among those tried" in out[name], name
+        assert "so writing the condition is what helps" not in out[name], name
+        assert "a format that writes each condition" in out[name], name
+    assert "criterion met, not licensed" in out["summary"]
+    assert "not distinguished from a generic reasoning field" in out["summary"]
+
+
+def test_less_accurate_than_the_generic_field_is_said():
+    S, others = all_met()
+    S["generic_contrast"].update(verdict="the chosen format is less accurate than the generic reasoning field", met=False, licensed=False)
+    for step in S["H1_sequence"][1:]:
+        step.update(licensed=False, criterion_met=False)
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email"):
+        assert "less accurate than a reasoning field" in out[name], name
+
+
+def test_h2_failed_while_the_replication_held():
+    S, others = all_met()
+    S["H2"].update(met=False, conditions={"p_in above one half": True, "p_out below one half": False, "p_in minus p_gate above zero": True})
+    out = pieces(S, others)
+    assert "a significance reflex" not in out["abstract"].splitlines()[0]
+    assert "H2 (lower-limit check on real evidence) not confirmed" in out["abstract"]
+    assert "replication on new controlled numbers held" in out["abstract"]
+    assert "H2 (the lower-limit check on real evidence): not confirmed" in out["email"]
+    assert "the replication" not in out["email"].split("Not confirmed, or not tested:")[1]
+    for name, text in out.items():
+        assert "conventional reading of a trial" not in text, name
+    assert "p_out below one half not met" in out["summary"]
+
+
+def test_nothing_about_the_failure_confirmed():
+    S, others = all_met()
+    S["H2"].update(met=False)
+    S["H3"].update(met=False)
+    S["H4"].update(tested=False, met=False, why="fewer than 30 such errors")
+    S["controlled_v1"]["met"] = False
+    out = pieces(S, others)
+    for name in ("abstract", "email"):
+        assert "None of the pre-specified descriptions of how the default format fails was confirmed." in out[name], name
+    assert "Where the default format goes wrong" in out["talk"] and "What the model does instead of the rule" not in out["talk"]
+    assert "H4 (errors on items with insufficient evidence leaning to the intervention): not tested (fewer than 30 such errors)" in out["email"]
+
+
+def test_h5_failing_under_source_reviews_alone_shows_the_interval_that_failed():
+    S, others = all_met()
+    S["H5"].update(met=False, not_disturbed=False, minus_fresh=r(-0.012, -0.042, 0.015, -0.053, 0.017), how={"above_line": "x", "not_disturbed": "lower end -5.30 by review"})
+    fd = fx.Findings(S, others, "v3m")
+    text = fd.h5()
+    assert "98.75% interval -4.2 to 1.5 by evidence cluster, -5.3 to 1.7 by source review" in text
+    assert "a loss of 5 points of BSRA could not be excluded" in text and "95%" not in text
+    assert "H5 (revision with the history in context): not confirmed" in outreach.email(fd)
+
+
+def test_h5_not_evaluable():
+    S, others = all_met()
+    S["H5"] = {"evaluable": False, "met": False, "why": "the sequential stage is incomplete: 41 of 631 calls are missing"}
+    out = pieces(S, others)
+    assert "H5 (history in context) not evaluable" in out["abstract"]
+    assert "not evaluable (the sequential stage is incomplete: 41 of 631 calls are missing)" in out["email"]
+
+
+@pytest.mark.parametrize("main,conv,base,expected", [
+    ("same pattern", "same pattern", "applies the rule", "attributed to the medical tuning"),
+    ("no conclusion", "same pattern", "applies the rule", None),
+    ("same pattern", "no conclusion", "applies the rule", None),
+    ("same pattern", "same pattern", "same pattern", "not specific to the medical tuning"),
+    ("same pattern", "not run", "not run", None),
+])  # fmt: skip
+def test_readings_of_the_other_models_need_the_pattern_in_the_main_model(main, conv, base, expected):
+    S, others = all_met()
+    S["pattern"] = {"verdict": main}
+    others = {CONV: {"pattern": {"verdict": conv}}, BASE: {"pattern": {"verdict": base}}}
+    fd = fx.Findings(S, others, "v3m")
+    text = fd.others_text() + outreach.abstract(fd)
+    if expected:
+        assert expected in text
+    else:
+        assert "attributed to the medical tuning" not in text
+    if main != "same pattern":
+        assert "not a property of one conversion file" not in text and "not specific to the medical tuning" not in text
+        assert "No conclusion is drawn from the other models." in fd.others_text()
+
+
+def test_a_missing_other_model_is_said_to_be_missing():
+    S, others = all_met()
+    others[CONV] = None
+    others[BASE] = {"complete": True}
+    fd = fx.Findings(S, others, "v3m")
+    assert fd.other_verdicts() == {CONV: "result missing", BASE: "result missing"}
+    assert "result missing" in outreach.abstract(fd) and "result missing" in outreach.talk(fd, None)
+    assert fd.other_readings() == []
+    text = section7.section(S, others, "v3m", "heldout", "synthmain", ROOT / "tests")
+    assert text.count("**result missing**") == 2
+
+
+def test_an_incomplete_run_is_reported_as_incomplete_and_nothing_else(tmp_path):
+    S = {"split": "heldout", "complete": False, "units": {"clusters": 101, "reviews": 157}}
+    text = section7.section(S, {CONV: None, BASE: None}, "v3m", "heldout", "synthmain", tmp_path)
+    assert "INCOMPLETE" in text and "no hypothesis was evaluated" in text
+    assert "H1" not in text
+
+
+def test_forecast_misses_are_attributed_to_the_right_format(tmp_path):
+    S, others = all_met()
+    S["by_position"]["B"].update(n=38, v1=38, F=35)  # the format under test below its own forecast; the default inside
+    S["by_position"]["A"].update(n=60, v1=10, F=58)
+    S["by_position"]["C"].update(n=229, v1=20, F=225)
+    text = section7.section(S, others, "v3m", "heldout", "synthmain", tmp_path)
+    assert "Below the forecast for format v3m: position B." in text
+    assert "there the development account of the default format was wrong" not in text
+    S["v1"]["bsra"] = r(0.70, 0.66, 0.74)
+    text = section7.section(S, others, "v3m", "heldout", "synthmain", tmp_path)
+    assert "OUTSIDE the range of 54 to 68" in text and "in that respect the development account of the default format was wrong" in text
+    S["v1"]["bsra"] = r(0.678, 0.64, 0.71)  # above what the table implies (67.5), inside what the protocol decides on (68)
+    text = section7.section(S, others, "v3m", "heldout", "synthmain", tmp_path)
+    assert "67.8, inside the range of 54 to 68" in text
+
+
+def test_an_amended_analysis_is_flagged_in_every_piece(tmp_path):
+    S, others = all_met()
+    S["frozen_analysis"] = {"as_frozen": False, "amended": "2026-12-11", "problems": ["analysis/confirm.py changed"]}
+    fd = fx.Findings(S, others, "v3m")
+    note = "Amended analysis, not the frozen one (2026-12-11): analysis/confirm.py changed."
+    for text in (outreach.abstract(fd), outreach.talk(fd, None), outreach.email(fd), section7.section(S, others, "v3m", "heldout", "synthmain", tmp_path)):
+        assert note in text
+    assert "The analysis checks that hash before it reads any output." not in outreach.talk(fd, None)
+
+
+def test_the_summary_describes_h2_by_what_it_licenses():
+    S, others = all_met()
+    fd = fx.Findings(S, others, "v3m")
+    text = summary.results_block(fd) + summary.failure_block(fd)
+    assert "not above it" not in text and "only when the interval excludes zero" not in text
+    assert "for fewer than half of those above the point estimate (30.0%)" in text
+    assert "less often when the interval included zero (2.0%)" in text and "rarely" not in text
+    assert "evidence-blind" not in text and "undecidable" not in text
+
+
+def test_the_rehearsal_is_never_presented_as_a_confirmatory_result():
+    S = json.loads((ROOT / "results" / "confirm_dev_summary_medgemma2-e4b-q4km.json").read_text())
+    fd = fx.Findings(S, {CONV: None, BASE: None}, "v3m")
+    for text in (outreach.abstract(fd), outreach.talk(fd, None), outreach.email(fd)):
+        assert "Trial on development topics" in text
+        assert "confirmed;" not in text and "a significance reflex" not in text
+    assert "held-out patient decisions" not in outreach.email(fd)
+    assert "The two other models were not part of the rehearsal." in fd.others_text()
+
+
+def test_no_piece_claims_affiliation_or_promises_anything():
+    S, others = all_met()
+    out = pieces(S, others)
+    for name in ("abstract", "talk", "email"):
+        assert fx.NOT_AFFILIATED in out[name], name
+    for name, text in out.items():
+        low = text.lower()
+        for word in ("in collaboration with google", "endorsed by google deepmind.", "guarantee", "we are affiliated"):
+            assert word not in low.replace(fx.NOT_AFFILIATED.lower(), ""), (name, word)

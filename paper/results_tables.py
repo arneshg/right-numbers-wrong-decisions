@@ -98,14 +98,16 @@ def main() -> None:
         h.append(["H1, sentence 2: writing the condition is what helps", f"BSRA, {F} minus {S['control_format']}", both(S["control_contrast"]["difference"]), "lower end above 0 (95%)", licensed(2)])
     if H1:
         how = H1.get("levels_how", {})
-        h.append(["H1, sentence 3: more than 90% of decisions follow the rule, in each role", f"BSRA; revision; preservation under {F}",
+        h.append(["H1, sentence 3: more than 90% of decisions follow the rule, among those that should change and among those that should not", f"BSRA; revision; preservation under {F}",
                   f"{ci(H1['format']['bsra'])}; {ci(H1['format']['revision'])}; {ci(H1['format']['preservation'])}",
                   f"all lower ends above 90% and BSRA above {pct(H1['best_model_free_line'])}; " + "; ".join(f"{k}: {v}" for k, v in how.items()), licensed(3)])  # fmt: skip
     H2 = S.get("H2")
     if H2:
         if H2.get("tested"):
-            h.append(["H2", "p_in; p_out; p_in minus the share without the gate", f"{ci(H2['p_in'])}; {ci(H2['p_out'])}; {ci(H2['gate_difference'])}",
-                      "p_in above 50%, p_out below 50%, difference above 0 (98.75%)", verdict(H2["met"]) + " (" + "; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in H2["conditions"].items()) + ")"])  # fmt: skip
+            hows = H2.get("how", {})
+            h.append(["H2", "p_in; p_out; p_in minus the share without the gate (each by cluster; by review)", f"{both(H2['p_in'])} | {both(H2['p_out'])} | {both(H2['gate_difference'])}".replace("|", "/"),
+                      "p_in above 50%, p_out below 50%, difference above 0 (98.75%)" + ("; " + "; ".join(f"{k}: {v}" for k, v in hows.items()) if isinstance(hows, dict) and hows else ""),
+                      verdict(H2["met"]) + " (" + "; ".join(f"{k}: {'yes' if v else 'no'}" for k, v in H2["conditions"].items()) + ")"])  # fmt: skip
         else:
             a, n = H2["affirmed"], H2["n"]
             h.append(["H2", "p_in; p_out; p_gate (counts)", f"{a['in']} of {n['in']}; {a['out']} of {n['out']}; {a['gate']} of {n['gate']}", "see protocol", f"not tested: {H2['why']}"])
@@ -123,7 +125,7 @@ def main() -> None:
         if not H5.get("evaluable"):
             h.append(["H5", f"sequential {F}", "", "the sequential stage complete", f"not evaluable: {H5.get('why', '')}"])
         else:
-            h.append(["H5", f"sequential {F}: BSRA; sequential minus fresh (BSRA)", f"{ci(H5['bsra_sequential'])}; {ci(H5['minus_fresh'])}",
+            h.append(["H5", f"sequential {F}: BSRA; sequential minus fresh (BSRA), each by cluster; by review", f"{both(H5['bsra_sequential'])} / {both(H5['minus_fresh'])}",
                       f"(i) BSRA above {pct(H5['line'][2])}: {H5['how']['above_line']}; (ii) a loss of 5 points or more excluded: {H5['how']['not_disturbed']} (98.75%)",
                       verdict(H5["met"], H5.get("tested", True)) + f" ((i) {'met' if H5['above_line'] else 'not met'}; (ii) {'met' if H5['not_disturbed'] else 'not met'})"])  # fmt: skip
     for key, val in sorted(S.items(), key=lambda kv: (kv[0] != "controlled_v1", kv[0])):  # the replication first, then the wording arms
@@ -172,6 +174,7 @@ def main() -> None:
             rows.append([label, ci(d.get("bsra_sequential", d.get("bsra"))), ci(d["minus_fresh"]), ci(d["minus_fresh_revision"]), ci(d["minus_fresh_preservation"]), ci(d["minus_fresh_all_items"]),
                          d.get("discordant_items", "")])  # fmt: skip
         out += ["## Sequential condition against fresh (differences are sequential minus fresh, paired)\n",
+                f"Intervals by evidence cluster. For {F} the two BSRA columns are 98.75% intervals, the level of H5; every other interval in this table is 95%.\n",
                 table(["Format", "BSRA, sequential", "BSRA", "Revision", "Preservation", "Decisions correct, all items", "Items that differ"], rows), ""]  # fmt: skip
 
     if "reasoning" in S:
@@ -194,14 +197,19 @@ def main() -> None:
                 f"Changes recognised {r['changes_recognised'][0]} of {r['changes_recognised'][1]}; control notices recognised {r['controls_recognised'][0]} of {r['controls_recognised'][1]}; "
                 f"kind named {r['kind_correct'][0]} of {r['kind_correct'][1]}; studies named exactly {r['studies_exact'][0]} of {r['studies_exact'][1]}.\n"]  # fmt: skip
 
+    if args.split == "heldout" and "pattern" in S:
+        pat = S["pattern"]
+        out += ["## This model: the verdict of protocol section 2 on its own default-format probes\n", f"{pat.get('verdict') or 'result missing'}" + (f" ({pat['why']})" if pat.get("why") else "") + ".\n"]
     for tag in args.other_models:
         p = args.results_dir / f"confirm_{args.split}_summary_{tag}.json"
         if not p.exists():
+            if args.split == "heldout":
+                out += [f"## Other model: {tag} (probes only)\n", "Result missing: no analysis summary was found for this model.\n"]
             continue
         other = json.loads(p.read_text())
         rows = []
         pat = other.get("pattern", {})
-        rows.append(["verdict of protocol section 2", f"{pat.get('verdict', 'none')}" + (f" ({pat['why']})" if pat.get("why") else "")])
+        rows.append(["verdict of protocol section 2", f"{pat.get('verdict') or 'result missing'}" + (f" ({pat['why']})" if pat.get("why") else "")])
         rows.append(["planned probes present", "yes" if other.get("control_model_complete") else "no"])
         if "development_gate" in other:
             g = other["development_gate"]

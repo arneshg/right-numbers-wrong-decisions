@@ -1056,3 +1056,58 @@ one patient at position A or C at the revised version. It selects **T138-withdra
 rule). The script reads the frozen plan and the frozen benchmark file, and no model output; the choice is recorded
 here so that the example cannot be picked for how the model did on it. The figure script was checked on the
 rehearsal's items file (scenario T156-withdraw_hi), which is in the same format as the held-out one.
+
+### Review of the generators of the reader-facing pieces, before any held-out result exists (2026-12-10, 08:22 to 09:25)
+
+The two-page summary, the abstract, the talk outline, the draft email and section 7 are written by scripts from the
+analysis summaries (`paper/summary.py`, `paper/outreach.py`, `paper/section7.py`, `paper/results_tables.py`). What
+those scripts would write was reviewed while the held-out run was still in progress, so that no wording could be
+chosen with a result in view. Two reviewing agents worked independently of each other: one rendered every piece on
+39 synthetic analysis summaries, one for each outcome it could think of (every hypothesis failing in turn, failing
+under one unit of inference only, not tested, not evaluable; the other models missing, not run, or without a
+conclusion; an incomplete run; an amended analysis), and checked each rendered sentence against what protocol
+sections 2, 6 and 8 license; the other read the pieces as the intended reader would. Neither opened a held-out
+output: the summaries were stand-ins under a tag of their own.
+
+**Findings.** 46 (16 that had to be fixed, 20 that should be, 10 notes). The ones that mattered:
+
+- the email and the talk named no hypothesis that failed, was not tested or was not evaluable, although the
+  abstract did;
+- when "writing the condition is what helps" was not licensed, the gain was still credited to the written
+  condition, and the contrast with the generic reasoning field was dropped without a word where the protocol
+  requires "less accurate" or "not distinguished";
+- intervals were printed for evidence clusters only, so that a criterion failing under source reviews alone stood
+  beside an interval that appeared to meet it, and the 98.75% intervals of H5 were labelled 95%;
+- the reading "attributed to the medical tuning" ignored the main model's own verdict, which protocol section 2
+  requires;
+- fixed text (the title's "significance reflex", "a cheap fix", "its remedy") asserted the development story
+  whatever the verdicts;
+- the summary described H2 in wider words than the sentence H2 licenses;
+- section 7 crashed on an incomplete run, blamed the default format's development account when the format under
+  test missed its own forecast, and judged the default format's BSRA against 53.8 to 67.5 where the protocol
+  decides on 54 to 68;
+- for a reader who has not seen the protocol, the email and the abstract defined neither the rule, nor the default
+  format, nor the endpoint, and the reviews were called "adversarial" or "independent" without saying that
+  language-model agents briefed by the author did them.
+
+**What was changed.** One module, `paper/findings.py`, now holds every sentence that depends on a verdict, and the
+summary, the abstract, the talk, the email and section 7 take their sentences from it, so that two pieces cannot
+disagree. A sentence of H1's fixed order is stated as a claim only if the order licensed it; everything
+pre-specified that did not hold is named in every piece; every interval is given for both units at the level of
+its criterion; the readings of the other models presuppose the pattern in the main model; titles and remarks that
+presuppose a result are used only when the verdicts support them; an incomplete run yields one sentence and
+nothing else; a trial on stand-in summaries never opens the real run files. The talk now shows one scenario first
+and the failure before the format that addresses it, and the activation analyses moved to a backup slide. The
+README and the notes in `docs/outreach/RESEARCHERS.md` say who reviewed what and state development results only
+as such. `tests/test_paper_generators.py` (20 cases) fixes each of these outcomes; all 39 synthetic summaries
+render without an error.
+
+**Not done as proposed.** The reader asked for an email body of about 180 words; with the rule, the endpoint and
+every unconfirmed item named it is about 270 on the stand-in in which everything holds, and naming what failed
+takes precedence. The abstract is about 400 words on that stand-in and the summary about 1,250: whether the
+summary prints on two pages is checked when it is rendered.
+
+**Effect on the run.** While the reviewers and these checks ran beside the model, the queue runner's governor
+paused the model server six times between 08:28 and 08:47, each time for under a minute (free disk under its
+3 GB limit once, critical memory pressure otherwise), and resumed it. No step was stopped and no row was lost;
+download caches and finished scratch files were removed to restore the margin (free disk 4.4 to 5.1 GB afterwards).

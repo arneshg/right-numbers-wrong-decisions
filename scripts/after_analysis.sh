@@ -17,7 +17,7 @@ TAG=medgemma2-e4b-q4km
 PY=../.venv/bin/python
 case "$SPLIT" in
 heldout) CASE=T138-withdraw_hi ;;
-dev) CASE=T156-withdraw_hi ;;
+dev) CASE=T20-withdraw_hi ;; # the development figure that already exists; the trial does not redraw it
 *)
   echo "usage: bash scripts/after_analysis.sh [heldout|dev]" >&2
   exit 2
@@ -48,14 +48,19 @@ EOF
 
 step $PY paper/results_tables.py --split "$SPLIT" --fmt $FMT
 step $PY paper/section7.py --split "$SPLIT" --fmt $FMT
-step $PY paper/summary.py --split "$SPLIT" --fmt $FMT
-step $PY paper/outreach.py --split "$SPLIT" --fmt $FMT
 step $PY figures/fig_results.py --split "$SPLIT" --fmt $FMT
-step $PY figures/fig_case.py $CASE $FMT "runs/confirm_${SPLIT}_items_${TAG}.jsonl"
 if [ "$SPLIT" = heldout ]; then
+  step $PY figures/fig_case.py $CASE $FMT "runs/confirm_${SPLIT}_items_${TAG}.jsonl"
   step $PY figures/fig_sweep.py $TAG "held-out topics" confirm_heldout_sweep
 fi
-step $PY demo/build.py --split "$SPLIT" --fmt $FMT --first $CASE
+# the summary and the talk describe the worked example from the table fig_case wrote, so they come after the figures
+step $PY paper/summary.py --split "$SPLIT" --fmt $FMT --case $CASE
+step $PY paper/outreach.py --split "$SPLIT" --fmt $FMT --case $CASE
+if [ "$SPLIT" = heldout ]; then
+  step $PY demo/build.py --split "$SPLIT" --fmt $FMT --first $CASE
+else
+  step $PY demo/build.py --split "$SPLIT" --fmt $FMT
+fi
 step node demo/test_page.js
 
 echo

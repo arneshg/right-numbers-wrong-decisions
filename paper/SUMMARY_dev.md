@@ -1,82 +1,94 @@
-# A stated rule, a significance reflex
+# Revising the right decisions when the evidence changes: a frozen-protocol test of a medical foundation model
 
-**What a frozen medical foundation model does with a patient-level decision when the evidence behind it changes.**
-Two-page summary. Independent research on one laptop; not affiliated with, endorsed by or conducted with Google or
-Google DeepMind.
+**What a medical foundation model with unchanged weights does with a patient-level decision when the evidence behind
+it changes.** Two-page summary. Independent research on one laptop; not affiliated with, endorsed by or conducted
+with Google or Google DeepMind.
 
 **Rehearsal on development topics (144 patient decisions). Not a confirmed result: the formats were designed on these topics.**
 
+**In one line.** Default format: BSRA 61.8 (the best answer that needs no model, always insufficient, scores 59.4); written-condition format: 100.0. H1 criterion met on development topics.
+
 ## The question
 
-A clinical decision often rests on a chain: studies, a pooled estimate with its uncertainty, an absolute effect at
-this patient's risk, a rule, a decision. When a study is added, withdrawn or corrected, the decisions that depend
-on it should change and the others should not. We asked whether a frozen medical foundation model, given the
-revised evidence and the rule, reaches the right decision for each patient, and if not, at which link it goes
-wrong.
+A clinical decision rests on a chain: studies, a pooled estimate with its uncertainty, an absolute effect at this
+patient's risk, a rule, a decision. When a study is added, withdrawn or corrected, the decisions that depend on it
+should change and the others should not. Does a medical foundation model, given the revised evidence and the rule,
+reach the right decision for each patient, and if not, at which link does it go wrong?
 
 ## What was built
 
-- **A benchmark from real evidence.** 195 clinical questions with published meta-analytic data (IMPACT-HTA, Zenodo
-  12795970), 2,082 scenarios of evidence change (a new study, a withdrawal, a correction, a duplicate, a change of
-  inclusion criteria, and notices that change nothing), each with four hypothetical patients. The reference answer
-  is computed, not judged: a random-effects synthesis recomputed independently in R, converted to an absolute risk
-  reduction at the patient's baseline risk, and one rule on its 95% interval: favour the intervention if the lower
-  limit is at or above the patient's minimum required benefit, the comparator if the upper limit is below it,
-  otherwise the evidence is insufficient.
-- **A measurement of each link.** The model (MedGemma 2 E4B, 4-bit, weights frozen, run locally) answers with a
-  structured derivation: the numbers it read, the two comparisons, the decision. Every field has an objective
-  label. Teacher-forced probes give the exact probability of each step given correct text before it.
-- **One endpoint.** Balanced selective revision accuracy (BSRA): the mean of the share of decisions that should
-  change and do so correctly, and the share that should stay and do.
-- **A frozen confirmatory run.** Everything was developed on 36 topics. The protocol, the code and every request
-  were then bound by one hash (commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of adversarial review,
-  and the remaining 159 topics (101 evidence clusters) were used once.
+- **Benchmark.** 195 clinical questions with published meta-analytic data (IMPACT-HTA, Zenodo 12795970); 2,082
+  scenarios of evidence change (a study added, withdrawn or corrected, a duplicate, changed inclusion criteria,
+  notices that change nothing), four hypothetical patients each. Reference answers are computed, not judged, and
+  were recomputed independently in R.
+- **Rule.** Intervention if the lower limit of the 95% interval of the absolute risk reduction is at or above the
+  patient's required benefit, comparator if the upper limit is below it, otherwise insufficient.
+- **Measurement.** MedGemma 2 E4B (4-bit, weights unchanged, run locally) answers in JSON under a grammar: the
+  numbers it read, the rule's two checks as booleans, the decision. The format under test first writes each
+  condition with its numbers (for example "8.0 >= 9.5"). The endpoint, BSRA, is the mean of the share of decisions
+  that should change and do and the share that should stay and do; never changing scores 50.
+- **Frozen run.** Developed on 36 topics; protocol, code and every request were then bound by one hash (commit
+  `55fe44d`, pushed at 21:45 IST on 9 December 2026; first held-out request at 21:48) after two rounds of review by
+  language-model agents briefed by the author, and the other 159 topics (101 evidence clusters) were used once.
+  For a reader without access to the repository's activity log, that timing rests on the author's word.
+
+## One scenario
+
+![One evidence base, one change, four patients](../figures/out/fig_case_T20-withdraw_hi.png)
+
+Scenario `T20-withdraw_hi`, a development scenario.
+Patient P1 (baseline risk 30%, requires 22.2 points): the rule gives comparator before the change and insufficient after it. After the change the default format wrote `lower 1.7, required 22.2, "lower_meets_required": false` and decided insufficient (correct); the written-condition format wrote `"1.7 >= 22.2", "lower_meets_required": false` and decided insufficient (correct).
+
 
 ## What was found
 
-| Response format | Decisions correct | Revision | Preservation | BSRA (95% interval) | New tokens per correct decision |
+| Response format | Decisions correct | Revision | Preservation | BSRA | New tokens per correct decision |
 | --- | --- | --- | --- | --- | --- |
-| Default object (answer fields first) | 87 of 144 | 65.1 (48.7 to 81.0) | 58.4 (52.0 to 64.2) | 61.8 (52.8 to 70.0) | 86 |
-| Generic reasoning field first | 104 of 144 | 67.4 (52.3 to 82.2) | 74.3 (66.3 to 80.6) | 70.8 (61.6 to 79.0) | 171 |
-| The two numbers side by side | 116 of 144 | 76.7 (58.5 to 91.1) | 82.2 (74.7 to 87.9) | 79.5 (68.7 to 87.8) | 109 |
+| Default format (answer fields first) | 87 of 144 | 65.1 (48.7 to 81.0) | 58.4 (52.0 to 64.2) | 61.8 (52.8 to 70.0) | 86 |
+| Generic reasoning field before the answer | 104 of 144 | 67.4 (52.3 to 82.2) | 74.3 (66.3 to 80.6) | 70.8 (61.6 to 79.0) | 171 |
+| The same numbers side by side, no condition | 116 of 144 | 76.7 (58.5 to 91.1) | 82.2 (74.7 to 87.9) | 79.5 (68.7 to 87.8) | 109 |
 | Each condition of the rule written out | 144 of 144 | 100.0 | 100.0 | 100.0 | 84 |
 
-Best answer that needs no model (always insufficient): BSRA 59.4. Intervals are cluster bootstraps over evidence clusters; every criterion also had to hold over source reviews.
+Revision and preservation: share correct among decisions that should change and among those that should stay. Intervals are 95%, by evidence cluster (topics that share studies); every criterion also had to hold by source review.
 
-**Primary hypothesis.** BSRA, v3m minus default: 38.2 (30.0 to 47.2); by review 38.2 (29.0 to 47.4). Criterion met on development topics.
-Sentences licensed, in their fixed order: “format v3m is more accurate than the default (H1)”; “format v3m is more accurate than a generic reasoning field”; “writing the condition is what helps”.
-Not licensed: “under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not”.
+**Primary hypothesis (H1).** BSRA, written-condition format minus default: 38.2 points (95% interval 30.0 to 47.2 by evidence cluster, 29.0 to 47.4 by source review). Criterion met on development topics.
 
-**Secondary hypotheses** (each at a one-sided 0.625%):
+Three further conclusions were pre-specified, each drawn only if every one before it held:
 
-- **H2** (on real evidence the first comparison is affirmed below the point estimate, not above it, and only when the interval excludes zero): not tested. fewer than 20 units in one of the three groups of requirements.
-- **H3** (the second comparison is affirmed at fewer than half of the requirements where it is true): criterion met on development topics.
-- **H4** (errors on undecidable items go to the intervention): not tested. fewer than 30 such errors.
-- **H5** (with the earlier evidence and its own earlier answer in context, the format still beats an evidence-blind answer and loses no more than 5 points): criterion not met on development topics.
+- “format v3m is more accurate than a generic reasoning field”: licensed.
+- “writing the condition is what helps”: licensed.
+- “under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not”: criterion not met.
+
+**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what each claims is in the next section):
+
+- **H2**, the lower-limit check on real evidence: not tested (fewer than 20 units in one of the three groups of requirements).
+- **H3**, the upper-limit check affirmed for fewer than half of the requirements above the upper limit: criterion met on development topics.
+- **H4**, errors on items with insufficient evidence leaning to the intervention: not tested (fewer than 30 such errors).
+- **H5**, revision with the history in context: criterion not met on development topics.
+
+H5 in numbers: with the history in context the written-condition format scored a BSRA of 100.0; the difference from a prompt without it was 0.0 points; the answer built only from the kind of update and the earlier decision scores 56.9.
+
+**Replication on a second set of controlled intervals** (the author's numbers, fixed before any probe of it; no error rate): no result in the summary.
+
+**Other models, probes only.** The two other models were not part of the rehearsal.
 
 
-## What the model does in place of the rule
+## How the default format fails
 
-On development material, with the right numbers in front of it, the model answers "lower limit at or above the
-requirement" as "the interval excludes zero and the requirement is below the point estimate", and almost never
-affirms "upper limit below the requirement". It reads the numbers correctly, recognises what changed in every
-scenario, and its decision follows from its own comparisons; the comparisons are where it fails. The result is a
-model that applies the conventional reading of a trial (the result is significant and its point estimate clears the
-requirement) in place of the rule it was given. Hypotheses H2 to H4 and the
-replication above say how much of this description held on held-out topics and on fresh numbers.
+On development material, with the right numbers in front of it, the model answered the lower-limit check as “the interval excludes zero and the requirement is below the point estimate” and almost never affirmed the upper-limit check. It read the numbers correctly and its decision followed from its own two checks; the checks were where it failed. The confirmatory run tests this description on held-out topics (H2 to H4) and on new controlled numbers (the replication).
+
 
 ## What this does not show
 
 One small model in one 4-bit conversion, one rule, one family of prompts, hypothetical patients, and evidence
 changes that are mostly controlled perturbations of real evidence, not historical events. The default format is an
-answer-first object decoded greedily under a grammar, a configuration known to be weak for reasoning; what is new
-here is which reading the model substitutes for the stated rule, and which part of the remedy is needed. No
-clinician and no statistician has reviewed the benchmark or the claims. The review before freezing was done by
-language-model agents briefed by the author. Nothing here concerns clinical use.
+answer-first object decoded greedily under a grammar, a configuration known to be weak for reasoning. Nor does this
+show that the model applies the rule's comparison unaided: in the written-condition format the boolean follows an
+inequality the model has just written, and may be no more than its evaluation. No clinician and no statistician
+has reviewed the benchmark or the claims. Nothing here concerns clinical use.
 
 ## Where everything is
 
-`clinrevise/docs/PROTOCOL.md` (the frozen protocol and every change to it), `LEDGER.md` (every run, with what it did
-not show), `results/` (the analysis reports), `paper/manuscript.md`, `demo/` (every recorded answer, browsable),
-`scripts/replicate_full_precision.py` (to repeat the controlled probes on the official weights, which this machine
-cannot hold).
+`docs/PROTOCOL.md` (frozen protocol), `LEDGER.md` (every run), `results/` (analysis reports), `paper/manuscript.md`,
+`demo/index.html` (every recorded answer; download and open locally), `scripts/replicate_full_precision.py` (the
+controlled probes for the official weights; written, never run).
