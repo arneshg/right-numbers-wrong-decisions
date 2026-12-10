@@ -1,7 +1,7 @@
 # What was asked for and what exists
 
 The owner's directive (`MedGemma_2_Final_Research_Prompt.md`, 30 sections) against the state of this directory on
-2026-12-09, before the confirmatory run (protocol draft 4). "Done" means run and recorded in `LEDGER.md`. "In the run" means part of
+2026-12-10, during the confirmatory run (protocol frozen on 2026-12-09). "Done" means run and recorded in `LEDGER.md`. "In the run" means part of
 the frozen confirmatory run. Where something was not done, the reason is given; nothing is left unsaid to look
 complete.
 
@@ -79,7 +79,7 @@ decision than the default.
 
 | #   | Deliverable                                | Where                                            | State                                                               |
 | --- | ------------------------------------------ | ------------------------------------------------ | ------------------------------------------------------------------- |
-| 1 | Research protocol | `docs/PROTOCOL.md` | Draft 4 after a second review; frozen before the held-out run |
+| 1 | Research protocol | `docs/PROTOCOL.md` | Frozen 2026-12-09 (commit `55fe44d`, plan `473ab47de7cb92ea…`) after two rounds of review |
 | 2   | Novelty assessment                         | `docs/NOVELTY.md`, `docs/literature/`            | Revised after a second pass; nothing read in full in that pass      |
 | 3   | Formal problem definition                  | `docs/FRAMEWORK.md`                              | Done, fixed before any model output                                 |
 | 4   | Benchmark                                  | `benchmark/`                                     | Done: 195 topics, 2,082 scenarios, checksums                        |
@@ -94,15 +94,15 @@ decision than the default.
 | 13  | Ablations                                  | v1m, v3mn, v1r, v2, v3, wording arms             | Done on development material; two on every held-out item in the run |
 | 14  | Statistics                                 | `src/clinrevise/stats.py`, `analysis/confirm.py` | Done, tested on planted results                                     |
 | 15  | Figures                                    | `figures/`                                       | Four built on development data; to be redrawn on held-out results   |
-| 16  | Manuscript                                 | `paper/manuscript.md`                            | Sections 1 to 6 written; 7 to 9 await the run                       |
+| 16 | Manuscript | `paper/manuscript.md` | Sections 1 to 6 and 8 written; 7 is generated from the analysis (`paper/section7.py`); 9 and the abstract after the run |
 | 17  | Interactive demonstration                  | `demo/`                                          | Built from recorded outputs; to be rebuilt on held-out outputs      |
-| 18  | Two-page summary                           |                                                  | Awaits the run                                                      |
+| 18 | Two-page summary | `paper/summary.py`, `paper/summary_template.md` | Generator ready, tried on the rehearsal; written from the held-out analysis |
 | 19  | README                                     | `README.md`                                      | Done, to be updated with the result                                 |
 | 20  | Ledger                                     | `LEDGER.md`                                      | Current                                                             |
 | 21  | Model and dataset documentation            | `docs/MODEL.md`, `docs/DATA.md`                  | Done                                                                |
 | 22  | Limitations and what outside review is due | `docs/LIMITATIONS.md`                            | Done                                                                |
 |     | For DeepMind: researcher list              | `docs/outreach/RESEARCHERS.md`                   | Done from verified author lists                                     |
-|     | Abstract, presentation, outreach email     |                                                  | Await the run                                                       |
+|  | Abstract, presentation, outreach email | `paper/outreach.py` | Generator ready, tried on the rehearsal; written from the held-out analysis; the email is a draft that nothing sends |
 
 ## What only someone else can do
 

@@ -46,7 +46,7 @@ place of the stated one, what that does to decisions when evidence changes, and 
 | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
 | `LEDGER.md`                                     | Every run that produced model output, what it was for, what it showed and did not show                                                       |
 | `docs/FRAMEWORK.md`                             | Definitions fixed before any model output: decisions as computations over evidence, the primary endpoint, the failure taxonomy               |
-| `docs/PROTOCOL.md`                              | The confirmatory protocol (draft 3): hypotheses, criteria, what freezing binds                                                               |
+| `docs/PROTOCOL.md`                              | The confirmatory protocol (frozen 2026-12-09): hypotheses, criteria, what freezing binds                                                               |
 | `docs/DATA.md`, `docs/MODEL.md`                 | The source data and what the benchmark does with it; the model, the hardware, the inference settings                                         |
 | `docs/NOVELTY.md`, `docs/literature/`           | Prior work, verified record by record, and what was not checked                                                                              |
 | `benchmark/`                                    | The frozen benchmark v0.1: 195 topics, 2,082 scenarios, checksums                                                                            |
