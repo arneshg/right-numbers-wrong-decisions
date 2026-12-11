@@ -16,6 +16,10 @@ _spec = importlib.util.spec_from_file_location("assemble", ROOT / "paper" / "ass
 assemble = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(assemble)
 
+# the manuscript itself is published on arXiv and is not part of the public repository
+needs_manuscript = pytest.mark.skipif(not (ROOT / "paper" / "manuscript.md").exists(),
+                                      reason="paper/manuscript.md is not in this copy of the repository")
+
 MANUSCRIPT = """# An old title
 
 **Working draft.** Sections wait for the analysis of the confirmatory run.
@@ -86,6 +90,7 @@ def test_running_it_again_changes_nothing():
     assert assemble.assemble(once, ABSTRACT, SECTION7) == once
 
 
+@needs_manuscript
 def test_the_real_manuscript_keeps_every_other_section():
     manuscript = (ROOT / "paper" / "manuscript.md").read_text(encoding="utf-8")
     out = assemble.assemble(
@@ -153,6 +158,7 @@ def _run(*args: str) -> subprocess.CompletedProcess:
     )
 
 
+@needs_manuscript
 def test_a_rehearsal_is_never_written_into_the_manuscript(tmp_path):
     results, pieces = _trial(tmp_path)
     where = ["--split", "dev", "--results-dir", str(results), "--pieces-dir", str(pieces)]

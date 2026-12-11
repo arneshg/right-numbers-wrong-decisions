@@ -420,7 +420,13 @@ def test_insert_is_idempotent_with_either_kind_of_marker(base, tmp_path):
     text = base.text
     # the paper as it stood when the generator was committed (ae6a9f4), with its one comment line: the paper of today
     # carries hand-written Part II results and keeps the generated text in the supplement (Appendix G)
-    original = subprocess.run(["git", "-C", str(ROOT), "show", "ae6a9f4:clinrevise/paper/paper.md"], capture_output=True, text=True, check=True).stdout
+    # ae6a9f4 in the original history, 2b79b9d in the public one (docs/COMMIT_MAP.md); "./" resolves the path from ROOT
+    shows = [subprocess.run(["git", "-C", str(ROOT), "show", f"{c}:./paper/paper.md"], capture_output=True, text=True)
+             for c in ("ae6a9f4", "2b79b9d")]
+    found = [s.stdout for s in shows if s.returncode == 0]
+    if not found:
+        pytest.skip("the manuscript is not in this copy of the repository (it is published on arXiv)")
+    original = found[0]
     comment = [x for x in original.splitlines() if x.startswith(part2.COMMENT)]
     assert len(comment) == 1 and part2.BEGIN not in original and part2.END not in original
     # the paper as it stands: its one comment line becomes the two markers around the section, and nothing else changes
