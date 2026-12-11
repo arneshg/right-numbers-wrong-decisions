@@ -1,0 +1,13 @@
+group,row,file,level,estimate,low,high,bsra_v1,bsra_v3m,source
+MedGemma 2 and Gemma 4 E4B lineage,"Part I: MedGemma 2 E4B, 4-bit, laptop",partI,95%,36.79,32.63,41.6,62.98,99.77,results/confirm_heldout_summary_medgemma2-e4b-q4km.json: H1.difference.cluster
+MedGemma 2 and Gemma 4 E4B lineage,"A0: the same 4-bit file, notebook GPUs",medgemma2-e4b-q4km-t4,95%,36.44,32.5,41.52,63.33,99.77,extension/results/summary_heldout_medgemma2-e4b-q4km-t4.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+MedGemma 2 and Gemma 4 E4B lineage,"A0R: the same, asked again",medgemma2-e4b-q4km-t4r,95%,36.44,32.5,41.52,63.33,99.77,extension/results/summary_heldout_medgemma2-e4b-q4km-t4r.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+MedGemma 2 and Gemma 4 E4B lineage,"A: MedGemma 2 E4B, full precision",medgemma2-e4b-bf16-t4,95%,37.88,34.18,42.18,62.01,99.88,extension/results/summary_heldout_medgemma2-e4b-bf16-t4.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+MedGemma 2 and Gemma 4 E4B lineage,"S: MedGemma 2 26B mixture of experts, 4-bit",medgemma2-26b-q4km-t4,95%,28.76,25.0,32.84,71.13,99.88,extension/results/summary_heldout_medgemma2-26b-q4km-t4.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+MedGemma 2 and Gemma 4 E4B lineage,"G: Gemma 4 E4B, general-purpose, full precision",gemma4-e4b-bf16-t4,95%,38.13,34.37,43.29,60.94,99.07,extension/results/summary_heldout_gemma4-e4b-bf16-t4.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"HuatuoGPT-o1-7B (Qwen 2.5), 4-bit",huatuogpt-o1-7b-q4km,95%,11.41,5.88,17.77,66.32,77.73,extension/results/summary_heldout_huatuogpt-o1-7b-q4km.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"Llama3-Med42-8B (Llama 3), 4-bit",llama3-med42-8b-q4km,95%,-12.19,-16.8,-8.01,46.82,34.63,extension/results/summary_heldout_llama3-med42-8b-q4km.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"Meditron3-Gemma2-9B (Gemma 2), 4-bit",meditron3-gemma2-9b-q4km,95%,13.64,8.32,19.44,40.85,54.49,extension/results/summary_heldout_meditron3-gemma2-9b-q4km.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"BioMistral-7B (Mistral 7B), 4-bit",biomistral-7b-q4km,95%,3.24,-2.83,7.8,39.39,42.63,extension/results/summary_heldout_biomistral-7b-q4km.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"II-Medical-8B (Qwen 3), 4-bit",ii-medical-8b-q4km,95%,15.52,11.7,19.64,56.68,72.2,extension/results/summary_heldout_ii-medical-8b-q4km.json: outcome.contrasts.F_minus_v1.interval_95.cluster
+Other medical models,"Mean of the five (X1, 97.5% interval)",pooled,97.5%,6.32,3.72,8.99,,,extension/results/pooled_heldout.json: families.B.X1.difference.cluster

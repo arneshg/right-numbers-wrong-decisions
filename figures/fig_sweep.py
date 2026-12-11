@@ -74,24 +74,14 @@ def main() -> None:
     style.series(ax, a_pos.x, a_pos.pct, a_pos.lo, a_pos.hi, style.BLUE, "Model, lower limit > 0")
     style.series(ax, a_neg.x, a_neg.pct, a_neg.lo, a_neg.hi, style.ORANGE, "Model, lower limit ≤ 0")
     ax.set_title('"Lower limit ≥ requirement" affirmed')
-    ax.set_ylabel("Thresholds at which the model says true (%)")
+    ax.set_ylabel("Requirements at which the model says true (%)")
     ax.legend(loc="upper right", bbox_to_anchor=(1.0, 1.0), handlelength=1.6, borderaxespad=0.2)
-    mid = a_pos[a_pos.position == "L to P (upper half)"]
-    if len(mid):
-        ax.annotate(f"{mid.pct.iloc[0]:.0f}% in this bin,\nwhere the rule says false", xy=(mid.x.iloc[0], mid.pct.iloc[0]), xytext=(1.42, 52),
-                    color=style.INK_2, fontsize=8, ha="left", va="center",
-                    arrowprops={"arrowstyle": "-", "color": style.MUTED, "linewidth": 0.7, "shrinkB": 5})  # fmt: skip
 
     ax = axes[1]
     ax.step([-1.08, 2, 2, 3.08], [0, 0, 100, 100], where="post", color=style.MUTED, linewidth=1.4, zorder=2, label="Declared rule")
     style.series(ax, b_all.x, b_all.pct, b_all.lo, b_all.hi, style.BLUE, "Model, all intervals")
     ax.set_title('"Upper limit < requirement" affirmed')
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 1.0), handlelength=1.6, borderaxespad=0.2)
-    far = b_all[b_all.position == "above U (far)"]
-    if len(far):
-        ax.annotate(f"{far.pct.iloc[0]:.0f}% in this bin,\nwhere the rule says true", xy=(far.x.iloc[0], far.pct.iloc[0]), xytext=(3.04, 52),
-                    color=style.INK_2, fontsize=8, ha="right", va="center",
-                    arrowprops={"arrowstyle": "-", "color": style.MUTED, "linewidth": 0.7, "shrinkB": 5})  # fmt: skip
 
     n_topics, n_clusters = a.topic_id.nunique(), a.cluster.nunique()
     pos, neg = a[a.lower_pos], a[~a.lower_pos]
@@ -101,10 +91,10 @@ def main() -> None:
     fig.text(
         0.125,
         -0.185,
-        f"MedGemma 2 E4B (4-bit), {LABEL}: {len(a)} thresholds on {n_topics} clinical topics in {n_clusters} evidence clusters. "
+        f"MedGemma 2 E4B (4-bit), {LABEL}: {len(a)} requirements on {n_topics} clinical topics in {n_clusters} evidence clusters. "
         "Correct numbers written into the answer.\n"
-        f"Lower limit > 0 (the interval excludes no effect): {len(pos)} thresholds from {pos.topic_id.nunique()} topics in {pos.cluster.nunique()} clusters; "
-        f"lower limit ≤ 0: {len(neg)} thresholds from {neg.topic_id.nunique()} topics.\n"
+        f"Lower limit > 0 (the interval excludes no effect): {len(pos)} requirements from {pos.topic_id.nunique()} topics in {pos.cluster.nunique()} clusters; "
+        f"lower limit ≤ 0: {len(neg)} requirements from {neg.topic_id.nunique()} topics.\n"
         f"Whiskers are 95% cluster-bootstrap intervals{few}. {order_note}",
         color=style.MUTED,
         fontsize=7.5,

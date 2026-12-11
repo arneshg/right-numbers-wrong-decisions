@@ -37,6 +37,25 @@ POSITIONS = {  # L, P, U: lower limit, point estimate and upper limit of the int
     "C": "T > U",
 }
 SHOULD = {"A": "insufficient", "B": "insufficient", "C": "comparator", "D": "insufficient", "E": "intervention"}
+# --positions table5 (default): the letters and words of the paper's Table 5, in the order of the requirement along the
+# interval. --positions ordered: names that follow the interval from left to right; the paper's B (requirement between
+# the lower limit and the point estimate, lower limit not above zero) is set apart as E. The keys stay the paper's.
+NAMES = {
+    "table5": (("E", "A", "B", "D", "C"), {
+        "E": "E: at or below the lower limit",
+        "A": "A: between lower limit and point\nestimate, lower limit above zero",
+        "B": "B: the same, lower limit\nnot above zero",
+        "D": "D: between point estimate\nand upper limit",
+        "C": "C: above the upper limit",
+    }),
+    "ordered": (("E", "A", "D", "C", "B"), {
+        "E": "below L",
+        "A": "L to point estimate",
+        "D": "point estimate to U",
+        "C": "above U",
+        "B": "E: L to point estimate,\ninterval includes zero (L ≤ 0)",
+    }),
+}  # fmt: skip
 LINE_NAMES = {"never change": "never change", "always comparator": 'always "comparator"', "always insufficient": 'always "insufficient"',
               "always intervention": 'always "intervention"'}  # fmt: skip
 
@@ -46,7 +65,9 @@ def main() -> None:
     ap.add_argument("--split", required=True, choices=["dev", "heldout"])
     ap.add_argument("--fmt", required=True)
     ap.add_argument("--tag", default="medgemma2-e4b-q4km")
+    ap.add_argument("--positions", default="table5", choices=sorted(NAMES))
     args = ap.parse_args()
+    order, names = NAMES[args.positions]
     S = json.loads((ROOT / "results" / f"confirm_{args.split}_summary_{args.tag}.json").read_text())
     F = args.fmt
     style.apply()
@@ -56,7 +77,7 @@ def main() -> None:
             ("R", "Reasoning field first", style.INK_2, "D")]  # fmt: skip
     rows = []
 
-    fig, axes = plt.subplots(1, 3, figsize=(12.6, 4.3), gridspec_kw={"width_ratios": [1.0, 1.0, 1.2], "wspace": 0.5})
+    fig, axes = plt.subplots(1, 3, figsize=(13.6, 4.5), gridspec_kw={"width_ratios": [1.0, 0.9, 1.2], "wspace": 0.78})
 
     def dot(ax, x, y, color, marker, **kw):
         ax.plot([x], [y], marker=marker, markersize=8 if marker == "o" else 6.5, linestyle="none", markerfacecolor=color, markeredgecolor=style.SURFACE, markeredgewidth=1.6,
@@ -95,7 +116,7 @@ def main() -> None:
     # ---------------------------------------------------------------- B: by position of the requirement
     ax = axes[1]
     pos = S.get("by_position", {})
-    keys = [k for k in ("E", "A", "B", "D", "C") if k in pos]  # in the order of the requirement along the interval
+    keys = [k for k in order if k in pos]
     present = [w for w in ways if w[0] in S]
     for i, k in enumerate(keys):
         y = len(keys) - 1 - i
@@ -105,9 +126,10 @@ def main() -> None:
                 continue
             n, c = pos[k]["n"], pos[k][key]
             dot(ax, 100 * c / n, y + 0.18 - 0.12 * m, color, marker)  # dodged, so that equal values stay visible
-            rows.append({"panel": "B", "position": k, "way": label, "correct": c, "n": n})
+            extra = {} if args.positions == "table5" else {"position_name": names[k].replace("\n", " ")}
+            rows.append({"panel": "B", "position": k, **extra, "way": label, "correct": c, "n": n})
     ax.set_yticks(range(len(keys)))
-    ax.set_yticklabels([f"{POSITIONS[k]}\n{SHOULD[k]}, n = {pos[k]['n']}" for k in reversed(keys)], fontsize=8, linespacing=1.35)
+    ax.set_yticklabels([f"{names[k]}\n({POSITIONS[k]}) {SHOULD[k]}, n = {pos[k]['n']}" for k in reversed(keys)], fontsize=7.5, linespacing=1.25)
     ax.set_xlim(-4, 104)
     ax.set_ylim(-0.6, len(keys) - 0.4)
     ax.set_xticks([0, 25, 50, 75, 100])
@@ -166,7 +188,7 @@ def main() -> None:
     )  # fmt: skip
     out = ROOT / "figures" / "out"
     out.mkdir(exist_ok=True)
-    stem = out / f"fig_results_{args.split}_{args.tag}"
+    stem = out / (f"fig_results_{args.split}_{args.tag}" + ("" if args.positions == "table5" else f"_{args.positions}"))
     style.save(fig, stem)
     pd.DataFrame(rows).round(2).to_csv(f"{stem}.csv", index=False)
     print(pd.DataFrame(rows).round(1).to_string(index=False))

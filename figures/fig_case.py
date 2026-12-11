@@ -35,7 +35,7 @@ BEFORE, AFTER = style.MUTED, style.BLUE  # the earlier version in neutral ink, t
 GOOD, BAD = "#006300", "#d03b3b"  # marks only, always beside a word
 WORD = {"FAVOUR_INTERVENTION": "intervention", "FAVOUR_COMPARATOR": "comparator", "INSUFFICIENT_EVIDENCE": "insufficient"}
 ACTION = {"withdraw": "withdrawn", "add": "added", "correct": "corrected", "reinstate": "reinstated"}
-SPELLING = {"pateints": "patients", "glucorticoid": "glucocorticoid", "UCDA": "UDCA"}  # misspellings in the source dataset's topic labels
+SPELLING = {"pateints": "patients", "glucorticoid": "glucocorticoid", "UCDA": "UDCA", "pernatal": "perinatal"}  # misspellings in the source dataset's topic labels
 
 
 def load_scenario(sid: str) -> tuple[dict, dict]:
@@ -117,8 +117,19 @@ def main() -> None:
     ax.axvline(1, color=style.AXIS, linewidth=1.0, zorder=1)
     ax.axhline(2.15, color=style.GRID, linewidth=0.8, zorder=1)
     ax.set_xscale("log")
-    ax.set_xlim(max(min(r["low"] for r in rows) * 0.8, 0.01), min(max(r["high"] for r in rows) * 1.25, 20))
-    ticks = [t for t in (0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10) if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]]
+    # the axis holds every interval up to a limit of 0.01 to 20, and always every point estimate; an interval that runs
+    # past the edge ends in an arrowhead there
+    x_lo = min(max(min(r["low"] for r in rows) * 0.8, 0.01), min(r["x"] for r in rows) / 1.5)
+    x_hi = max(min(max(r["high"] for r in rows) * 1.25, 20), max(r["x"] for r in rows) * 1.5)
+    ax.set_xlim(x_lo, x_hi)
+    for i, e in enumerate(order):
+        y = n - i + 2
+        lo, hi = math.exp(e["log_or"] - 1.96 * e["se"]), math.exp(e["log_or"] + 1.96 * e["se"])
+        for edge, past, mark in ((x_hi, hi > x_hi, ">"), (x_lo, lo < x_lo, "<")):
+            if past:
+                ax.plot([edge], [y], marker=mark, markersize=4.5, color=style.INK_2, linestyle="none", clip_on=False, zorder=3)
+    steps = (0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100) if x_hi / x_lo < 500 else (0.01, 0.05, 0.2, 1, 5, 20, 100)
+    ticks = [t for t in steps if ax.get_xlim()[0] <= t <= ax.get_xlim()[1]]
     ax.set_xticks(ticks)
     ax.set_xticklabels([f"{t:g}" for t in ticks])
     ax.minorticks_off()
@@ -158,7 +169,7 @@ def main() -> None:
     ax.set_ylim(-0.6, len(risks) - 0.2)
     ax.grid(False)
     ax.spines["left"].set_visible(False)
-    hi = max(a["arr_high_pp"] for v in (v0, v1) for a in v["absolute"])
+    hi = max(max(a["arr_high_pp"] for v in (v0, v1) for a in v["absolute"]), max(p["threshold_pp"] for p in sc["patients"]))  # every requirement on the axis
     lo = min(0, min(a["arr_low_pp"] for v in (v0, v1) for a in v["absolute"]))
     ax.set_xlim(lo - 1.5, hi * 1.03)
     ax.set_xlabel("Absolute risk reduction (percentage points)")

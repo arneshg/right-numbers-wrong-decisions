@@ -66,7 +66,7 @@ def main() -> None:
     ax.set_xticks([1, 3, 5, 7, 9, 11, 13])
     ax.set_xlabel("Patient's required benefit (points)")
     ax.set_ylabel('Probability of "true" (%)')
-    ax.set_title("First set: the answer changes at the point estimate", pad=30)
+    ax.set_title("Requirement swept at five point estimates", pad=30)
     # two rows above the plot: nothing is drawn over the curves
     blank = plt.Line2D([], [], linestyle="none")
     top = ax.legend([rule], ["Declared rule (true up to the lower limit, 1)"], loc="lower left", bbox_to_anchor=(-0.01, 1.085),
@@ -92,10 +92,9 @@ def main() -> None:
     ax.set_yticks([1, 5, 9, 13])
     ax.set_xlabel("Value of the limit that was varied (points)")
     ax.set_ylabel("Requirement at which the answer changes")
-    ax.set_title("First set: it ignores the upper limit", pad=30)
     ax.legend(loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncol=1, handlelength=1.3, borderaxespad=0.1, fontsize=8, labelspacing=0.2)
-    ax.set_title("First set: it ignores the upper limit", pad=46)
-    axes[0].set_title("First set: the answer changes at the point estimate", pad=46)
+    ax.set_title("Requirement at which\nthe answer changes", pad=46)
+    axes[0].set_title("Requirement swept at five point estimates", pad=46)
 
     # ---------------------------------------------------------------- C: the gate at zero
     ax = axes[2]
@@ -115,7 +114,7 @@ def main() -> None:
     ax.set_xticks([-4, -2, 0, 2, 4])
     ax.set_xlabel("Lower limit of the interval (points)")
     ax.set_ylabel("Affirmed between lower limit and 6 (%)")
-    ax.set_title("First set: only when the interval excludes zero", pad=46)
+    ax.set_title("Share affirmed between the lower\nlimit and the point estimate", pad=46)
     ax.legend([rule_c], ["Declared rule (never)"], loc="lower left", bbox_to_anchor=(-0.01, 1.0), handlelength=1.3, borderaxespad=0.1, fontsize=8)
 
     iv = gate[1]

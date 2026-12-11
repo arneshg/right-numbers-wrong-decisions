@@ -1,0 +1,50 @@
+Binary-outcome sensitivity of the main comparison (descriptive; written after the results, 2026-12-11).
+
+== mortality topics (binary for certain)
+items 120 (42 should change, 78 should stay) in 30 topics and 18 evidence clusters
+file | v1: correct, revision, preservation, BSRA | v3m: correct, revision, preservation, BSRA | v3m minus v1 (BSRA points)
+Part I (4-bit, laptop) | 72/120, 78.6, 50.0, 64.3 | 119/120, 100.0, 98.7, 99.4 | +35.1
+A0 (same 4-bit file, notebook) | 74/120, 78.6, 52.6, 65.6 | 119/120, 100.0, 98.7, 99.4 | +33.8
+A0R (A0 asked again) | 74/120, 78.6, 52.6, 65.6 | 119/120, 100.0, 98.7, 99.4 | +33.8
+A (full precision) | 71/120, 78.6, 48.7, 63.6 | 120/120, 100.0, 100.0, 100.0 | +36.4
+S (26B mixture of experts) | 81/120, 78.6, 61.5, 70.1 | 120/120, 100.0, 100.0, 100.0 | +29.9
+G (Gemma 4 E4B) | 71/120, 81.0, 47.4, 64.2 | 118/120, 100.0, 97.4, 98.7 | +34.5
+HuatuoGPT-o1-7B | 80/120, 81.0, 59.0, 70.0 | 85/120, 78.6, 66.7, 72.6 | +2.7
+Llama3-Med42-8B | 56/120, 42.9, 48.7, 45.8 | 44/120, 23.8, 43.6, 33.7 | -12.1
+Meditron3-Gemma2-9B | 59/120, 66.7, 39.7, 53.2 | 53/120, 69.0, 30.8, 49.9 | -3.3
+BioMistral-7B | 43/120, 33.3, 37.2, 35.3 | 51/120, 28.6, 50.0, 39.3 | +4.0
+II-Medical-8B | 71/120, 69.0, 53.8, 61.4 | 98/120, 78.6, 83.3, 81.0 | +19.5
+mean of v3m minus v1 over the five other medical models (as X1): +2.2
+
+== objective or subjective topics (binary or converted, not separable)
+items 512 (160 should change, 352 should stay) in 128 topics and 85 evidence clusters
+file | v1: correct, revision, preservation, BSRA | v3m: correct, revision, preservation, BSRA | v3m minus v1 (BSRA points)
+Part I (4-bit, laptop) | 315/512, 65.0, 59.9, 62.5 | 511/512, 100.0, 99.7, 99.9 | +37.4
+A0 (same 4-bit file, notebook) | 316/512, 65.0, 60.2, 62.6 | 511/512, 100.0, 99.7, 99.9 | +37.2
+A0R (A0 asked again) | 316/512, 65.0, 60.2, 62.6 | 511/512, 100.0, 99.7, 99.9 | +37.2
+A (full precision) | 311/512, 63.1, 59.7, 61.4 | 511/512, 100.0, 99.7, 99.9 | +38.5
+S (26B mixture of experts) | 358/512, 75.0, 67.6, 71.3 | 511/512, 100.0, 99.7, 99.9 | +28.6
+G (Gemma 4 E4B) | 303/512, 61.9, 58.0, 59.9 | 506/512, 100.0, 98.3, 99.1 | +39.2
+HuatuoGPT-o1-7B | 338/512, 63.1, 67.3, 65.2 | 404/512, 78.8, 79.0, 78.9 | +13.6
+Llama3-Med42-8B | 253/512, 40.6, 53.4, 47.0 | 194/512, 26.9, 42.9, 34.9 | -12.1
+Meditron3-Gemma2-9B | 193/512, 37.5, 37.8, 37.6 | 270/512, 62.5, 48.3, 55.4 | +17.8
+BioMistral-7B | 219/512, 33.8, 46.9, 40.3 | 231/512, 39.4, 47.7, 43.6 | +3.2
+II-Medical-8B | 272/512, 61.9, 49.1, 55.5 | 357/512, 71.2, 69.0, 70.1 | +14.6
+mean of v3m minus v1 over the five other medical models (as X1): +7.4
+
+== all items
+items 632 (202 should change, 430 should stay) in 158 topics and 101 evidence clusters
+file | v1: correct, revision, preservation, BSRA | v3m: correct, revision, preservation, BSRA | v3m minus v1 (BSRA points)
+Part I (4-bit, laptop) | 387/632, 67.8, 58.1, 63.0 | 630/632, 100.0, 99.5, 99.8 | +36.8
+A0 (same 4-bit file, notebook) | 390/632, 67.8, 58.8, 63.3 | 630/632, 100.0, 99.5, 99.8 | +36.4
+A0R (A0 asked again) | 390/632, 67.8, 58.8, 63.3 | 630/632, 100.0, 99.5, 99.8 | +36.4
+A (full precision) | 382/632, 66.3, 57.7, 62.0 | 631/632, 100.0, 99.8, 99.9 | +37.9
+S (26B mixture of experts) | 439/632, 75.7, 66.5, 71.1 | 631/632, 100.0, 99.8, 99.9 | +28.8
+G (Gemma 4 E4B) | 374/632, 65.8, 56.0, 60.9 | 624/632, 100.0, 98.1, 99.1 | +38.1
+HuatuoGPT-o1-7B | 418/632, 66.8, 65.8, 66.3 | 489/632, 78.7, 76.7, 77.7 | +11.4
+Llama3-Med42-8B | 309/632, 41.1, 52.6, 46.8 | 238/632, 26.2, 43.0, 34.6 | -12.2
+Meditron3-Gemma2-9B | 252/632, 43.6, 38.1, 40.9 | 323/632, 63.9, 45.1, 54.5 | +13.6
+BioMistral-7B | 262/632, 33.7, 45.1, 39.4 | 282/632, 37.1, 48.1, 42.6 | +3.2
+II-Medical-8B | 343/632, 63.4, 50.0, 56.7 | 455/632, 72.8, 71.6, 72.2 | +15.5
+mean of v3m minus v1 over the five other medical models (as X1): +6.3
+

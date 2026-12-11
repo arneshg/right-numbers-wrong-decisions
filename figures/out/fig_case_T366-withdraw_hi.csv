@@ -1,0 +1,24 @@
+panel,row,x,low,high,changed,patient,baseline_risk,requirement,rule_before,rule_after,v1_before,v1_before_ok,v1_after,v1_after_ok,v1_after_wrote,v3m_before,v3m_before_ok,v3m_after,v3m_after_ok,v3m_after_wrote
+A,Christensen 1980,3.863636363636363,0.14388489208633093,103.74741735537184,False,,,,,,,,,,,,,,,
+A,Levy 1985,0.31930333817126266,0.009122177558712832,11.17656624321373,False,,,,,,,,,,,,,,,
+A,Dunlop 1986,4.705882352941177,0.46783625730994155,47.335640138408294,False,,,,,,,,,,,,,,,
+A,Garite 1987,3.4374999999999996,0.4224536065253968,27.970896845189145,False,,,,,,,,,,,,,,,
+A,Weiner 1988,0.7509881422924901,0.18144125820101104,3.1083514050542593,True,,,,,,,,,,,,,,,
+A,Matsuda 1993,2.281167108753315,0.30746818015389465,16.924428978157607,False,,,,,,,,,,,,,,,
+A,Ehansipoor 2010,0.8747514910536778,0.03581087148812368,21.367538384381398,False,,,,,,,,,,,,,,,
+A,"Pooled, 7 studies: 1.58 (0.56 to 4.50)",1.58,0.56,4.5,False,,,,,,,,,,,,,,,
+A,"Pooled, 6 studies: 2.35 (0.61 to 9.14)",2.35,0.61,9.14,False,,,,,,,,,,,,,,,
+B,"baseline risk 5%, before the change",-2.7,-14.1,2.2,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, before the change",-6.8,-29.3,6.0,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, before the change",-10.4,-35.8,10.7,False,,,,,,,,,,,,,,,
+B,"baseline risk 5%, after the change",-6.0,-27.5,1.9,False,,,,,,,,,,,,,,,
+B,"baseline risk 15%, after the change",-14.3,-46.7,5.4,False,,,,,,,,,,,,,,,
+B,"baseline risk 30%, after the change",-20.2,-49.7,9.4,False,,,,,,,,,,,,,,,
+B,P1 requirement,1.3,,,False,,,,,,,,,,,,,,,
+B,P2 requirement,5.7,,,False,,,,,,,,,,,,,,,
+B,P3 requirement,27.1,,,False,,,,,,,,,,,,,,,
+B,P4 requirement,10.1,,,False,,,,,,,,,,,,,,,
+,,,,,,P1,5.0,1.3,insufficient,insufficient,insufficient,True,insufficient,True,"lower -27.5, required 1.3, ""lower_meets_required"": false",insufficient,True,insufficient,True,"""-27.5 >= 1.3"", ""lower_meets_required"": false"
+,,,,,,P3,30.0,27.1,comparator,comparator,insufficient,False,insufficient,False,"upper 9.4, required 27.1, ""upper_below_required"": false",comparator,True,comparator,True,"""9.4 < 27.1"", ""upper_below_required"": true"
+,,,,,,P2,15.0,5.7,insufficient,comparator,insufficient,True,insufficient,False,"upper 5.4, required 5.7, ""upper_below_required"": false",insufficient,True,comparator,True,"""5.4 < 5.7"", ""upper_below_required"": true"
+,,,,,,P4,30.0,10.1,insufficient,comparator,insufficient,True,insufficient,False,"upper 9.4, required 10.1, ""upper_below_required"": false",insufficient,True,comparator,True,"""9.4 < 10.1"", ""upper_below_required"": true"
