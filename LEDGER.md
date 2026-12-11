@@ -1697,3 +1697,14 @@ base model's answers again and stopped at its budget; its rows duplicated stored
 were moved to `post_freeze/`, outside the uploaded paths, which restored the frozen archive exactly (`3e952ba5…`), and
 `h6-g` (19:15, budget 0.6 hours) started with `--resume-from h4-d`. Families A and B are not affected: their outcomes
 were written at 18:11 and are locked.
+
+## The base model's arm completed; the analysis filled it (2026-12-11, 19:33)
+
+`h6-g` (0.28 hours) carried `h4-d`'s rows and completed the base model's answers (2,528) and free-form arm (60).
+`extension/analyse.py --split heldout` was run again: the outcomes written at 18:11 were unchanged (they are locked)
+and arm G was filled. Gemma 4 E4B at full precision: BSRA 60.9 in v1 and 99.1 in v3m; its own v3m minus v1 38.1
+points (95% 34.4 to 43.3 by cluster, 33.6 to 42.6 by review), so the sentence fixed in section 5 applies: "the default
+format's failure and its repair are also present in the base model; nothing found here is specific to medical
+tuning". Its default format fails in MedGemma's way by the description of section 4. Against arm A: v1 −1.1, v3m −0.8
+points (95% by cluster). The paper's Part II section was generated again and the base model's sentence added to the
+abstract, introduction and discussion.

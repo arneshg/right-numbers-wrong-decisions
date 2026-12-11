@@ -17,7 +17,7 @@ Every test is one-sided at 1.25%: the lower end of a 97.5% percentile interval (
 | medgemma2-e4b-bf16-t4 | A | 2528 of 2528 | 1264 of 1264 | 60 of 60 | 1896 of 1896 | 4275 of 4275 | 9834 of 9834 | PASS | 1 | its registered stages are complete |
 | medgemma2-e4b-q4km-t4r | A0R | 2528 of 2528 |  |  |  |  |  | not part of this arm | 1 | its registered stages are complete |
 | medgemma2-26b-q4km-t4 | S | 2528 of 2528 |  | 60 of 60 |  |  |  | not part of this arm | 1 | its registered stages are complete |
-| gemma4-e4b-bf16-t4 | G | 2508 of 2528 |  | 0 of 60 |  |  |  | not part of this arm | 1 | no |
+| gemma4-e4b-bf16-t4 | G | 2528 of 2528 |  | 60 of 60 |  |  |  | not part of this arm | 3 | its registered stages are complete |
 
 A stage is complete when every planned request has a row; a row whose id is not planned is counted apart and enters nothing. While a model's family is open on the held-out split, the gate column says only whether a verdict exists.
 
@@ -209,8 +209,6 @@ Q1 confirmed and arm A's verdict "no conclusion": a faithful replication license
 
 ## Two runs of the same items (description, no test)
 
-Arm G: open, waiting for gemma4-e4b-bf16-t4.
-
 | pair (a minus b) | format | 95% by cluster | by review | same decision |
 | --- | --- | --- | --- | --- |
 | A_minus_frozen | v1 | -1.0 (-2.7 to 1.1) | -1.0 (-2.8 to 0.8) | 97.0% |
@@ -223,6 +221,10 @@ Arm G: open, waiting for gemma4-e4b-bf16-t4.
 | A0R_minus_A0 | v3m | 0.0 (0.0 to 0.0) | 0.0 (0.0 to 0.0) | 100.0% |
 | S_minus_A0 | v1 | 7.8 (4.1 to 12.4) | 7.8 (4.1 to 11.7) | 84.0% |
 | S_minus_A0 | v3m | 0.1 (-0.3 to 0.6) | 0.1 (-0.2 to 0.5) | 99.5% |
+| G_minus_A | v1 | -1.1 (-3.5 to 0.7) | -1.1 (-3.0 to 0.7) | 95.9% |
+| G_minus_A | v3m | -0.8 (-1.3 to 0.0) | -0.8 (-1.5 to -0.2) | 98.9% |
+
+Arm G, the base model (section 5, fixed before the results): its own v3m minus v1, 95% interval 38.1 (34.4 to 43.3) by cluster and 38.1 (33.6 to 42.6) by review; lower end above zero under both units: yes. The sentence: "the default format's failure and its repair are also present in the base model; nothing found here is specific to medical tuning".
 
 ## Fails in the same way (A9; a description without a test)
 
@@ -240,6 +242,7 @@ The same way: below 50% at A, C and at or above 90% at B, D, E, as the frozen st
 | medgemma2-e4b-bf16-t4 | 20.0 (12 of 60) | 100.0 (38 of 38) | 15.3 (35 of 229) | 96.7 (234 of 242) | 100.0 (63 of 63) | yes | 56 | 56 | 0 |
 | medgemma2-e4b-q4km-t4r | 21.7 (13 of 60) | 100.0 (38 of 38) | 17.5 (40 of 229) | 97.5 (236 of 242) | 100.0 (63 of 63) | yes | 53 | 53 | 0 |
 | medgemma2-26b-q4km-t4 | 100.0 (60 of 60) | 100.0 (38 of 38) | 15.7 (36 of 229) | 100.0 (242 of 242) | 100.0 (63 of 63) | no | 0 | 0 | 0 |
+| gemma4-e4b-bf16-t4 | 16.7 (10 of 60) | 100.0 (38 of 38) | 11.8 (27 of 229) | 97.5 (236 of 242) | 100.0 (63 of 63) | yes | 56 | 56 | 0 |
 
 ## Each model
 
@@ -1272,5 +1275,46 @@ The default format's decisions by reference decision (reference / decision: answ
 
 ### Gemma 4 E4B at full precision (the base model MedGemma 2 E4B was tuned from; same converter as the full-precision MedGemma file) (gemma4-e4b-bf16-t4, family G)
 
-Open, waiting for gemma4-e4b-bf16-t4.
+Answers at the revised version: complete. Gate: not part of this arm. Pattern verdict: not part of this arm.
+
+632 items, 202 affected; 101 clusters and 156 reviews; unit minimum met: yes.
+
+| format | correct | BSRA by cluster | BSRA by review | revision by cluster | by review | preservation by cluster | by review | code on the model's numbers: correct | its BSRA by cluster | by review | tokens per correct decision | invalid | cut at the token limit |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| v1 | 374 | 60.9 (56.1 to 64.7) | 60.9 (56.5 to 65.4) | 65.8 (57.6 to 73.7) | 65.8 (57.2 to 74.3) | 56.0 (50.3 to 59.6) | 56.0 (51.2 to 60.6) | 632 | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | 88.1 | 0 | 0 |
+| v1r | 583 | 93.1 (91.0 to 95.1) | 93.1 (90.8 to 95.2) | 95.5 (92.3 to 98.2) | 95.5 (92.1 to 98.5) | 90.7 (88.0 to 93.3) | 90.7 (87.7 to 93.4) | 632 | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | 125.7 | 0 | 0 |
+| v3mn | 413 | 68.2 (64.3 to 72.4) | 68.2 (63.8 to 72.7) | 76.2 (69.2 to 83.0) | 76.2 (68.3 to 83.3) | 60.2 (55.5 to 64.8) | 60.2 (55.2 to 64.9) | 632 | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | 134.8 | 0 | 0 |
+| v3m | 624 | 99.1 (98.5 to 99.8) | 99.1 (98.3 to 99.7) | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | 98.1 (97.0 to 99.7) | 98.1 (96.6 to 99.3) | 632 | 100.0 (100.0 to 100.0) | 100.0 (100.0 to 100.0) | 84.8 | 0 | 0 |
+
+| contrast | 97.5% by cluster | by review | 95% by cluster | by review | p by cluster | p by review | description, not a test: lower end above zero at 97.5% | at 95% |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F_minus_v1 | 38.1 (33.8 to 44.3) | 38.1 (33.0 to 43.2) | 38.1 (34.4 to 43.3) | 38.1 (33.6 to 42.6) | 0.00000 | 0.00000 | yes | yes |
+| F_minus_R | 5.9 (3.7 to 8.8) | 5.9 (3.4 to 8.7) | 5.9 (4.0 to 8.3) | 5.9 (3.8 to 8.3) | 0.00000 | 0.00000 | yes | yes |
+| F_minus_K | 30.8 (26.3 to 35.7) | 30.8 (25.9 to 35.9) | 30.8 (27.0 to 34.9) | 30.8 (26.4 to 35.2) | 0.00000 | 0.00000 | yes | yes |
+
+Free-form explanation on the subsample (exploratory, no test):
+
+| entry | value |
+| --- | --- |
+| answers | 60 |
+| planned | 60 |
+| correct | 51 |
+| wrong_decision | 9 |
+| no_decision_line | 0 |
+| cut_at_the_token_limit | 0 |
+| tokens_mean | 122.167 |
+
+The default format's decisions by reference decision (reference / decision: answers):
+
+| entry | value |
+| --- | --- |
+| comparator / comparator | 27 |
+| comparator / insufficient | 202 |
+| comparator / intervention | 0 |
+| insufficient / comparator | 0 |
+| insufficient / insufficient | 284 |
+| insufficient / intervention | 56 |
+| intervention / comparator | 0 |
+| intervention / insufficient | 0 |
+| intervention / intervention | 63 |
 

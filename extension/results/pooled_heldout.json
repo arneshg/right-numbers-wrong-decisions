@@ -288,22 +288,22 @@
   "gemma4-e4b-bf16-t4": {
    "rows": {
     "gen": [
-     2508,
+     2528,
      2528
     ],
     "free": [
-     0,
+     60,
      60
     ]
    },
    "unplanned_rows": {},
    "complete": {
-    "gen": false,
-    "free": false
+    "gen": true,
+    "free": true
    },
    "gate": "not part of this arm",
-   "sessions": 1,
-   "closed": null
+   "sessions": 3,
+   "closed": "its registered stages are complete"
   }
  },
  "families": {
@@ -1052,10 +1052,52 @@
    }
   },
   "G": {
-   "status": "open",
-   "waiting": [
-    "gemma4-e4b-bf16-t4"
-   ]
+   "G_minus_A": {
+    "v1": {
+     "difference_95": {
+      "cluster": [
+       -0.010614782408473406,
+       -0.0346442239155067,
+       0.006659180325644809
+      ],
+      "review": [
+       -0.010614782408473406,
+       -0.029577289902309286,
+       0.007389348143467098
+      ]
+     },
+     "same_decision": 0.9588607594936709
+    },
+    "v3m": {
+     "difference_95": {
+      "cluster": [
+       -0.00813953488372093,
+       -0.013290143964562566,
+       0.0
+      ],
+      "review": [
+       -0.00813953488372093,
+       -0.015317286652078774,
+       -0.002341783580292849
+      ]
+     },
+     "same_decision": 0.9889240506329114
+    }
+   },
+   "v3m_minus_v1_95": {
+    "cluster": [
+     0.38125719548699055,
+     0.3437305796158833,
+     0.4328598547706379
+    ],
+    "review": [
+     0.38125719548699055,
+     0.3361413866402656,
+     0.42631003790405053
+    ]
+   },
+   "lower_end_above_zero_95": true,
+   "sentence": "the default format's failure and its repair are also present in the base model; nothing found here is specific to medical tuning"
   }
  },
  "same_way_reference": {

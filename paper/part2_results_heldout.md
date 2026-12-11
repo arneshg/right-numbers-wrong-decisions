@@ -1,6 +1,6 @@
 ### 8.6 What was run
 
-The extension's analysis (`extension/analyse.py`) ran under the plan that the protocol names (`79fcb5845f7e1b54…`) on the rows of the held-out sessions; every number below is read from its outputs (`extension/results/pooled_heldout.json`, `summary_heldout_<model>.json`). Table 9 gives each registered file's rows, its gate, the held-out sessions counted for it (a session counts once its outputs have been fetched) and whether it is closed. Closed with every registered stage complete: HuatuoGPT-o1-7B, Llama3-Med42-8B, Meditron3-Gemma2-9B, BioMistral-7B, II-Medical-8B, A0, A, A0R and S. Not closed yet: G (not complete: answers at the revised version, free-form answers). A model's own results are written once it is closed.
+The extension's analysis (`extension/analyse.py`) ran under the plan that the protocol names (`79fcb5845f7e1b54…`) on the rows of the held-out sessions; every number below is read from its outputs (`extension/results/pooled_heldout.json`, `summary_heldout_<model>.json`). Table 9 gives each registered file's rows, its gate, the held-out sessions counted for it (a session counts once its outputs have been fetched) and whether it is closed. Every registered file is closed with all its registered stages complete.
 
 **Table 9.** Rows per stage: the planned requests that have a row, of those planned (a row whose id is not planned is counted apart and enters nothing). While a model's family is open the gate column says only whether a verdict exists.
 
@@ -15,7 +15,7 @@ The extension's analysis (`extension/analyse.py`) ran under the plan that the pr
 | A (full precision) | A | 2,528 of 2,528 | 1,264 of 1,264 | 60 of 60 | 1,896 of 1,896 | 4,275 of 4,275 | 9,834 of 9,834 | PASS | 1 | complete |
 | A0R (the control asked again) | A0R | 2,528 of 2,528 |  |  |  |  |  | not part of this arm | 1 | complete |
 | S (the larger MedGemma checkpoint) | S | 2,528 of 2,528 |  | 60 of 60 |  |  |  | not part of this arm | 1 | complete |
-| G (the base model) | G | 2,508 of 2,528 |  | 0 of 60 |  |  |  | not part of this arm | 1 | not closed |
+| G (the base model) | G | 2,528 of 2,528 |  | 60 of 60 |  |  |  | not part of this arm | 3 | complete |
 
 ### 8.7 Family B: other medical models
 
@@ -165,7 +165,7 @@ By that description the default format fails “the same way” in A and A0.
 
 ### 8.9 The descriptive arms
 
-The three descriptive arms carry no hypothesis: the control asked again (A0R), the larger MedGemma checkpoint (S) and the base model at full precision (G). Section 5 fixed one sentence, for arm G. Arm G is open, waiting for arm G; nothing about it is reported. A0R minus A0 is in Table 15.
+The three descriptive arms carry no hypothesis: the control asked again (A0R), the larger MedGemma checkpoint (S) and the base model at full precision (G). Section 5 fixed one sentence, for arm G. A0R minus A0 is in Table 15.
 
 **Table 17.** The larger checkpoint and the base model beside the runs they vary (description, no test): the paired difference in BSRA, a minus b, and the share of items given the same decision.
 
@@ -173,32 +173,36 @@ The three descriptive arms carry no hypothesis: the control asked again (A0R), t
 | --- | --- | --- | --- |
 | S minus A0 (the larger checkpoint) | v1 | 7.8 (4.1 to 12.4); by review 7.8 (4.1 to 11.7) | 84.0% |
 | S minus A0 (the larger checkpoint) | v3m | 0.1 (-0.3 to 0.6); by review 0.1 (-0.2 to 0.5) | 99.5% |
+| G minus A (the base model) | v1 | -1.1 (-3.5 to 0.7); by review -1.1 (-3.0 to 0.7) | 95.9% |
+| G minus A (the base model) | v3m | -0.8 (-1.3 to 0.0); by review -0.8 (-1.5 to -0.2) | 98.9% |
 
 **Table 18.** The descriptive arms, each model: free generation at the revised version, the rule applied by code to the numbers the model wrote, the default format by position of the requirement (as in Table 5), the free-form arm on the subsample, the read-out check of each probe stage and the pattern verdict.
 
-| Quantity | A0R (the control asked again) | S (the larger MedGemma checkpoint) |
-| --- | --- | --- |
-| Decisions correct, v1 | 390 of 632 | 439 of 632 |
-| Decisions correct, v3m | 630 of 632 | 631 of 632 |
-| BSRA, v1 (95%, by cluster; by review) | 63.3 (58.2 to 67.3); by review 63.3 (58.8 to 67.9) | 71.1 (67.0 to 74.8); by review 71.1 (66.8 to 75.5) |
-| BSRA, v3m (95%) | 99.8 (99.3 to 100.0); by review 99.8 (99.4 to 100.0) | 99.9 (99.5 to 100.0); by review 99.9 (99.6 to 100.0) |
-| v3m minus v1 (95%; a description) | 36.4 (32.5 to 41.5); by review 36.4 (31.8 to 41.0) | 28.8 (25.0 to 32.8); by review 28.8 (24.4 to 33.1) |
-| Invalid answers: v1, v1r, v3mn, v3m | 0, 0, 0, 0 | 0, 0, 0, 0 |
-| Cut at the token limit: v1, v1r, v3mn, v3m | 0, 0, 0, 0 | 0, 0, 0, 0 |
-| New tokens per correct decision: v1; v3m | 84; 84 | 74; 83 |
-| The rule applied by code to the model's own numbers, v1: correct; BSRA (95%) | 631; 99.9 (99.5 to 100.0); by review 99.9 (99.6 to 100.0) | 632; 100.0; by review 100.0 |
-| The same, v3m | 630; 99.8 (99.3 to 100.0); by review 99.8 (99.4 to 100.0) | 632; 100.0; by review 100.0 |
-| Default format correct at E (frozen study: 63 of 63) | 63 of 63 | 63 of 63 |
-| Default format correct at A (frozen study: 14 of 60) | 13 of 60 | 60 of 60 |
-| Default format correct at B (frozen study: 38 of 38) | 38 of 38 | 38 of 38 |
-| Default format correct at D (frozen study: 236 of 242) | 236 of 242 | 242 of 242 |
-| Default format correct at C (frozen study: 36 of 229) | 40 of 229 | 36 of 229 |
-| Default format's wrong valid decisions where the reference is “insufficient”: to intervention; to comparator; all (frozen study: 52; 0; 52) | 53; 0; 53 | 0; 0; 0 |
-| Fails “the same way” as the frozen study (a description) | yes | no |
-| Free-form arm, exploratory: correct; valid but wrong; no decision line; cut at the token limit; answers |  | 59; 1; 0; 0; 60 |
-| Pattern verdict of the default format's probes | not part of this arm | not part of this arm |
+| Quantity | A0R (the control asked again) | S (the larger MedGemma checkpoint) | G (the base model) |
+| --- | --- | --- | --- |
+| Decisions correct, v1 | 390 of 632 | 439 of 632 | 374 of 632 |
+| Decisions correct, v3m | 630 of 632 | 631 of 632 | 624 of 632 |
+| BSRA, v1 (95%, by cluster; by review) | 63.3 (58.2 to 67.3); by review 63.3 (58.8 to 67.9) | 71.1 (67.0 to 74.8); by review 71.1 (66.8 to 75.5) | 60.9 (56.1 to 64.7); by review 60.9 (56.5 to 65.4) |
+| BSRA, v3m (95%) | 99.8 (99.3 to 100.0); by review 99.8 (99.4 to 100.0) | 99.9 (99.5 to 100.0); by review 99.9 (99.6 to 100.0) | 99.1 (98.5 to 99.8); by review 99.1 (98.3 to 99.7) |
+| v3m minus v1 (95%; a description) | 36.4 (32.5 to 41.5); by review 36.4 (31.8 to 41.0) | 28.8 (25.0 to 32.8); by review 28.8 (24.4 to 33.1) | 38.1 (34.4 to 43.3); by review 38.1 (33.6 to 42.6) |
+| Invalid answers: v1, v1r, v3mn, v3m | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| Cut at the token limit: v1, v1r, v3mn, v3m | 0, 0, 0, 0 | 0, 0, 0, 0 | 0, 0, 0, 0 |
+| New tokens per correct decision: v1; v3m | 84; 84 | 74; 83 | 88; 85 |
+| The rule applied by code to the model's own numbers, v1: correct; BSRA (95%) | 631; 99.9 (99.5 to 100.0); by review 99.9 (99.6 to 100.0) | 632; 100.0; by review 100.0 | 632; 100.0; by review 100.0 |
+| The same, v3m | 630; 99.8 (99.3 to 100.0); by review 99.8 (99.4 to 100.0) | 632; 100.0; by review 100.0 | 632; 100.0; by review 100.0 |
+| Default format correct at E (frozen study: 63 of 63) | 63 of 63 | 63 of 63 | 63 of 63 |
+| Default format correct at A (frozen study: 14 of 60) | 13 of 60 | 60 of 60 | 10 of 60 |
+| Default format correct at B (frozen study: 38 of 38) | 38 of 38 | 38 of 38 | 38 of 38 |
+| Default format correct at D (frozen study: 236 of 242) | 236 of 242 | 242 of 242 | 236 of 242 |
+| Default format correct at C (frozen study: 36 of 229) | 40 of 229 | 36 of 229 | 27 of 229 |
+| Default format's wrong valid decisions where the reference is “insufficient”: to intervention; to comparator; all (frozen study: 52; 0; 52) | 53; 0; 53 | 0; 0; 0 | 56; 0; 56 |
+| Fails “the same way” as the frozen study (a description) | yes | no | yes |
+| Free-form arm, exploratory: correct; valid but wrong; no decision line; cut at the token limit; answers |  | 59; 1; 0; 0; 60 | 51; 9; 0; 0; 60 |
+| Pattern verdict of the default format's probes | not part of this arm | not part of this arm | not part of this arm |
 
-By that description the default format fails “the same way” in A0R, and not in S.
+By that description the default format fails “the same way” in A0R and G, and not in S.
+
+For the base model (arm G) section 5 fixed one sentence before the results. Its own v3m minus v1 was 38.1 points (95% interval 34.4 to 43.3 by evidence cluster, 33.6 to 42.6 by source review), with the lower end above zero under both units: yes. The analysis stored the sentence “the default format's failure and its repair are also present in the base model; nothing found here is specific to medical tuning”.
 
 ### 8.10 What did not hold
 
