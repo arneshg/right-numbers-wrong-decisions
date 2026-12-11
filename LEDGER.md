@@ -1685,3 +1685,15 @@ Meditron3 17, BioMistral 0, II-Medical 55 (two models write no decision line, as
 
 Nothing has yet been written from these results; the paper's Part II section is generated next by `paper/part2.py`
 (committed before any held-out row existed).
+
+## The base model's arm: a top-up session that could not resume, and a second one (2026-12-11, 18:13 to 19:16)
+
+`h4-d` stopped the base model (arm G, descriptive) at its time budget with 2,508 of 2,528 answers and no free-form
+answer. The top-up session `h5-g` (18:13, budget 1 hour) could not take `h4-d`'s rows: a held-out session carries
+rows only from sessions that ran the same code archive, and the archive had been uploaded again after two files
+written after the freeze (`scripts/after_extension.sh`, `mech/ext_causal_by_position.py`) were added to the uploaded
+paths; the plan hash was the same (`79fcb584…`), the archive's content hash was not. `h5-g` therefore began the
+base model's answers again and stopped at its budget; its rows duplicated stored ones and added none. The two files
+were moved to `post_freeze/`, outside the uploaded paths, which restored the frozen archive exactly (`3e952ba5…`), and
+`h6-g` (19:15, budget 0.6 hours) started with `--resume-from h4-d`. Families A and B are not affected: their outcomes
+were written at 18:11 and are locked.
