@@ -425,7 +425,7 @@ def test_insert_is_idempotent_with_either_kind_of_marker(base, tmp_path):
              for c in ("ae6a9f4",)]
     found = [s.stdout for s in shows if s.returncode == 0]
     if not found:
-        pytest.skip("the manuscript is not in this copy of the repository (it is published on arXiv)")
+        pytest.skip("the manuscript is not in this copy of the repository (it is not part of the public repository)")
     original = found[0]
     comment = [x for x in original.splitlines() if x.startswith(part2.COMMENT)]
     assert len(comment) == 1 and part2.BEGIN not in original and part2.END not in original
