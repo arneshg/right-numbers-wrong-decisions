@@ -1631,3 +1631,16 @@ Rows merged by id into `extension/runs/`, none replaced. Only rows per stage wer
 (`extension/analyse.py --status`); both families are open, so no outcome was computed. `h3-b` (Llama3-Med42-8B,
 II-Medical-8B, the control A0; budget 7 hours) and `h4-d` (A0R, S, G; budget 6 hours, to stay inside the weekly GPU
 quota) started at 12:08.
+
+## The causal experiments, read after the freeze (2026-12-11, 12:30)
+
+`extension/kaggle/sessions/m1-causal/mech/mech_ext_causal.txt`, read for the first time after commit `ef36fde`.
+Patching: a donor that crosses the rule moved the answer about as far as its control at every layer from 18 to 30
+(the shares never differ by more than 0.18), so no state specific to the rule's comparison was shown; a wrong "true"
+travels with the state at the answer position from about layer 24 to 27 on. Steering along the mean difference
+between prompts true by the rule and wrongly affirmed prompts, at layer 30, left 35.8% "true" at dose −2 and none at
+dose −4; ten random directions of equal norm left at least 96.7% "true" at every dose and layer. Prompts true by the
+rule are also affirmed more confidently, so the direction may be one of confidence, not of the rule. **A fault found
+on reading:** in `reverse_point` 37 recipients serve in 82 pairs and the registered analysis joins rows to pairs by
+recipient (198 rows a layer); `mech/ext_causal_by_position.py` matches rows to pairs by position, reproduces the
+other three sets exactly, and corrects that one; both outputs are reported (paper 8.6, appendix E).
