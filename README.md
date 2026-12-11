@@ -152,6 +152,9 @@ The full list is `docs/LIMITATIONS.md`. In brief:
 
 ## Data and model terms
 
+The code and documentation in this repository are released under the MIT licence (`LICENSE`). The licence
+does not extend to the data and models below, which keep their own terms.
+
 Study-level data: Salcher-Konrad M, Nguyen M, Naci H. Dataset: effect estimates obtained from randomised and
 non-randomised studies. Zenodo, 2024, doi 10.5281/zenodo.12795970 (CC BY 4.0); see `docs/DATA.md`. MedGemma 2 is
 used under the Health AI Developer Foundations terms of use, which bind any use of the model or its derivatives
