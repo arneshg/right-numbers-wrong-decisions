@@ -1651,3 +1651,37 @@ other three sets exactly, and corrects that one; both outputs are reported (pape
 stage. Rows merged by id, none replaced. Every model of families A and B now has its registered stages complete
 (rows per stage only were looked at). No outcome is computed until session `h4-d` (the descriptive arms), which is
 logged, has been fetched.
+
+## The extension's registered analysis (2026-12-11, 18:11): results, recorded before anything is written from them
+
+`extension/analyse.py --split heldout` under plan `79fcb584…` (the protocol's hash); outputs
+`extension/results/pooled_heldout.json`, `summary_heldout_<tag>.json`, `report_heldout.md` (commit `ae9399f`).
+Families A and B were closed with every registered stage of every model complete; the base model's arm (G) was still
+open (2,508 of 2,528 answers, its session stopped at its time budget) and a top-up session (`h5-g`) was started after
+the analysis.
+
+**Family A, precision: Q1, Q2, Q3 (both formats) confirmed.** At full precision v3m minus v1 in BSRA was 37.9 points
+(97.5% interval 33.4 to 43.1 by cluster, 33.0 to 42.9 by review). H2 and H3 held on the full-precision sweep
+(affirmed between the lower limit and the point estimate 74.1%; above the upper limit 10.3%). Full precision and the
+4-bit conversion agree within 5 points in v1 (−1.0; 97.5% −3.0 to 1.5 by cluster) and v3m (0.1; −0.4 to 0.7),
+against the frozen study's answers and against the control A0 alike. The registered reading: none ("a faithful
+replication licenses the sentences of Q1, Q2 and Q3 as they come out, and nothing more"); the pattern verdict at full
+precision was "no conclusion", as in the frozen study. The control on the notebook machine reproduced the frozen
+study (v3m: 100.0% the same decisions; v1: 99.2%), and its repeat in another session (A0R) gave 100.0% the same
+decisions in both formats.
+
+**Family B, other medical models: X1 confirmed, X2 not confirmed, X3 not tested.** Averaged over the five models,
+v3m minus v1 was 6.3 points of BSRA (97.5% 3.7 to 9.0 by cluster, 3.5 to 9.1 by review); on the four that passed the
+gate, 7.1 (4.1 to 10.5). Holm's procedure (m = 5) rejected for HuatuoGPT-o1-7B, Meditron3-Gemma2-9B and II-Medical-8B,
+not for Llama3-Med42-8B (p = 1.0: v3m was worse) or BioMistral-7B (p = 0.127); X2 needs every model, so X3 was not
+reached. BSRA, v1 then v3m: HuatuoGPT 66.3, 77.7; Med42 46.8, 34.6; Meditron3 40.9, 54.5; BioMistral 39.4, 42.6;
+II-Medical 56.7, 72.2. Without the two models trained to reason the mean difference was 1.6 (−1.8 to 4.4; a
+description). No model of family B fails in the same way as MedGemma (the fixed description of section 4); pattern
+verdicts: four "no conclusion", BioMistral "not run (gate)". Free-form arm, correct of 60: HuatuoGPT 12, Med42 0,
+Meditron3 17, BioMistral 0, II-Medical 55 (two models write no decision line, as the rehearsal showed).
+
+**Descriptive arms.** MedGemma 2 26B in 4 bits: BSRA 71.1 in v1 and 99.9 in v3m; against A0, v1 +7.8 points
+(95% 4.1 to 12.4 by cluster), v3m 0.1; its default format is right at every position except C (15.7%).
+
+Nothing has yet been written from these results; the paper's Part II section is generated next by `paper/part2.py`
+(committed before any held-out row existed).
