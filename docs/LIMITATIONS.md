@@ -1,8 +1,12 @@
 # Limitations
 
 What this project cannot support, stated once and in one place. Each item names what was done about it, if
-anything. Status as of 2026-12-11: development complete; the confirmatory run was made once under the frozen protocol and
-analysed by the frozen analysis. H1 to H5 were met; the pre-specified replication of the functional form was not.
+anything. Status as of 2026-12-11: both studies are complete. Part I, the confirmatory run, was made once under the
+frozen protocol and analysed by the frozen analysis: H1 to H5 were met; the pre-specified replication of the
+functional form was not. Part II, the registered extension, was run under its own frozen protocol and analysed by
+its registered analysis: Q1 to Q3 and X1 were confirmed, X2 was not, and X3 was not tested. The limits of Part II
+are in their own section ("Part II, the registered extension") and, where they change a limit of Part I, beside
+it.
 
 ## The model
 
@@ -11,8 +15,11 @@ analysed by the frozen analysis. H1 to H5 were met; the pre-specified replicatio
   far more. The model card says converted versions may behave differently and should be validated separately. A second conversion of the same model and the base model were probed in the default format, to show whether a
   finding depends on one conversion file or on the medical tuning. They do not show it: by the protocol's
   definition the verdict for both is "no conclusion", because the replication conditions hold in neither, and no
-  statement that another model shows the same pattern is made. Nor do the probes show what full precision does. _Open:_ the same probes on
-  the official weights, which is a few hours on a machine with 24 GB.
+  statement that another model shows the same pattern is made. Nor do the probes show what full precision does.
+  _Done in Part II:_ the official weights at full precision were run on Part I's 632 items, its probes, its
+  second controlled set and its sweep, on notebook GPUs. They agree with the 4-bit file within 5 points of BSRA in
+  both formats (Q3), H2 and H3 hold at full precision (Q2), and their pattern verdict is also "no conclusion". The base model at full precision shows the same failure and repair (arm G, a description with a
+  sentence fixed in advance).
 - **One decoding regime for the scored answers.** Structured answers are decoded greedily under a grammar with
   reasoning off. The model card recommends sampling. The probes give exact probabilities, so the expected accuracy
   under sampling at temperature 1 is reported for every probed step, and reasoning mode, the recommended sampler, the unconstrained answer and a free-form answer are measured on a
@@ -27,7 +34,9 @@ analysed by the frozen analysis. H1 to H5 were met; the pre-specified replicatio
   60 held-out items per comparator, reported without a test; the order of its fields (a reasoning field in front)
   and the written condition against the numbers alone were compared on all 632 items, each with a contrast
   registered under H1.
-- **No statement about other models.** Nothing here was run on another model family.
+- **Other models: five files, not a population.** Part I ran no other model family. Part II ran five medical models
+  from other developers, each as one 4-bit file; its statements are about these five files on these 632
+  decisions, not about medical models in general (next section).
 
 ## The task
 
@@ -59,15 +68,18 @@ analysed by the frozen analysis. H1 to H5 were met; the pre-specified replicatio
   evidence. Revision and preservation there are accuracy on the patients whose decision should change and on those
   whose decision should not. Only the sequential condition, and hypothesis H5, concern a model that has the earlier
   evidence and its own earlier answer in view.
-- **No human baseline and no clinician review.** No clinician has reviewed the benchmark, the rule or the findings.
+- **No human baseline and no human expert review.** No clinician, statistician or other human expert has reviewed
+  the benchmark, the rule or the findings of either study. Every review so far (of both protocols, the code and
+  the manuscript) was made by AI agents briefed by the author. Review packages for a clinician, a statistician and
+  a machine-learning researcher are prepared in `review/`; none has been sent.
 - **No judge model.** Every score is a comparison with a deterministic reference. Reasoning text is never scored.
 
 ## The inference
 
-- **Development and confirmation are by one author on one machine.** The held-out topics are untouched until the
-  protocol is frozen, the freeze binds the requests and the code by hash, and the protocol was attacked before
-  freezing by reviewing agents (language models briefed by the author, not independent experts). None of this
-  replaces replication by someone else.
+- **Development and confirmation are by one author.** Part I was developed and run on one machine, Part II on
+  notebook GPUs by the same author. The held-out topics are untouched until a protocol is frozen, each freeze binds
+  the requests and the code by hash, and each protocol was attacked before freezing by reviewing agents (language
+  models briefed by the author, not independent experts). None of this replaces replication by someone else.
 - **Clusters.** The rule that links topics into evidence clusters joins unrelated topics through common study-name
   strings; one held-out cluster holds 44 of 159 topics. Confirmatory intervals are therefore given under two units
   of inference and a conclusion needs both.
@@ -103,6 +115,57 @@ analysed by the frozen analysis. H1 to H5 were met; the pre-specified replicatio
 - **Activation analyses are descriptive.** Reading a variable from the residual stream shows that the information
   is available at a position, not that the model computes or uses it. Interventions touch one position.
 
+## Part II, the registered extension
+
+- **Designed with Part I's results known.** The extension was designed and frozen after Part I had been analysed.
+  Its items, prompts, endpoints and verdict functions are Part I's, rebuilt by Part I's code, and the wording of its
+  criteria, its levels, its margin, its five models and its 632 items were committed while Part I's run was still in
+  progress. Other choices were made with Part I's results known, among them which models enter X1, that X1 must
+  hold on both sets of models, and the order and level at which Q3 and X3 are reached (protocol section 11 lists
+  every change with what was known when). Neither protocol was publicly registered; for an outside reader a freeze
+  by commit rests on the repository's history and the author's word.
+- **Four of the five other models are 4-bit files made by third parties.** HuatuoGPT-o1-7B (bartowski, with an
+  importance matrix), Llama3-Med42-8B (QuantFactory), Meditron3-Gemma2-9B and II-Medical-8B (mradermacher) are
+  community conversions; only BioMistral-7B's file is its developer's own. Each file was chosen by a rule fixed
+  before the files were looked at (`extension/MODELS.md`), but none was compared with its model's full-precision
+  weights, so a result for one of these models is a result for that file.
+- **Greedy decoding under a grammar.** Every structured answer of every model is decoded greedily under the grammar
+  of its format, as in Part I, with every sampler that could move a greedy choice set to neutral. Nothing here says
+  what these models do under their recommended samplers.
+- **One rule and the same 632 decisions.** Part II uses Part I's rule, prompts and items. It adds models and
+  precision; it does not add tasks, wordings or evidence.
+- **Two models trained to reason cannot answer in their own way in the structured formats.** HuatuoGPT-o1-7B and
+  II-Medical-8B were trained to reason before they answer, which a grammar that forces an object from the first
+  token does not allow. This limits every structured comparison for those two. Without them the mean of v3m minus v1
+  over the other three was 1.6 points (97.5% −1.8 to 4.4; a description).
+- **The free-form arm measures instruction-following for two models.** Part I's parser found the required decision
+  line in 1 of 60 answers of Llama3-Med42-8B and in none of BioMistral-7B's (in the rehearsal both put the decision
+  inside a sentence), so their 0 of 60 correct in that arm says that they did not follow the answer format, not
+  how they decide. The parser was kept as frozen. The arm is exploratory and on 60 items.
+- **Notebook hardware.** Part II ran on two Tesla T4 GPUs with CUDA, not on Part I's laptop with Metal. The control
+  arm A0 measures what the machine changes: Part I's own file gave the same decision on 99.2% (v1) and 100.0% (v3m)
+  of items, and the same file asked again in another session (A0R) gave 100.0% in both formats.
+- **The descriptive arms carry no test.** The repeat (A0R), the 26B checkpoint (S) and the base model (G) license
+  no sentence about a hypothesis. For G one sentence was fixed in advance and its condition held; for S nothing was
+  fixed, and its numbers (BSRA 71.1 in v1, 99.9 in v3m) are a description of one 4-bit file run in free generation
+  only.
+- **Corrections after the freeze.** Two, both recorded in `LEDGER.md` (2026-12-11) and kept beside what they
+  correct. (1) In the causal experiments, the registered analysis joined the rows of one patch set
+  (`reverse_point`, where 37 recipients serve in 82 pairs) to their pairs by recipient, counting 198 rows a layer;
+  `post_freeze/ext_causal_by_position.py` joins them by position, reproduces the three other sets exactly, and
+  corrects that one. Both outputs are reported. (2) The base model's arm stopped at its session's time budget with
+  2,508 of 2,528 answers. Its first top-up session (`h5-g`) could not resume from the stored rows, because the code
+  archive had been uploaded again with two files written after the freeze in its paths; it added no row. The two
+  files were moved to `post_freeze/`, which restored the frozen archive exactly, and a second top-up (`h6-g`)
+  completed the arm. Families A and B had been analysed before either top-up and are not affected.
+- **No replication on fresh evidence.** A search for a second source of study-level data found one large
+  collection, derived from Cochrane reviews and declared CC BY 4.0, that cannot be used as delivered: it lacks the
+  names of comparisons and outcomes and the direction of each outcome, which every scenario needs, the reuse of its
+  counts under its declared licence is unsettled, and it lacks the fields for two kinds of change
+  (`extension/fresh/SEARCH.md`). No such replication was run.
+- **Causal experiments are exploratory.** They carry no error rate, act at one position on controlled prompts of one
+  model file, and cannot tell a direction of the rule from a direction of confidence.
+
 ## The claims
 
 - The findings are instances of known classes: an answer-first structured format that fails, and text written
@@ -111,6 +174,9 @@ analysed by the frozen analysis. H1 to H5 were met; the pre-specified replicatio
   that loses to a familiar reading is a third known class; an instance of it is claimed only as far as H2 and H3
   reach, because the exact reading found in development was not replicated. Only the instance is offered as new, and
   only as "not found in two searches" (`NOVELTY.md`).
+- The repair does not carry over in general. Across five other medical models writing the condition helped on
+  average (X1) but was confirmed in three models only (X2); in Llama3-Med42-8B it made the answers worse. What a
+  structured format does for rule-following belongs to a model and a format together.
 - A rule of this kind is better applied by code than by a model, and those who own such rules do so. The results
   describe what a model does when it is asked to apply one anyway; they are not an argument that it should be.
 - Nothing here is clinical advice or evidence about the safety of any use of the model. MedGemma is not a medical

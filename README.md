@@ -1,158 +1,162 @@
 # ClinRevise
 
-Does a frozen medical foundation model reach the right patient-level decision when the evidence behind it changes,
-and if not, at which step does it go wrong?
+When the evidence behind a clinical question changes, does a medical language model change exactly the
+patient-level decisions that the change affects, and leave the others alone? If not, at which step of its
+derivation does it go wrong, and what puts it right?
 
-This directory holds a benchmark built from real meta-analytic evidence, a deterministic reference checked
-independently in R, a harness that runs MedGemma 2 locally and records every step of its derivation, and the record
-of what was found. Everything was run on one laptop with no paid service.
+This repository holds a benchmark built from real meta-analytic evidence, a deterministic reference checked
+independently in R, a harness that runs open-weight models locally through llama.cpp and records every step of
+their derivation, two pre-registered studies run on that benchmark, and the record of everything that was run.
 
-**Status (2026-12-11).** The confirmatory run is complete. The protocol was frozen on 2026-12-09 at 21:45
-(`docs/PROTOCOL.md`; commit `55fe44d`, plan `473ab47de7cb92ea…`) after three reviews by
-language-model agents briefed by the author (not independent experts), run once on the held-out topics from 21:47,
-and analysed by the frozen analysis on 2026-12-11 at 00:05 (`results/confirm_heldout_report_*.txt`; `LEDGER.md`).
-The machine was force-restarted three times during the probe stages of the two other models; those stages resumed
-from stored rows, as the protocol provides, and the main model's stages were complete before the first restart.
+Author: Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi. This is independent research. It
+is not affiliated with, endorsed by or conducted with Google or Google DeepMind. The repository is private for now,
+and nothing from it has been published.
 
-## What the confirmatory run found
+## The task in one paragraph
 
-On 632 held-out patient decisions (101 evidence clusters, 156 source reviews), in prompts that show one version of
-the evidence. BSRA is the mean of two shares of correct decisions at the revised version: among the decisions that
-should change, and among those that should stay; never changing scores 50.
+The model is given the evidence for a clinical question (the studies, a pooled estimate with its 95% interval
+converted to an absolute risk reduction at the patient's baseline risk), a hypothetical patient's minimum required
+benefit, and a stated rule: favour the intervention if the lower limit of the interval is at or above the
+requirement, favour the comparator if the upper limit is below it, otherwise the evidence is insufficient. It
+answers in a structured derivation (the numbers, two comparisons, the decision), decoded greedily under a grammar.
+The primary endpoint is BSRA (balanced selective revision accuracy): the mean of the share of correct decisions
+among those that should change with the update and among those that should not. Never changing scores 50. Four
+response formats are compared: the default answer-first object (v1), a free-text reasoning field before it (v1r),
+the numbers side by side without the condition (v3mn), and each condition of the rule written with its numbers
+before its boolean (v3m).
 
-1. **Confirmed (H1, primary).** Writing each condition of the rule with its numbers before evaluating it raised
-   BSRA from 63.0 to 99.8, a difference of 36.8 points (95% interval 32.6 to 41.6 by evidence cluster, 32.2 to 41.4
-   by source review). The best answer that needs no model scores 56.3.
-2. **Confirmed, in the order fixed beforehand.** That format is more accurate than a generic reasoning field before
-   the answer (BSRA 64.9); writing the condition is what helps (the same numbers side by side without the condition
-   score 79.8); under it more than 90% of the decisions follow the stated rule, among those that should change and
-   among those that should not. It costs 84 generated tokens per correct decision, against 85 for the default.
-3. **Confirmed (H2 to H4): where the default format goes wrong.** "Upper limit < requirement" is affirmed at 11.7%
-   of the requirements where it is true. "Lower limit ≥ requirement" is wrongly affirmed at 75.5% of the
-   requirements between the lower limit and the point estimate when the lower limit is above zero, at 30.4% of
-   those between the point estimate and the upper limit, and at 0.2% when the lower limit is not above zero. Where
-   an error could go either way it went to the intervention (52 of 52).
-4. **Confirmed (H5).** With the earlier evidence, the model's own earlier answer and the update notice in context,
-   the written-condition format was right on 632 of 632 decisions.
-5. **Not replicated.** The exact form that development found for the first comparison (item 2 of the next section)
-   met two of its four pre-specified conditions on a second set of controlled intervals. By the definition fixed in
-   advance, the verdict on whether the second 4-bit conversion and the Gemma 4 base model show the same pattern is
-   therefore "no conclusion", for all three models.
+## Two studies with different standing
 
-The two-page summary is `paper/SUMMARY_heldout.md`, the manuscript `paper/manuscript.md`, the talk
-`paper/slides_heldout.html` (one file, opens offline), and every recorded answer can be browsed in `demo/index.html`.
+**Part I, the confirmatory study.** Hypotheses H1 to H5 and a replication were derived from development material
+(36 topics and controlled prompts) and frozen by hash before any held-out item was shown to a model
+(`docs/PROTOCOL.md`; frozen 2026-12-09; plan sha256 `473ab47de7cb92ea…`). The held-out run was made once, on 632
+patient decisions (158 scenarios, 101 evidence clusters), with MedGemma 2 E4B in one 4-bit conversion on one laptop
+(Apple M2, 8 GB), and analysed by the frozen analysis on 2026-12-11.
 
-## What was found on development material
+**Part II, the registered extension.** Designed after Part I's results were known, which every report of it says.
+Its protocol was frozen by hash before its own held-out run (`docs/EXTENSION_PROTOCOL.md`; frozen 2026-12-11, 06:00
+IST; extension plan sha256 `79fcb584…`). It reuses Part I's 632 items, prompts, grammars, endpoints, units of
+inference and verdict functions through the frozen code, and was run in private sessions on a free notebook tier
+(two Tesla T4 GPUs). It asks two questions: do Part I's findings hold for the official weights at full precision
+(family A, Q1 to Q3), and do they hold in five medical models from other developers (family B, X1 to X3). Three
+arms are descriptive, with no hypothesis: Part I's 4-bit file asked again (A0R), the larger MedGemma 2 26B in 4 bits
+(S), and the Gemma 4 E4B base model at full precision (G).
 
-These are development findings on 36 topics and on controlled prompts. The confirmatory run tested hypotheses
-derived from them (above); item 2's exact form is the part that did not replicate.
+Part II is weaker evidence than Part I in one respect that cannot be undone: its design was written by someone who
+knew Part I's results. What was fixed before those results existed, and what was changed after, is listed in
+section 0 and section 11 of `docs/EXTENSION_PROTOCOL.md`. Neither protocol was publicly registered; for an outside
+reader a freeze by commit rests on the repository's history and the author's word.
 
-The model is given a pooled estimate with a 95% interval, converted to an absolute risk reduction at the patient's
-baseline risk, and a rule: favour the intervention if the lower limit of that interval is at or above the patient's
-minimum required benefit, favour the comparator if the upper limit is below it, otherwise the evidence is
-insufficient. It answers with a structured derivation: the numbers, two comparisons, the decision.
+## Main results
 
-1. It reads the numbers correctly and its decision follows from its own two comparisons. The comparisons are wrong.
-2. In development, "lower limit ≥ requirement" was answered as if it read "the interval excludes zero and the
-   requirement is below the point estimate". On the first set of controlled intervals the requirement at which the
-   answer changed followed the point estimate with a slope of 1.01 and the upper limit with a slope of 0.00, and
-   the wrong affirmations appeared only when the lower limit was above zero (184 of 189 probes against 0 of 330).
-   The confirmatory run did not replicate this form on a second set of controlled intervals: the slope on the point
-   estimate was 0.81, 0.71 and 1.00 by order of the rule's lines where at least 0.8 in each was needed, and the
-   gate held at and below zero and just above it but failed at lower limits 3 and 5. It is therefore not offered as
-   an account of what the model does. What the confirmatory run supports about this comparison is H2 as registered
-   (above).
-3. In development, "upper limit < requirement" was almost never affirmed, however far the requirement lay above the
-   upper limit, although the model answered the same comparison correctly out of context (396 of 396 with neutral
-   names). On held-out evidence (H3, met) it is affirmed at 11.7% of the 944 requirements where it is true: 103 of
-   313 when "insufficient" is the first line of the rule, 1 of 329 when it is the second and 6 of 302 when it is
-   the last.
-4. Where an error can go either way it goes towards the intervention (23 of 23 in free generation).
-5. In development, with reasoning switched on and greedy decoding the model applied the rule on 40 items (92.5%
-   against 65.0%), at 16 times the tokens. On the held-out subsample of 60 items (reported without a test) the
-   reasoning mode decoded greedily is right on 51 of 60 with 7 answers unfinished at the token limit, at 1,013
-   generated tokens an answer, and with the model card's sampler on 60 of 60 at 828, against 41 of 60 at 52 tokens
-   for the default format.
-6. Writing each condition of the rule with the numbers filled in, before its boolean, makes every step correct on
-   all 576 development items in teacher-forced probes, at under twice the tokens. In free generation on 288 items
-   this format is right on 286 (an earlier variant on 284, the default on 156).
+Every number is from the registered reports: `results/confirm_heldout_report_medgemma2-e4b-q4km.txt` (Part I) and
+`extension/results/report_heldout.md` (Part II). Intervals are percentile cluster bootstraps by evidence cluster;
+every criterion had to hold under a second unit (the source review) as well. "Description" means reported without
+a test, licensing no sentence.
 
-None of the general shapes here is new: a stated rule that loses to a familiar reading, an answer-first structured
-format that fails, and text written before the answer that repairs it are all described in earlier work
-(`docs/NOVELTY.md`, section 4b). The first is claimed here only as far as H2 and H3 reach, since the exact reading
-found in development was not replicated, and the generic reasoning-first schema of that work did not repair the
-format here (BSRA 64.9 beside 63.0 for the default and 99.8 for the written condition). What this project offers is the instance: at which steps a medical model's
-derivation fails under a stated interval rule, what that does to decisions when evidence changes, and which part
-of the remedy is needed.
+| Statement                                                                                                                          | Result                                                                                                                                                                                                                | Status                       |
+| ---------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------- |
+| **Part I** (MedGemma 2 E4B, 4-bit, 632 held-out decisions)                                                                         |                                                                                                                                                                                                                       |                              |
+| H1: writing each condition (v3m) is more accurate than the default (v1)                                                            | BSRA 63.0 to 99.8; difference 36.8 (95% 32.6 to 41.6). The best answer that needs no model scores 56.3                                                                                                                | Confirmed                    |
+| H1, further sentences in fixed order: better than a reasoning field; the written condition is what helps; over 90% follow the rule | v1r 64.9; v3mn 79.8; v3m revision 100.0, preservation 99.5                                                                                                                                                            | Confirmed                    |
+| H2: "lower limit ≥ requirement" wrongly affirmed where the lower limit is above zero                                               | 75.5% of requirements between lower limit and point estimate; 30.4% between point estimate and upper limit; 0.2% when the lower limit is not above zero                                                               | Confirmed                    |
+| H3: "upper limit < requirement" seldom affirmed where true                                                                         | 11.7% of 944 requirements                                                                                                                                                                                             | Confirmed                    |
+| H4: errors that could go either way favour the intervention                                                                        | 52 of 52                                                                                                                                                                                                              | Confirmed                    |
+| H5: with the earlier evidence, its own earlier answer and the notice in context, v3m keeps its accuracy                            | BSRA 100.0 (632 of 632 sequential calls)                                                                                                                                                                              | Confirmed                    |
+| Replication of the exact form of the lower-limit error found in development                                                        | Two of four pre-specified conditions met                                                                                                                                                                              | Not replicated               |
+| Pattern verdict (does another model or conversion show the same pattern?)                                                          | "no conclusion" for all three models probed, by the definition fixed in advance                                                                                                                                       | No conclusion                |
+| **Part II, family A** (official weights at full precision)                                                                         |                                                                                                                                                                                                                       |                              |
+| Q1: v3m more accurate than v1 at full precision                                                                                    | 37.9 points (97.5% 33.4 to 43.1)                                                                                                                                                                                      | Confirmed                    |
+| Q2: H2 and H3 at full precision                                                                                                    | 74.1% and 30.9% (H2); 10.3% (H3)                                                                                                                                                                                      | Confirmed                    |
+| Q3: full precision and the 4-bit file agree within 5 points of BSRA                                                                | v1 −1.0 (97.5% −3.0 to 1.5); v3m 0.1 (−0.4 to 0.7), against Part I's answers and against the control on the same machine                                                                                              | Confirmed (both formats)     |
+| Reading fixed in advance                                                                                                           | Q1 confirmed with the verdict "no conclusion": a faithful replication, which licenses Q1 to Q3 as they came out and nothing more                                                                                      | No further reading           |
+| **Part II, family B** (five other medical models, 4-bit)                                                                           |                                                                                                                                                                                                                       |                              |
+| X1: v3m more accurate than v1, averaged over the five                                                                              | 6.3 points (97.5% 3.7 to 9.0); 7.1 (4.1 to 10.5) on the four that passed the probe gate                                                                                                                               | Confirmed                    |
+| X2: the same in each model (Holm, m = 5)                                                                                           | Rejected in HuatuoGPT-o1-7B, Meditron3-Gemma2-9B, II-Medical-8B; not in Llama3-Med42-8B (v3m worse) or BioMistral-7B                                                                                                  | Not confirmed                |
+| X3: v3m better than v1r, then better than v3mn, averaged over models                                                               | Not reached because X2 failed (estimates 10.2 and 11.2 are reported, marked not tested)                                                                                                                               | Not tested                   |
+| **Part II, descriptive arms**                                                                                                      |                                                                                                                                                                                                                       |                              |
+| A0 and A0R: Part I's 4-bit file on the notebook GPUs, twice                                                                        | Same decision as Part I on 99.2% (v1) and 100.0% (v3m) of items; the repeat 100.0% in both                                                                                                                            | Description                  |
+| S: MedGemma 2 26B-A4B, 4-bit                                                                                                       | BSRA 71.1 (v1), 99.9 (v3m); does not fail in the same way as the 4B model                                                                                                                                             | Description                  |
+| G: Gemma 4 E4B base model, full precision                                                                                          | BSRA 60.9 (v1), 99.1 (v3m); difference 38.1 (95% 34.4 to 43.3). Sentence fixed in advance applies: the failure and its repair are also present in the base model, so nothing found here is specific to medical tuning | Description (fixed sentence) |
+| Causal experiments on activations (Part I's 4-bit file, controlled prompts)                                                        | No state specific to the rule's comparison shown by patching; a steering direction changes the answer where random directions do not, but may encode confidence                                                       | Exploratory                  |
 
-`LEDGER.md` has every run, with the corrections made after a review by language-model agents briefed by the author
-(not independent experts).
+## What did not hold
+
+- **The exact form of the error.** In development, "lower limit ≥ requirement" behaved as "the interval excludes
+  zero and the requirement is below the point estimate". On a second set of controlled intervals fixed in advance
+  this form met two of its four conditions (slopes on the point estimate 0.81, 0.71 and 1.00 where 0.8 was needed
+  in each; the gate failed at lower limits 3 and 5). It is not offered as an account of what the model does; what
+  is supported is H2 as registered. The pattern verdict is therefore "no conclusion" for every model probed, in
+  Part I and at full precision in Part II.
+- **The remedy across other models.** Writing the condition helped on average (X1) but not in every model (X2). In
+  Llama3-Med42-8B BSRA fell from 46.8 to 34.6 (difference −12.2, 97.5% −17.6 to −7.3); in BioMistral-7B the
+  difference was 3.2 (−3.7 to 8.4). Without the two models trained to reason (HuatuoGPT-o1-7B, II-Medical-8B) the
+  mean difference was 1.6 (−1.8 to 4.4; a description). Under v3m the five scored 34.6 to 77.7, against 99.8 for
+  MedGemma, and none of them fails in MedGemma's way: for them other steps fail too.
+- **X3** was not reached, so nothing is claimed about which part of the remedy matters in the other models.
+- **No replication on fresh evidence.** The one large open collection found (study-level counts derived from
+  Cochrane reviews) cannot be used as delivered (`extension/fresh/SEARCH.md`).
+
+## Limits
+
+The full list is `docs/LIMITATIONS.md`. In brief:
+
+- One decision rule, one family of prompts, absolute effects always displayed. Clinical decisions are not made this
+  way, and a model that misapplies this rule has not thereby been shown to fail at clinical reasoning.
+- Patients, baseline risks and requirements are hypothetical. Most evidence changes are controlled perturbations of
+  real evidence (a study withdrawn, corrected, duplicated); one update per conversation.
+- Every scored answer is decoded greedily under a grammar. The two models trained to reason cannot answer in their
+  own way in the structured formats, and the free-form arm measures instruction-following for two models that wrote
+  no decision line.
+- Part I ran one 4-bit community conversion on one laptop; Part II ran on notebook GPUs, and four of the five other
+  models are 4-bit conversions made by third parties. The statements of family B are about these five files on
+  these 632 decisions, not about medical models in general.
+- One author designed, ran and analysed both studies. All reviews so far were made by AI agents briefed by the
+  author; no clinician, statistician or other human expert has reviewed the benchmark, the rule or the claims.
+- Nothing here is clinical advice, and nothing bears on the clinical validity or safety of any model. MedGemma is
+  not a medical device.
+
+## Where to read further
+
+| What                                    | Where                                                                                    |
+| --------------------------------------- | ---------------------------------------------------------------------------------------- |
+| The paper (Parts I and II)              | `paper/paper.md`; supplement `paper/supplement.md` (appendices A to F)                   |
+| The paper as PDFs                       | `paper/pdf/manuscript.pdf` and `paper/pdf/supplement.pdf`, built by `paper/build_pdf.py` |
+| The full Part I manuscript              | `paper/manuscript.md` (the source of most of the supplement)                             |
+| How to reproduce everything             | `docs/REPRODUCING.md`                                                                    |
+| The two protocols                       | `docs/PROTOCOL.md` (Part I), `docs/EXTENSION_PROTOCOL.md` (Part II)                      |
+| Every run, with what it showed          | `LEDGER.md`                                                                              |
+| Review packages for human reviewers     | `review/` (`review/README.md`); nothing has been sent                                    |
+| What was asked for and what exists      | `docs/COVERAGE.md`                                                                       |
+| Prior work                              | `docs/NOVELTY.md`, `docs/literature/`                                                    |
+| Every recorded Part I answer, browsable | `demo/index.html` (one file, opens offline)                                              |
 
 ## Layout
 
-| Path                                            | What it is                                                                                                                                   |
-| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `LEDGER.md`                                     | Every run that produced model output, what it was for, what it showed and did not show                                                       |
-| `docs/FRAMEWORK.md`                             | Definitions fixed before any model output: decisions as computations over evidence, the primary endpoint, the failure taxonomy               |
-| `docs/PROTOCOL.md`                              | The confirmatory protocol (frozen 2026-12-09): hypotheses, criteria, what freezing binds                                                               |
-| `docs/DATA.md`, `docs/MODEL.md`                 | The source data and what the benchmark does with it; the model, the hardware, the inference settings                                         |
-| `docs/NOVELTY.md`, `docs/literature/`           | Prior work, verified record by record, and what was not checked                                                                              |
-| `benchmark/`                                    | The frozen benchmark v0.1: 195 topics, 2,082 scenarios, checksums                                                                            |
-| `src/clinrevise/`                               | Reference statistics, scenario construction, prompts, response formats, the harness, cluster-aware statistics, the lock on held-out material |
-| `experiments/`, `analysis/`                     | One file per run of the ledger; the analysis that prints each number the ledger quotes                                                       |
-| `experiments/confirm.py`, `analysis/confirm.py` | The confirmatory pipeline and its analysis, with a rehearsal mode on development topics                                                      |
-| `r/`, `verification/`                           | Independent recomputation of every reference number in R (metafor)                                                                           |
-| `mech/`, `tools/actx.cpp`                       | Reading and intervening on the residual stream through llama.cpp                                                                             |
-| `figures/`                                      | Figure code, the figures, and the plotted numbers as tables                                                                                  |
-| `demo/`                                         | An interactive page built from recorded outputs (`demo/index.html`; `python demo/build.py`, `node demo/test_page.js`)                        |
-| `runs/`                                         | Raw outputs (JSON lines), one file per run; the response cache is not committed                                                              |
-| `results/` | What each analysis printed; the confirmatory analysis is `results/confirm_heldout_report_*.txt`, with the stored summary beside each report |
-
-## Reproducing
-
-Requirements: Python 3.12 with the packages of the repository's `pyproject.toml`, R with `metafor` and `jsonlite`,
-llama.cpp 1.1.0 (build 12774), and about 6 GB of memory for the model.
-
-```bash
-# the model file (public weights; the terms of use of the Health AI Developer Foundations apply to any use)
-bash scripts/fetch_model.sh ggml-org/medgemma-2-E4B-it-GGUF 4f44cb925ca052cb7152d759c0edfcfea68a6116 \
-     medgemma-2-E4B-it-Q4_K_M.gguf dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f
-
-# tests: reference statistics against R, benchmark well-posedness, scoring, statistics, the confirmatory analysis
-python -m pytest -q
-
-# rebuild the benchmark and check it against the frozen files; recompute every reference number in R
-python scripts/build_benchmark.py --check
-Rscript r/crosscheck_scenarios.R benchmark/scenarios_dev.jsonl benchmark/scenarios_heldout.jsonl out.json
-
-# run experiments: put commands in runs/queue.txt, one per line, and start the governed runner
-bash scripts/queue_runner.sh          # starts the model server, runs one job at a time, pauses under memory pressure
-python analysis/r1_probes.py          # every analysis prints the numbers the ledger quotes
-```
-
-Run the full test suite and any heavy analysis only when no model is loaded on a small machine.
-
-## Limits that apply to everything here
-
-- One model (MedGemma 2 E4B) in one 4-bit conversion; the 26B checkpoint could not be run on this hardware.
-- Patients, baseline risks and required benefits are hypothetical. Most evidence changes are controlled
-  perturbations of real evidence (a study withdrawn, corrected, duplicated), not historical events; the update
-  notices are templates and assert nothing about the named studies.
-- One decision rule, one family of prompts, absolute effects displayed.
-- The exact form of the wrong first comparison that development found was not replicated on new controlled
-  numbers. The confirmatory run supports H2 as registered, not a named substitute rule, and gives no verdict on
-  the two other models.
-- The format that writes each condition is not the only way to a correct answer. On a subsample of 60 items the
-  model's reasoning mode with the model card's sampler is also right on 60 of 60, at 828 generated tokens an answer
-  against 83 (reported without a test). Under the format 630 of 632 answers are correct, not all.
-- No clinician and no statistician has reviewed the benchmark, the rule or the claims; the reviews so far were
-  made by language-model agents.
-- This is independent research. It is not affiliated with, endorsed by or conducted with Google or Google DeepMind.
-  MedGemma is not a clinical device, and nothing here is clinical advice.
+| Path                        | What it is                                                                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `LEDGER.md`                 | Every run that produced model output, what it was for, what it showed and did not show                                                                         |
+| `docs/`                     | Framework, both protocols, data and model documentation, limitations, coverage, prior work, reproduction                                                       |
+| `benchmark/`                | The frozen benchmark v0.1 (195 topics, 2,082 scenarios, checksums) and Part I's stored plans                                                                   |
+| `src/clinrevise/`           | Reference statistics, scenario construction, prompts, response formats, the harness, cluster-aware statistics, the lock on held-out material                   |
+| `experiments/`, `analysis/` | One file per development run; `experiments/confirm.py` and `analysis/confirm.py` are Part I's pipeline and its frozen analysis                                 |
+| `r/`, `verification/`       | Independent recomputation of every reference number in R (metafor); records of checks and reviews                                                              |
+| `scripts/`                  | Benchmark build, model download, the model server, Part I's queue runner and freeze check                                                                      |
+| `extension/`                | Part II: registry of models (`models.json`, `MODELS.md`), plan, harness (`run.py`), analysis (`analyse.py`), rows (`runs/`), results (`results/`)              |
+| `extension/kaggle/`         | The notebook sessions: `push.py` (start, fetch), `run_models.py` and `run_mech.py` (what a session does), `sessions/` (every session's output and `log.jsonl`) |
+| `post_freeze/`              | Files written after Part II's freeze: the independent recomputation from rows, the correction of one causal patch set                                          |
+| `mech/`, `tools/actx.cpp`   | Reading and intervening on the residual stream through llama.cpp                                                                                               |
+| `paper/`                    | The paper, its supplement, the generators of its result sections, the PDF build                                                                                |
+| `review/`                   | Results-blind material and forms for a clinician, a statistician and a machine-learning reviewer; `bundle.py` packs them                                       |
+| `figures/`, `demo/`         | Figure code and figures; an interactive page built from Part I's recorded outputs                                                                              |
+| `runs/`, `results/`         | Part I's raw outputs (JSON lines) and what each analysis printed                                                                                               |
 
 ## Data and model terms
 
 Study-level data: Salcher-Konrad M, Nguyen M, Naci H. Dataset: effect estimates obtained from randomised and
-non-randomised studies. Zenodo, 2024, doi 10.5281/zenodo.12795970 (CC BY 4.0); see `docs/DATA.md`. Model:
-MedGemma 2 under the Health AI Developer Foundations terms of use, which bind any use of the model or its
-derivatives; no model weights are in this repository.
+non-randomised studies. Zenodo, 2024, doi 10.5281/zenodo.12795970 (CC BY 4.0); see `docs/DATA.md`. MedGemma 2 is
+used under the Health AI Developer Foundations terms of use, which bind any use of the model or its derivatives
+(`docs/MODEL.md`). The other models of Part II are used under the licences recorded in `extension/MODELS.md`
+(Apache 2.0, the Llama 3 community licence, the Gemma terms); the Gemma 4 base model under its publisher's terms. No
+model weights are in this repository: every file is fetched from its public repository at a pinned revision and
+checked against its SHA-256.
