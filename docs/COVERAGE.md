@@ -100,7 +100,7 @@ along a matched difference of means with random directions as controls. Patching
 rule's comparison; the steering direction changed the answer where random directions did not, but may be one of
 confidence rather than of the rule. In one patch set (`reverse_point`) the registered analysis joined rows to pairs
 by recipient; `post_freeze/ext_causal_by_position.py` joins them by position, reproduces the three other sets
-exactly, and corrects that one. Both outputs are kept (paper section 8.11, supplement appendix E). The 26B
+exactly, and corrects that one. Both outputs are kept (paper section 8.10, supplement appendix E). The 26B
 checkpoint was run in Part II in free generation only, not in the activation analyses.
 
 ## Scaling of selective revision (section 18)

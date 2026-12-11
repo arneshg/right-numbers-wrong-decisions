@@ -1708,3 +1708,18 @@ format's failure and its repair are also present in the base model; nothing foun
 tuning". Its default format fails in MedGemma's way by the description of section 4. Against arm A: v1 −1.1, v3m −0.8
 points (95% by cluster). The paper's Part II section was generated again and the base model's sentence added to the
 abstract, introduction and discussion.
+
+## Consolidation after the registered experiments (2026-12-11, 19:40 to 20:20)
+
+Nothing was run on any model. (1) Part II's point estimates were recomputed from the raw rows without the analysis
+code and equal the registered report (`post_freeze/recompute_from_rows.py`). (2) The paper was tightened (abstract
+249 words, main text about 7,700): Part II's results are now hand-written from the registered report in sections 8.6
+to 8.9 with the licensed sentences word for word, the generated text is kept verbatim as supplement Appendix G, and
+engineering detail moved to Appendix H. (3) Two read-only checkers went over the tightened paper: every one of 1,101
+numbers traced; six faults of wording beyond a licence or a source were found and corrected
+(`verification/final_check/README.md`). (4) The summary, talk outline, draft email, slide deck and demonstration
+page state Part II's results, read from the registered output; nothing was sent. (5) README, a reproduction guide
+(`docs/REPRODUCING.md`), coverage and limitations were brought to the final state. (6) The manuscript and supplement
+are built as PDFs in the layout of a NeurIPS 2017 paper (`paper/build_pdf.py`; 22 and 60 pages), the review
+packages include them (`review/bundle.py`), and a folder for an eventual arXiv submission is assembled
+(`paper/build_arxiv.py`); nothing was submitted or published.
