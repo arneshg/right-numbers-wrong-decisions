@@ -1,0 +1,32 @@
+{
+ "tag": "gemma4-e4b-bf16-t4",
+ "name": "Gemma 4 E4B at full precision (the base model MedGemma 2 E4B was tuned from; same converter as the full-precision MedGemma file)",
+ "family": "G",
+ "split": "heldout",
+ "progress": {
+  "rows": {
+   "gen": [
+    2508,
+    2528
+   ],
+   "free": [
+    0,
+    60
+   ]
+  },
+  "unplanned_rows": {},
+  "complete": {
+   "gen": false,
+   "free": false
+  },
+  "gate": "not part of this arm",
+  "sessions": 1,
+  "closed": null
+ },
+ "outcome": {
+  "status": "open",
+  "waiting": [
+   "gemma4-e4b-bf16-t4"
+  ]
+ }
+}

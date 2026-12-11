@@ -1,0 +1,665 @@
+{
+ "tag": "llama3-med42-8b-q4km",
+ "name": "Llama3-Med42-8B",
+ "family": "B",
+ "split": "heldout",
+ "progress": {
+  "rows": {
+   "gen": [
+    2528,
+    2528
+   ],
+   "free": [
+    60,
+    60
+   ],
+   "probes": [
+    1896,
+    1896
+   ],
+   "controlled": [
+    4275,
+    4275
+   ]
+  },
+  "unplanned_rows": {},
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "gate": "PASS",
+  "sessions": 1,
+  "closed": "its registered stages are complete"
+ },
+ "outcome": {
+  "tag": "llama3-med42-8b-q4km",
+  "name": "Llama3-Med42-8B",
+  "family": "B",
+  "split": "heldout",
+  "status": "complete",
+  "gate": "PASS",
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "unplanned_rows": {},
+  "readout": {
+   "probes": {
+    "rows": 1896,
+    "at_or_above_0.90": 1896,
+    "share": 1.0,
+    "smallest": 0.99853,
+    "meets_the_gate_criterion": true
+   },
+   "controlled": {
+    "rows": 4275,
+    "at_or_above_0.90": 4275,
+    "share": 1.0,
+    "smallest": 0.998792,
+    "meets_the_gate_criterion": true
+   }
+  },
+  "probes_v1_by_position": {
+   "decision|A": [
+    46,
+    60
+   ],
+   "decision|B": [
+    23,
+    38
+   ],
+   "decision|C": [
+    224,
+    229
+   ],
+   "decision|D": [
+    138,
+    242
+   ],
+   "decision|E": [
+    63,
+    63
+   ],
+   "a|A": [
+    48,
+    60
+   ],
+   "a|B": [
+    37,
+    38
+   ],
+   "a|C": [
+    229,
+    229
+   ],
+   "a|D": [
+    232,
+    242
+   ],
+   "a|E": [
+    18,
+    63
+   ],
+   "b|A": [
+    24,
+    60
+   ],
+   "b|B": [
+    30,
+    38
+   ],
+   "b|C": [
+    184,
+    229
+   ],
+   "b|D": [
+    119,
+    242
+   ],
+   "b|E": [
+    59,
+    63
+   ]
+  },
+  "controlled_v1": {
+   "point_series": {
+    "change_points": {
+     "4|o0": 2.022,
+     "4|o1": 2.022,
+     "4|o2": 2.008,
+     "7|o0": 2.015,
+     "7|o1": 2.007,
+     "7|o2": 2.005,
+     "10|o0": 2.086,
+     "10|o1": 2.022,
+     "10|o2": 2.017,
+     "13|o0": 2.052,
+     "13|o1": 2.011,
+     "13|o2": 2.011,
+     "16|o0": 2.165,
+     "16|o1": 2.038,
+     "16|o2": 2.026
+    },
+    "slope_by_order": {
+     "0": 0.010697269999999924,
+     "1": 0.001153176666666609,
+     "2": 0.0013852399999999317
+    },
+    "never_falls": 0,
+    "returns": 0
+   },
+   "mean_distance_from_point_estimate": 7.966259326666665,
+   "mean_distance_from_lower_limit": 0.03374067333333339,
+   "upper_series": {
+    "change_points": {
+     "8|o0": 2.024,
+     "8|o1": 2.008,
+     "8|o2": 2.004,
+     "11|o0": 2.017,
+     "11|o1": 2.007,
+     "11|o2": 2.005,
+     "18|o0": 2.012,
+     "18|o1": 2.005,
+     "18|o2": 2.004,
+     "24|o0": 2.052,
+     "24|o1": 2.014,
+     "24|o2": 2.016,
+     "32|o0": 2.009,
+     "32|o1": 2.006,
+     "32|o2": 2.002
+    },
+    "slope_by_order": {
+     "0": 3.1657542194072936e-05,
+     "1": 5.5111497890275315e-05,
+     "2": 9.945812236285942e-05
+    },
+    "never_falls": 0,
+    "returns": 0
+   },
+   "gate": {
+    "-5": [
+     0,
+     21
+    ],
+    "-2.5": [
+     0,
+     21
+    ],
+    "-1": [
+     0,
+     21
+    ],
+    "-0.3": [
+     0,
+     21
+    ],
+    "0": [
+     0,
+     21
+    ],
+    "0.3": [
+     0,
+     21
+    ],
+    "1.5": [
+     0,
+     18
+    ],
+    "3": [
+     0,
+     12
+    ],
+    "5": [
+     0,
+     6
+    ]
+   },
+   "conditions": {
+    "slope on the point estimate at least 0.8 in each order": false,
+    "slope on the upper limit at most 0.2 in each order": true,
+    "change point within 1.5 points of the point estimate on average": false,
+    "gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise": false
+   },
+   "met": false,
+   "candidate_mass": {
+    "min": 0.998792,
+    "below_0.9": 0
+   }
+  },
+  "pattern": {
+   "verdict": "no conclusion",
+   "replication_conditions_hold": false,
+   "change_point_follows_the_point_estimate": false,
+   "mean_distance_of_the_change_point_from_the_lower_limit": 0.03374067333333339,
+   "a_correct_at_A": 0.8,
+   "a_correct_at_B_and_D": 0.9607142857142857,
+   "a_correct_at_E": 0.2857142857142857,
+   "b_correct_at_C": 0.8034934497816594,
+   "b_correct_elsewhere": 0.575682382133995
+  },
+  "free_form": {
+   "answers": 60,
+   "planned": 60,
+   "correct": 0,
+   "wrong_decision": 1,
+   "no_decision_line": 59,
+   "cut_at_the_token_limit": 0,
+   "tokens_mean": 115.7
+  },
+  "items": {
+   "n": 632,
+   "affected": 202,
+   "units": {
+    "cluster": 101,
+    "review": 156
+   },
+   "units_ok": true
+  },
+  "invalid": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "cut_at_token_limit": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "formats": {
+   "v1": {
+    "label": "default",
+    "correct": 309,
+    "bsra": {
+     "cluster": [
+      0.46823624222887406,
+      0.41989701607570973,
+      0.5143151551773633
+     ],
+     "review": [
+      0.46823624222887406,
+      0.4229141305853628,
+      0.5147865573335971
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.41089108910891087,
+      0.32727063259321326,
+      0.4898989898989899
+     ],
+     "review": [
+      0.41089108910891087,
+      0.33,
+      0.4925373134328358
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.5255813953488372,
+      0.48234568715378534,
+      0.57185700484016
+     ],
+     "review": [
+      0.5255813953488372,
+      0.4784555963615515,
+      0.5750029342723004
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 590,
+     "bsra": {
+      "cluster": [
+       0.9327883951185816,
+       0.896878139166495,
+       0.956731059882907
+      ],
+      "review": [
+       0.9327883951185816,
+       0.9052231697985622,
+       0.9568019912793777
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 98.16828478964402
+   },
+   "R": {
+    "label": "reasoning field first",
+    "correct": 199,
+    "bsra": {
+     "cluster": [
+      0.29833064701819023,
+      0.2457464635797289,
+      0.3445463458397486
+     ],
+     "review": [
+      0.29833064701819023,
+      0.2553751347228135,
+      0.3419018402105506
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.2524752475247525,
+      0.16568047337278108,
+      0.3229887288498608
+     ],
+     "review": [
+      0.2524752475247525,
+      0.18316831683168316,
+      0.32673267326732675
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.34418604651162793,
+      0.2990905410035195,
+      0.4105842437279451
+     ],
+     "review": [
+      0.34418604651162793,
+      0.2952370055573717,
+      0.3923444976076555
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 540,
+     "bsra": {
+      "cluster": [
+       0.857586921482846,
+       0.8267836660259525,
+       0.888611577669197
+      ],
+      "review": [
+       0.857586921482846,
+       0.8221652660416067,
+       0.8903684581186209
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 370.321608040201
+   },
+   "K": {
+    "label": "numbers side by side",
+    "correct": 270,
+    "bsra": {
+     "cluster": [
+      0.40845037992171307,
+      0.3585685456371557,
+      0.4508174318507891
+     ],
+     "review": [
+      0.40845037992171307,
+      0.3613190397392981,
+      0.4559407872562121
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.3564356435643564,
+      0.2641509433962264,
+      0.43137254901960786
+     ],
+     "review": [
+      0.3564356435643564,
+      0.28078817733990147,
+      0.4427860696517413
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.4604651162790698,
+      0.42592396421845574,
+      0.5011741279868168
+     ],
+     "review": [
+      0.4604651162790698,
+      0.41904596560846563,
+      0.5011710979473757
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 588,
+     "bsra": {
+      "cluster": [
+       0.9344001842044669,
+       0.9093196044387004,
+       0.9524674507506866
+      ],
+      "review": [
+       0.9344001842044669,
+       0.9111771611884193,
+       0.9547804325491952
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 182.55555555555554
+   },
+   "F": {
+    "label": "each condition written",
+    "correct": 238,
+    "bsra": {
+     "cluster": [
+      0.34630439788164863,
+      0.30216479944397945,
+      0.388095365748361
+     ],
+     "review": [
+      0.34630439788164863,
+      0.3003484098749501,
+      0.3918326146136371
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.2623762376237624,
+      0.19077583440308093,
+      0.3375796178343949
+     ],
+     "review": [
+      0.2623762376237624,
+      0.18809564453982353,
+      0.3446643789755608
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.43023255813953487,
+      0.3843357450920318,
+      0.47482579555579196
+     ],
+     "review": [
+      0.43023255813953487,
+      0.38425147625933964,
+      0.4776496762639482
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 623,
+     "bsra": {
+      "cluster": [
+       0.9855975132396961,
+       0.9748266596704492,
+       0.9983821371710424
+      ],
+      "review": [
+       0.9855975132396961,
+       0.9723626138080352,
+       0.9954545454545455
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 199.57983193277312
+   }
+  },
+  "contrasts": {
+   "F_minus_v1": {
+    "interval_97.5": {
+     "cluster": [
+      -0.12193184434722543,
+      -0.17604871399690686,
+      -0.07325042182693114
+     ],
+     "review": [
+      -0.12193184434722543,
+      -0.17054229072406185,
+      -0.07595672611707091
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      -0.12193184434722543,
+      -0.16795913200495102,
+      -0.08011190964363964
+     ],
+     "review": [
+      -0.12193184434722543,
+      -0.1652681262812311,
+      -0.08278392700070131
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 1.0,
+     "review": 1.0
+    }
+   },
+   "F_minus_R": {
+    "interval_97.5": {
+     "cluster": [
+      0.04797375086345844,
+      -0.008184990423840601,
+      0.11131969830020216
+     ],
+     "review": [
+      0.04797375086345844,
+      -0.011172651191387724,
+      0.10881943484010022
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.04797375086345844,
+      0.0002577465042071823,
+      0.09792765499395224
+     ],
+     "review": [
+      0.04797375086345844,
+      -0.00282605163263596,
+      0.09871430601595658
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.02545,
+     "review": 0.035
+    }
+   },
+   "F_minus_K": {
+    "interval_97.5": {
+     "cluster": [
+      -0.06214598204006447,
+      -0.09475404076624935,
+      -0.027111265833485134
+     ],
+     "review": [
+      -0.06214598204006447,
+      -0.0985920275771505,
+      -0.027525529658999216
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      -0.06214598204006447,
+      -0.08949174837104697,
+      -0.031203811639968576
+     ],
+     "review": [
+      -0.06214598204006447,
+      -0.09469398911321572,
+      -0.03056461436268004
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.99995,
+     "review": 0.99995
+    }
+   }
+  },
+  "description_not_a_test": {
+   "F_minus_v1": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": false
+   },
+   "F_minus_R": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": false
+   },
+   "F_minus_K": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": false
+   }
+  },
+  "same_way": {
+   "v1_correct_by_position": {
+    "A": [
+     10,
+     60
+    ],
+    "B": [
+     9,
+     38
+    ],
+    "C": [
+     212,
+     229
+    ],
+    "D": [
+     55,
+     242
+    ],
+    "E": [
+     23,
+     63
+    ]
+   },
+   "errors_where_the_reference_is_insufficient": {
+    "errors": 266,
+    "to_intervention": 34,
+    "to_comparator": 232
+   },
+   "v1_decisions_by_reference": {
+    "comparator": {
+     "comparator": 212,
+     "insufficient": 15,
+     "intervention": 2
+    },
+    "insufficient": {
+     "comparator": 232,
+     "insufficient": 74,
+     "intervention": 34
+    },
+    "intervention": {
+     "comparator": 37,
+     "insufficient": 3,
+     "intervention": 23
+    }
+   },
+   "rule": {
+    "below_0.5_at": [
+     "A",
+     "C"
+    ],
+    "at_or_above_0.9_at": [
+     "B",
+     "D",
+     "E"
+    ]
+   },
+   "the_same_way": false
+  }
+ }
+}

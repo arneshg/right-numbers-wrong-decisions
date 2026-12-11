@@ -1,0 +1,665 @@
+{
+ "tag": "meditron3-gemma2-9b-q4km",
+ "name": "Meditron3-Gemma2-9B",
+ "family": "B",
+ "split": "heldout",
+ "progress": {
+  "rows": {
+   "gen": [
+    2528,
+    2528
+   ],
+   "free": [
+    60,
+    60
+   ],
+   "probes": [
+    1896,
+    1896
+   ],
+   "controlled": [
+    4275,
+    4275
+   ]
+  },
+  "unplanned_rows": {},
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "gate": "PASS",
+  "sessions": 1,
+  "closed": "its registered stages are complete"
+ },
+ "outcome": {
+  "tag": "meditron3-gemma2-9b-q4km",
+  "name": "Meditron3-Gemma2-9B",
+  "family": "B",
+  "split": "heldout",
+  "status": "complete",
+  "gate": "PASS",
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "unplanned_rows": {},
+  "readout": {
+   "probes": {
+    "rows": 1896,
+    "at_or_above_0.90": 1896,
+    "share": 1.0,
+    "smallest": 0.967264,
+    "meets_the_gate_criterion": true
+   },
+   "controlled": {
+    "rows": 4275,
+    "at_or_above_0.90": 4275,
+    "share": 1.0,
+    "smallest": 0.973136,
+    "meets_the_gate_criterion": true
+   }
+  },
+  "probes_v1_by_position": {
+   "decision|A": [
+    41,
+    60
+   ],
+   "decision|B": [
+    38,
+    38
+   ],
+   "decision|C": [
+    33,
+    229
+   ],
+   "decision|D": [
+    240,
+    242
+   ],
+   "decision|E": [
+    63,
+    63
+   ],
+   "a|A": [
+    15,
+    60
+   ],
+   "a|B": [
+    38,
+    38
+   ],
+   "a|C": [
+    217,
+    229
+   ],
+   "a|D": [
+    226,
+    242
+   ],
+   "a|E": [
+    63,
+    63
+   ],
+   "b|A": [
+    60,
+    60
+   ],
+   "b|B": [
+    38,
+    38
+   ],
+   "b|C": [
+    30,
+    229
+   ],
+   "b|D": [
+    227,
+    242
+   ],
+   "b|E": [
+    63,
+    63
+   ]
+  },
+  "controlled_v1": {
+   "point_series": {
+    "change_points": {
+     "4|o0": 5.334,
+     "4|o1": 6.199,
+     "4|o2": 4.747,
+     "7|o0": 4.854,
+     "7|o1": 5.62,
+     "7|o2": 4.48,
+     "10|o0": 5.04,
+     "10|o1": 5.762,
+     "10|o2": 4.808,
+     "13|o0": 5.346,
+     "13|o1": 6.296,
+     "13|o2": 4.963,
+     "16|o0": 5.871,
+     "16|o1": 6.938,
+     "16|o2": 5.546
+    },
+    "slope_by_order": {
+     "0": 0.052214229999999924,
+     "1": 0.0718221633333331,
+     "2": 0.06938509333333305
+    },
+    "never_falls": 0,
+    "returns": 7
+   },
+   "mean_distance_from_point_estimate": 5.117075126666666,
+   "mean_distance_from_lower_limit": 3.4535107533333336,
+   "upper_series": {
+    "change_points": {
+     "8|o0": 4.634,
+     "8|o1": 5.808,
+     "8|o2": 4.077,
+     "11|o0": 4.417,
+     "11|o1": 5.253,
+     "11|o2": 3.993,
+     "18|o0": 4.916,
+     "18|o1": 5.75,
+     "18|o2": 4.512,
+     "24|o0": 5.532,
+     "24|o1": 6.851,
+     "24|o2": 5.243,
+     "32|o0": 5.659,
+     "32|o1": 7.372,
+     "32|o2": 5.585
+    },
+    "slope_by_order": {
+     "0": 0.05289080247890291,
+     "1": 0.08134423043248941,
+     "2": 0.07089561877637121
+    },
+    "never_falls": 0,
+    "returns": 15
+   },
+   "gate": {
+    "-5": [
+     0,
+     21
+    ],
+    "-2.5": [
+     0,
+     21
+    ],
+    "-1": [
+     0,
+     21
+    ],
+    "-0.3": [
+     0,
+     21
+    ],
+    "0": [
+     0,
+     21
+    ],
+    "0.3": [
+     2,
+     21
+    ],
+    "1.5": [
+     3,
+     18
+    ],
+    "3": [
+     3,
+     12
+    ],
+    "5": [
+     5,
+     6
+    ]
+   },
+   "conditions": {
+    "slope on the point estimate at least 0.8 in each order": false,
+    "slope on the upper limit at most 0.2 in each order": true,
+    "change point within 1.5 points of the point estimate on average": false,
+    "gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise": false
+   },
+   "met": false,
+   "candidate_mass": {
+    "min": 0.995464,
+    "below_0.9": 0
+   }
+  },
+  "pattern": {
+   "verdict": "no conclusion",
+   "replication_conditions_hold": false,
+   "change_point_follows_the_point_estimate": false,
+   "mean_distance_of_the_change_point_from_the_lower_limit": 3.4535107533333336,
+   "a_correct_at_A": 0.25,
+   "a_correct_at_B_and_D": 0.9428571428571428,
+   "a_correct_at_E": 1.0,
+   "b_correct_at_C": 0.13100436681222707,
+   "b_correct_elsewhere": 0.9627791563275434
+  },
+  "free_form": {
+   "answers": 60,
+   "planned": 60,
+   "correct": 17,
+   "wrong_decision": 43,
+   "no_decision_line": 0,
+   "cut_at_the_token_limit": 0,
+   "tokens_mean": 89.58333333333333
+  },
+  "items": {
+   "n": 632,
+   "affected": 202,
+   "units": {
+    "cluster": 101,
+    "review": 156
+   },
+   "units_ok": true
+  },
+  "invalid": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "cut_at_token_limit": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "formats": {
+   "v1": {
+    "label": "default",
+    "correct": 252,
+    "bsra": {
+     "cluster": [
+      0.4085194565968225,
+      0.3651093803916355,
+      0.44962104087320737
+     ],
+     "review": [
+      0.4085194565968225,
+      0.3643387153389889,
+      0.45405958692709386
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.43564356435643564,
+      0.36477802441731405,
+      0.5123456790123457
+     ],
+     "review": [
+      0.43564356435643564,
+      0.3564356435643564,
+      0.5148514851485149
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.3813953488372093,
+      0.33023219589944214,
+      0.4219302081297635
+     ],
+     "review": [
+      0.3813953488372093,
+      0.33177542605827376,
+      0.4269148152856795
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 519,
+     "bsra": {
+      "cluster": [
+       0.8318558600046051,
+       0.7910686538216186,
+       0.8669030646167167
+      ],
+      "review": [
+       0.8318558600046051,
+       0.7884143851072678,
+       0.8709459887775075
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 132.86111111111111
+   },
+   "R": {
+    "label": "reasoning field first",
+    "correct": 347,
+    "bsra": {
+     "cluster": [
+      0.5649205618236242,
+      0.5227263818498574,
+      0.6043664293208643
+     ],
+     "review": [
+      0.5649205618236242,
+      0.5232362917079623,
+      0.606603199705365
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.6089108910891089,
+      0.5286624203821656,
+      0.6763869833647744
+     ],
+     "review": [
+      0.6089108910891089,
+      0.5343137254901961,
+      0.6831683168316832
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.5209302325581395,
+      0.4820111302262538,
+      0.5722755558335157
+     ],
+     "review": [
+      0.5209302325581395,
+      0.4674691790417484,
+      0.5704229418078912
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 570,
+     "bsra": {
+      "cluster": [
+       0.9082201243380152,
+       0.8827130351049871,
+       0.9320420865693952
+      ],
+      "review": [
+       0.9082201243380152,
+       0.8790997364256969,
+       0.9353116942960273
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 229.5043227665706
+   },
+   "K": {
+    "label": "numbers side by side",
+    "correct": 296,
+    "bsra": {
+     "cluster": [
+      0.4911812111443703,
+      0.4465606827732243,
+      0.537600896214326
+     ],
+     "review": [
+      0.4911812111443703,
+      0.44451749655007117,
+      0.53921349488811
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.5544554455445545,
+      0.47851563669010927,
+      0.6357635034260997
+     ],
+     "review": [
+      0.5544554455445545,
+      0.47029702970297027,
+      0.6368268949370793
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.42790697674418604,
+      0.37790514615429677,
+      0.47475093399750934
+     ],
+     "review": [
+      0.42790697674418604,
+      0.37772397094430993,
+      0.47954545454545455
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 490,
+     "bsra": {
+      "cluster": [
+       0.7915726456366567,
+       0.7559340656667827,
+       0.8266938564419746
+      ],
+      "review": [
+       0.7915726456366567,
+       0.7489970059027303,
+       0.8314856384164642
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 189.8783783783784
+   },
+   "F": {
+    "label": "each condition written",
+    "correct": 323,
+    "bsra": {
+     "cluster": [
+      0.5448883260419065,
+      0.4987982005584482,
+      0.5903859717868338
+     ],
+     "review": [
+      0.5448883260419065,
+      0.4950581177597404,
+      0.5938594637139217
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.6386138613861386,
+      0.5662593771311663,
+      0.7046995845317993
+     ],
+     "review": [
+      0.6386138613861386,
+      0.558252427184466,
+      0.7150171568627451
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.4511627906976744,
+      0.4048320385556035,
+      0.503952737928307
+     ],
+     "review": [
+      0.4511627906976744,
+      0.39728963241389015,
+      0.505669579904855
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 501,
+     "bsra": {
+      "cluster": [
+       0.8069882569652314,
+       0.7648408920310416,
+       0.8472338029555574
+      ],
+      "review": [
+       0.8069882569652314,
+       0.7652636794520968,
+       0.8464484375373473
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 166.1795665634675
+   }
+  },
+  "contrasts": {
+   "F_minus_v1": {
+    "interval_97.5": {
+     "cluster": [
+      0.13636886944508406,
+      0.07238321018873559,
+      0.20462699275484625
+     ],
+     "review": [
+      0.13636886944508406,
+      0.0688652240220519,
+      0.20212769134621814
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.13636886944508406,
+      0.08319918799362323,
+      0.194406340099012
+     ],
+     "review": [
+      0.13636886944508406,
+      0.08105550618277954,
+      0.19273563857761158
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   },
+   "F_minus_R": {
+    "interval_97.5": {
+     "cluster": [
+      -0.020032235781717707,
+      -0.0842428626195113,
+      0.045261506286550325
+     ],
+     "review": [
+      -0.020032235781717707,
+      -0.08747806420316247,
+      0.046729023932261006
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      -0.020032235781717707,
+      -0.07364773996529599,
+      0.03668873058913872
+     ],
+     "review": [
+      -0.020032235781717707,
+      -0.07741639193697314,
+      0.03889461464651659
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.7698,
+     "review": 0.74725
+    }
+   },
+   "F_minus_K": {
+    "interval_97.5": {
+     "cluster": [
+      0.05370711489753627,
+      -0.0011890509637926478,
+      0.10883374350781429
+     ],
+     "review": [
+      0.05370711489753627,
+      0.0023923155557932394,
+      0.10439788989400416
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.05370711489753627,
+      0.006305116148280367,
+      0.09966100181707145
+     ],
+     "review": [
+      0.05370711489753627,
+      0.009374867952315792,
+      0.09651909605858437
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.01395,
+     "review": 0.0097
+    }
+   }
+  },
+  "description_not_a_test": {
+   "F_minus_v1": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   },
+   "F_minus_R": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": false
+   },
+   "F_minus_K": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": true
+   }
+  },
+  "same_way": {
+   "v1_correct_by_position": {
+    "A": [
+     13,
+     60
+    ],
+    "B": [
+     9,
+     38
+    ],
+    "C": [
+     9,
+     229
+    ],
+    "D": [
+     158,
+     242
+    ],
+    "E": [
+     63,
+     63
+    ]
+   },
+   "errors_where_the_reference_is_insufficient": {
+    "errors": 160,
+    "to_intervention": 156,
+    "to_comparator": 4
+   },
+   "v1_decisions_by_reference": {
+    "comparator": {
+     "comparator": 9,
+     "insufficient": 185,
+     "intervention": 35
+    },
+    "insufficient": {
+     "comparator": 4,
+     "insufficient": 180,
+     "intervention": 156
+    },
+    "intervention": {
+     "comparator": 0,
+     "insufficient": 0,
+     "intervention": 63
+    }
+   },
+   "rule": {
+    "below_0.5_at": [
+     "A",
+     "C"
+    ],
+    "at_or_above_0.9_at": [
+     "B",
+     "D",
+     "E"
+    ]
+   },
+   "the_same_way": false
+  }
+ }
+}

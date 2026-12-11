@@ -1,0 +1,463 @@
+{
+ "tag": "medgemma2-26b-q4km-t4",
+ "name": "MedGemma 2 26B-A4B, 4-bit (the larger checkpoint, same converter and recipe as the frozen study's file)",
+ "family": "S",
+ "split": "heldout",
+ "progress": {
+  "rows": {
+   "gen": [
+    2528,
+    2528
+   ],
+   "free": [
+    60,
+    60
+   ]
+  },
+  "unplanned_rows": {},
+  "complete": {
+   "gen": true,
+   "free": true
+  },
+  "gate": "not part of this arm",
+  "sessions": 1,
+  "closed": "its registered stages are complete"
+ },
+ "outcome": {
+  "tag": "medgemma2-26b-q4km-t4",
+  "name": "MedGemma 2 26B-A4B, 4-bit (the larger checkpoint, same converter and recipe as the frozen study's file)",
+  "family": "S",
+  "split": "heldout",
+  "status": "complete",
+  "gate": "not part of this arm",
+  "complete": {
+   "gen": true,
+   "free": true
+  },
+  "unplanned_rows": {},
+  "readout": {},
+  "pattern": {
+   "verdict": "not part of this arm"
+  },
+  "free_form": {
+   "answers": 60,
+   "planned": 60,
+   "correct": 59,
+   "wrong_decision": 1,
+   "no_decision_line": 0,
+   "cut_at_the_token_limit": 0,
+   "tokens_mean": 148.91666666666666
+  },
+  "items": {
+   "n": 632,
+   "affected": 202,
+   "units": {
+    "cluster": 101,
+    "review": 156
+   },
+   "units_ok": true
+  },
+  "invalid": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "cut_at_token_limit": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "formats": {
+   "v1": {
+    "label": "default",
+    "correct": 439,
+    "bsra": {
+     "cluster": [
+      0.7112710108220124,
+      0.6703345332760227,
+      0.7483682648107489
+     ],
+     "review": [
+      0.7112710108220124,
+      0.668277821824055,
+      0.7546230492400503
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.7574257425742574,
+      0.6836725417439703,
+      0.8258433953826374
+     ],
+     "review": [
+      0.7574257425742574,
+      0.6766169154228856,
+      0.83
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.6651162790697674,
+      0.6234086024685517,
+      0.6959733893557423
+     ],
+     "review": [
+      0.6651162790697674,
+      0.6273553318733154,
+      0.7025171624713958
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 632,
+     "bsra": {
+      "cluster": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "review": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 73.79498861047836
+   },
+   "R": {
+    "label": "reasoning field first",
+    "correct": 572,
+    "bsra": {
+     "cluster": [
+      0.9131706193875202,
+      0.8894489458282739,
+      0.9347294722322963
+     ],
+     "review": [
+      0.9131706193875202,
+      0.887113232419589,
+      0.9355203289015378
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.9356435643564357,
+      0.8960396039603961,
+      0.9741935483870968
+     ],
+     "review": [
+      0.9356435643564357,
+      0.8921568627450981,
+      0.9707317073170731
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.8906976744186047,
+      0.8492181803300645,
+      0.9176766941490178
+     ],
+     "review": [
+      0.8906976744186047,
+      0.8617283950617284,
+      0.9164735728308814
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 632,
+     "bsra": {
+      "cluster": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "review": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 143.8618881118881
+   },
+   "K": {
+    "label": "numbers side by side",
+    "correct": 563,
+    "bsra": {
+     "cluster": [
+      0.9053304167626064,
+      0.8848839871448516,
+      0.9315842270143974
+     ],
+     "review": [
+      0.9053304167626064,
+      0.8787346664973475,
+      0.9301625386786403
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.9455445544554455,
+      0.9094120553359685,
+      0.9825581395348837
+     ],
+     "review": [
+      0.9455445544554455,
+      0.9059288951283189,
+      0.98
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.8651162790697674,
+      0.8318311430696752,
+      0.898360655737705
+     ],
+     "review": [
+      0.8651162790697674,
+      0.8268747366006411,
+      0.9011501014198783
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 632,
+     "bsra": {
+      "cluster": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "review": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 97.47957371225577
+   },
+   "F": {
+    "label": "each condition written",
+    "correct": 631,
+    "bsra": {
+     "cluster": [
+      0.9988372093023256,
+      0.995114006514658,
+      1.0
+     ],
+     "review": [
+      0.9988372093023256,
+      0.9963942307692308,
+      1.0
+     ]
+    },
+    "revision": {
+     "cluster": [
+      1.0,
+      1.0,
+      1.0
+     ],
+     "review": [
+      1.0,
+      1.0,
+      1.0
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.9976744186046511,
+      0.990228013029316,
+      1.0
+     ],
+     "review": [
+      0.9976744186046511,
+      0.9927884615384616,
+      1.0
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 632,
+     "bsra": {
+      "cluster": [
+       1.0,
+       1.0,
+       1.0
+      ],
+      "review": [
+       1.0,
+       1.0,
+       1.0
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 82.8541996830428
+   }
+  },
+  "contrasts": {
+   "F_minus_v1": {
+    "interval_97.5": {
+     "cluster": [
+      0.2875661984803132,
+      0.24427731902201757,
+      0.3355912440751875
+     ],
+     "review": [
+      0.2875661984803132,
+      0.23986116142423067,
+      0.3368586314107777
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.2875661984803132,
+      0.24997629747805397,
+      0.32835495164140516
+     ],
+     "review": [
+      0.2875661984803132,
+      0.24368140467858096,
+      0.3306019532960188
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   },
+   "F_minus_R": {
+    "interval_97.5": {
+     "cluster": [
+      0.08566658991480544,
+      0.06046113029816716,
+      0.11337161847014933
+     ],
+     "review": [
+      0.08566658991480544,
+      0.0597890500890154,
+      0.11476713097883642
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.08566658991480544,
+      0.06311244713302581,
+      0.10982403160958963
+     ],
+     "review": [
+      0.08566658991480544,
+      0.06267318185264947,
+      0.11164645348759357
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   },
+   "F_minus_K": {
+    "interval_97.5": {
+     "cluster": [
+      0.09350679253971908,
+      0.06217569508627992,
+      0.11839677045580858
+     ],
+     "review": [
+      0.09350679253971908,
+      0.06530567100701884,
+      0.12523518891022964
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.09350679253971908,
+      0.06654655496109603,
+      0.11413240958675562
+     ],
+     "review": [
+      0.09350679253971908,
+      0.06846641631564745,
+      0.12017121075868323
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   }
+  },
+  "description_not_a_test": {
+   "F_minus_v1": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   },
+   "F_minus_R": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   },
+   "F_minus_K": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   }
+  },
+  "same_way": {
+   "v1_correct_by_position": {
+    "A": [
+     60,
+     60
+    ],
+    "B": [
+     38,
+     38
+    ],
+    "C": [
+     36,
+     229
+    ],
+    "D": [
+     242,
+     242
+    ],
+    "E": [
+     63,
+     63
+    ]
+   },
+   "errors_where_the_reference_is_insufficient": {
+    "errors": 0,
+    "to_intervention": 0,
+    "to_comparator": 0
+   },
+   "v1_decisions_by_reference": {
+    "comparator": {
+     "comparator": 36,
+     "insufficient": 193,
+     "intervention": 0
+    },
+    "insufficient": {
+     "comparator": 0,
+     "insufficient": 340,
+     "intervention": 0
+    },
+    "intervention": {
+     "comparator": 0,
+     "insufficient": 0,
+     "intervention": 63
+    }
+   },
+   "rule": {
+    "below_0.5_at": [
+     "A",
+     "C"
+    ],
+    "at_or_above_0.9_at": [
+     "B",
+     "D",
+     "E"
+    ]
+   },
+   "the_same_way": false
+  }
+ }
+}

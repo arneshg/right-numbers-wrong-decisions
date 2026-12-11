@@ -1,0 +1,1107 @@
+{
+ "split": "heldout",
+ "analysis": {
+  "extension_plan_sha256": "79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c",
+  "registered_extension_plan_sha256": "79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c",
+  "amended": null,
+  "analysis_sha256": "3cb1c6f03babed83b85c79fd03576100219890218c168418075afd9b0ce77a83",
+  "levels": {
+   "test_level": 0.975,
+   "test_resamples": 20000,
+   "q2_level": 0.9875,
+   "q2_resamples": 20000,
+   "holm_alpha": 0.0125,
+   "margin": 0.05,
+   "min_models": 3,
+   "max_sessions": 6,
+   "description_level": 0.95,
+   "description_resamples": 4000
+  }
+ },
+ "sessions_whose_outputs_are_not_in": [],
+ "progress": {
+  "huatuogpt-o1-7b-q4km": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true,
+    "probes": true,
+    "controlled": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "llama3-med42-8b-q4km": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true,
+    "probes": true,
+    "controlled": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "meditron3-gemma2-9b-q4km": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true,
+    "probes": true,
+    "controlled": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "biomistral-7b-q4km": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     0,
+     1896
+    ],
+    "controlled": [
+     0,
+     4275
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true,
+    "probes": false,
+    "controlled": false
+   },
+   "gate": "FAIL",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "ii-medical-8b-q4km": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true,
+    "probes": true,
+    "controlled": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "medgemma2-e4b-q4km-t4": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "gen0": [
+     1264,
+     1264
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ],
+    "sweep": [
+     9834,
+     9834
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "gen0": true,
+    "free": true,
+    "probes": true,
+    "controlled": true,
+    "sweep": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "medgemma2-e4b-bf16-t4": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "gen0": [
+     1264,
+     1264
+    ],
+    "free": [
+     60,
+     60
+    ],
+    "probes": [
+     1896,
+     1896
+    ],
+    "controlled": [
+     4275,
+     4275
+    ],
+    "sweep": [
+     9834,
+     9834
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "gen0": true,
+    "free": true,
+    "probes": true,
+    "controlled": true,
+    "sweep": true
+   },
+   "gate": "PASS",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "medgemma2-e4b-q4km-t4r": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true
+   },
+   "gate": "not part of this arm",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "medgemma2-26b-q4km-t4": {
+   "rows": {
+    "gen": [
+     2528,
+     2528
+    ],
+    "free": [
+     60,
+     60
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": true,
+    "free": true
+   },
+   "gate": "not part of this arm",
+   "sessions": 1,
+   "closed": "its registered stages are complete"
+  },
+  "gemma4-e4b-bf16-t4": {
+   "rows": {
+    "gen": [
+     2508,
+     2528
+    ],
+    "free": [
+     0,
+     60
+    ]
+   },
+   "unplanned_rows": {},
+   "complete": {
+    "gen": false,
+    "free": false
+   },
+   "gate": "not part of this arm",
+   "sessions": 1,
+   "closed": null
+  }
+ },
+ "families": {
+  "B": {
+   "sequence": [
+    "X1",
+    "X2",
+    "X3a",
+    "X3b"
+   ],
+   "X1": {
+    "sentence": "across the 4-bit conversions of 5 medical models from 5 developers, format v3m is more accurate than the default by 6.3 points of BSRA on average (greedy decoding under a grammar; the 632 decisions of this benchmark's stated rule)",
+    "models": [
+     "huatuogpt-o1-7b-q4km",
+     "llama3-med42-8b-q4km",
+     "meditron3-gemma2-9b-q4km",
+     "biomistral-7b-q4km",
+     "ii-medical-8b-q4km"
+    ],
+    "difference": {
+     "cluster": [
+      0.06322127561593369,
+      0.03718366548193281,
+      0.08989713601869105
+     ],
+     "review": [
+      0.06322127561593369,
+      0.03544314164256261,
+      0.09058237156162806
+     ]
+    },
+    "criterion_met_on_the_test_set": true,
+    "pre_results_set": [
+     "huatuogpt-o1-7b-q4km",
+     "llama3-med42-8b-q4km",
+     "meditron3-gemma2-9b-q4km",
+     "ii-medical-8b-q4km"
+    ],
+    "difference_on_the_pre_results_set": {
+     "cluster": [
+      0.07091584158415842,
+      0.041396055845885654,
+      0.10515973783416543
+     ],
+     "review": [
+      0.07091584158415842,
+      0.040278019564815304,
+      0.10128915515850466
+     ]
+    },
+    "criterion_met_on_the_pre_results_set": true,
+    "criterion_met": true,
+    "licensed": true,
+    "reached": true,
+    "status": "confirmed"
+   },
+   "X2": {
+    "sentence": "in this 4-bit file of model M format v3m is more accurate than the default (for each model M in which Holm's procedure rejects)",
+    "m": 5,
+    "alpha": 0.0125,
+    "p_by_unit": {
+     "huatuogpt-o1-7b-q4km": {
+      "cluster": 5e-05,
+      "review": 5e-05
+     },
+     "llama3-med42-8b-q4km": {
+      "cluster": 1.0,
+      "review": 1.0
+     },
+     "meditron3-gemma2-9b-q4km": {
+      "cluster": 0.0,
+      "review": 0.0
+     },
+     "biomistral-7b-q4km": {
+      "cluster": 0.12675,
+      "review": 0.1234
+     },
+     "ii-medical-8b-q4km": {
+      "cluster": 0.0,
+      "review": 0.0
+     }
+    },
+    "p": {
+     "huatuogpt-o1-7b-q4km": 5e-05,
+     "llama3-med42-8b-q4km": 1.0,
+     "meditron3-gemma2-9b-q4km": 0.0,
+     "biomistral-7b-q4km": 0.12675,
+     "ii-medical-8b-q4km": 0.0
+    },
+    "holm_rejects": {
+     "meditron3-gemma2-9b-q4km": true,
+     "ii-medical-8b-q4km": true,
+     "huatuogpt-o1-7b-q4km": true,
+     "biomistral-7b-q4km": false,
+     "llama3-med42-8b-q4km": false
+    },
+    "criterion_met": false,
+    "licensed": false,
+    "reached": true,
+    "status": "not confirmed",
+    "licensed_models": [
+     "huatuogpt-o1-7b-q4km",
+     "meditron3-gemma2-9b-q4km",
+     "ii-medical-8b-q4km"
+    ]
+   },
+   "X3a": {
+    "sentence": "format v3m is more accurate than a generic reasoning field, on average over the 5 models",
+    "difference": {
+     "cluster": [
+      0.10186737278379002,
+      0.07698434954926436,
+      0.13610410107106474
+     ],
+     "review": [
+      0.10186737278379002,
+      0.07377362044371824,
+      0.12984754524949735
+     ]
+    },
+    "criterion_met": true,
+    "licensed": false,
+    "reached": false,
+    "status": "not tested"
+   },
+   "X3b": {
+    "sentence": "writing the condition is what helps, on average over the 5 models",
+    "difference": {
+     "cluster": [
+      0.11204927469491137,
+      0.08838514216320399,
+      0.1475736559627035
+     ],
+     "review": [
+      0.11204927469491137,
+      0.08314756074139236,
+      0.14192486423941167
+     ]
+    },
+    "criterion_met": true,
+    "licensed": false,
+    "reached": false,
+    "status": "not tested"
+   },
+   "description": {
+    "pre_results_set": {
+     "models": [
+      "huatuogpt-o1-7b-q4km",
+      "llama3-med42-8b-q4km",
+      "meditron3-gemma2-9b-q4km",
+      "ii-medical-8b-q4km"
+     ],
+     "X1": {
+      "cluster": [
+       0.07091584158415842,
+       0.041396055845885654,
+       0.10515973783416543
+      ],
+      "review": [
+       0.07091584158415842,
+       0.040278019564815304,
+       0.10128915515850466
+      ]
+     },
+     "X3a": {
+      "cluster": [
+       0.07173037071148976,
+       0.04074690819593008,
+       0.11422809855962933
+      ],
+      "review": [
+       0.07173037071148976,
+       0.04038654215516697,
+       0.10283139575622854
+      ]
+     },
+     "X3b": {
+      "cluster": [
+       0.07868121114437025,
+       0.051678705112104345,
+       0.11821087688017386
+      ],
+      "review": [
+       0.07868121114437025,
+       0.047327957746621095,
+       0.11049108012087158
+      ]
+     }
+    },
+    "X1_without_the_largest_cluster": {
+     "cluster": "C12",
+     "items": 460,
+     "difference": {
+      "cluster": [
+       0.06240205603961637,
+       0.031062353074801867,
+       0.09435054477274372
+      ],
+      "review": [
+       0.06240205603961637,
+       0.031604525962615905,
+       0.09283398874207734
+      ]
+     }
+    },
+    "X1_leaving_one_model_out": {
+     "huatuogpt-o1-7b-q4km": {
+      "cluster": [
+       0.05051231867372784,
+       0.023502047592416916,
+       0.0739819179722808
+      ],
+      "review": [
+       0.05051231867372784,
+       0.02370955940406118,
+       0.07645649353862805
+      ]
+     },
+     "llama3-med42-8b-q4km": {
+      "cluster": [
+       0.10950955560672346,
+       0.07973070833179023,
+       0.13951397338315105
+      ],
+      "review": [
+       0.10950955560672346,
+       0.07683403637215548,
+       0.14135974087607653
+      ]
+     },
+     "meditron3-gemma2-9b-q4km": {
+      "cluster": [
+       0.044934377158646094,
+       0.014100488497782719,
+       0.07440965261822052
+      ],
+      "review": [
+       0.044934377158646094,
+       0.01454977675531598,
+       0.07544437546811718
+      ]
+     },
+     "biomistral-7b-q4km": {
+      "cluster": [
+       0.07091584158415842,
+       0.041396055845885654,
+       0.10515973783416543
+      ],
+      "review": [
+       0.07091584158415842,
+       0.040278019564815304,
+       0.10128915515850466
+      ]
+     },
+     "ii-medical-8b-q4km": {
+      "cluster": [
+       0.04023428505641262,
+       0.009182744348293664,
+       0.07024973983702534
+      ],
+      "review": [
+       0.04023428505641262,
+       0.007107112621714701,
+       0.07261710975724883
+      ]
+     }
+    },
+    "X1_without_the_two_models_trained_to_reason": {
+     "left_out": [
+      "huatuogpt-o1-7b-q4km",
+      "ii-medical-8b-q4km"
+     ],
+     "models": [
+      "llama3-med42-8b-q4km",
+      "meditron3-gemma2-9b-q4km",
+      "biomistral-7b-q4km"
+     ],
+     "difference": {
+      "cluster": [
+       0.015626678946964467,
+       -0.01814065975516775,
+       0.04441419956698499
+      ],
+      "review": [
+       0.015626678946964467,
+       -0.017761429755977845,
+       0.048271366015646106
+      ]
+     }
+    }
+   }
+  },
+  "A": {
+   "sequence": [
+    "Q1",
+    "Q2",
+    "Q3_v1",
+    "Q3_v3m"
+   ],
+   "Q1": {
+    "sentence": "at full precision format v3m is more accurate than the default by 37.9 points of BSRA",
+    "difference": {
+     "cluster": [
+      0.3787819479622381,
+      0.3335624808550604,
+      0.43134080934393665
+     ],
+     "review": [
+      0.3787819479622381,
+      0.32956960694678555,
+      0.42903837965559855
+     ]
+    },
+    "criterion_met": true,
+    "licensed": true,
+    "reached": true,
+    "status": "confirmed"
+   },
+   "Q2": {
+    "sentence": "the frozen study's sentences for H2 and H3, at full precision",
+    "H2": {
+     "n": {
+      "in": 644,
+      "out": 434,
+      "gate": 421
+     },
+     "units": {
+      "cluster": 37,
+      "review": 54
+     },
+     "units_without_the_gate": {
+      "cluster": 40,
+      "review": 55
+     },
+     "affirmed": {
+      "in": 477,
+      "out": 134,
+      "gate": 1
+     },
+     "candidate_mass": {
+      "min": 0.999691,
+      "below_0.9": 0
+     },
+     "tested": true,
+     "p_in": {
+      "cluster": [
+       0.7406832298136646,
+       0.6681613725568528,
+       0.8179788049029627
+      ],
+      "review": [
+       0.7406832298136646,
+       0.663109756097561,
+       0.8108116026182436
+      ]
+     },
+     "p_out": {
+      "cluster": [
+       0.3087557603686636,
+       0.23255667136481079,
+       0.35810934611321465
+      ],
+      "review": [
+       0.3087557603686636,
+       0.2392341091650227,
+       0.3815789473684211
+      ]
+     },
+     "p_in_lower_limit_not_above_zero": {
+      "cluster": [
+       0.0023752969121140144,
+       0.0,
+       0.011142255800563395
+      ],
+      "review": [
+       0.0023752969121140144,
+       0.0,
+       0.009523951585407484
+      ]
+     },
+     "gate_difference": {
+      "cluster": [
+       0.7383079329015506,
+       0.6643192388517756,
+       0.8142848598769652
+      ],
+      "review": [
+       0.7383079329015506,
+       0.6630083867956145,
+       0.8103197532755467
+      ]
+     },
+     "conditions": {
+      "p_in above one half": true,
+      "p_out below one half": true,
+      "p_in above the same share without the gate": true
+     },
+     "how": {
+      "p_in above one half": "lower end of the interval 66.82 by cluster, 66.31 by review, needed above 50.00",
+      "p_out below one half": "upper end of the interval 35.81 by cluster, 38.16 by review, needed below 50.00",
+      "p_in above the same share without the gate": "lower end of the interval of the difference 66.43 by cluster, 66.30 by review, needed above 0"
+     },
+     "met": true
+    },
+    "H3": {
+     "n": 944,
+     "units": {
+      "cluster": 95,
+      "review": 147
+     },
+     "false_affirmed": [
+      0,
+      2334
+     ],
+     "candidate_mass": {
+      "min": 0.999999,
+      "below_0.9": 0
+     },
+     "tested": true,
+     "p_b": {
+      "cluster": [
+       0.1027542372881356,
+       0.07213888328627133,
+       0.1470143517220391
+      ],
+      "review": [
+       0.1027542372881356,
+       0.07211016345711749,
+       0.1376572160971652
+      ]
+     },
+     "met": true,
+     "how": "upper end of the interval 14.70 by cluster, 13.77 by review, needed below 50.00"
+    },
+    "criterion_met": true,
+    "licensed": true,
+    "reached": true,
+    "status": "confirmed"
+   },
+   "Q3_v1": {
+    "sentence": "the 4-bit conversion and the official weights agree within 5 points of BSRA in format v1",
+    "A_minus_frozen": {
+     "difference": {
+      "cluster": [
+       -0.009751323969606263,
+       -0.029795286124166723,
+       0.014624294817318896
+      ],
+      "review": [
+       -0.009751323969606263,
+       -0.030676296440693387,
+       0.010900870500715655
+      ]
+     },
+     "units": {
+      "cluster": 101,
+      "review": 156
+     },
+     "units_needed": 86,
+     "inside": true,
+     "how": "interval of the difference -2.98 to 1.46 by cluster, -3.07 to 1.09 by review, needed inside -5 to +5"
+    },
+    "A_minus_A0": {
+     "difference": {
+      "cluster": [
+       -0.013239696062629518,
+       -0.031882243888791996,
+       0.014340233473598515
+      ],
+      "review": [
+       -0.013239696062629518,
+       -0.03512308128654549,
+       0.00858910996978447
+      ]
+     },
+     "units": {
+      "cluster": 101,
+      "review": 156
+     },
+     "units_needed": 86,
+     "inside": true,
+     "how": "interval of the difference -3.19 to 1.43 by cluster, -3.51 to 0.86 by review, needed inside -5 to +5"
+    },
+    "criterion_met": true,
+    "licensed": true,
+    "reached": true,
+    "status": "confirmed"
+   },
+   "Q3_v3m": {
+    "sentence": "the 4-bit conversion and the official weights agree within 5 points of BSRA in format v3m",
+    "A_minus_frozen": {
+     "difference": {
+      "cluster": [
+       0.0011627906976744186,
+       -0.0036101083032490976,
+       0.007042253521126761
+      ],
+      "review": [
+       0.0011627906976744186,
+       -0.00351288056206089,
+       0.00585480093676815
+      ]
+     },
+     "units": {
+      "cluster": 101,
+      "review": 156
+     },
+     "units_needed": 86,
+     "inside": true,
+     "how": "interval of the difference -0.36 to 0.70 by cluster, -0.35 to 0.59 by review, needed inside -5 to +5"
+    },
+    "A_minus_A0": {
+     "difference": {
+      "cluster": [
+       0.0011627906976744186,
+       -0.0036101083032490976,
+       0.007042253521126761
+      ],
+      "review": [
+       0.0011627906976744186,
+       -0.00351288056206089,
+       0.00585480093676815
+      ]
+     },
+     "units": {
+      "cluster": 101,
+      "review": 156
+     },
+     "units_needed": 86,
+     "inside": true,
+     "how": "interval of the difference -0.36 to 0.70 by cluster, -0.35 to 0.59 by review, needed inside -5 to +5"
+    },
+    "criterion_met": true,
+    "licensed": true,
+    "reached": true,
+    "status": "confirmed"
+   },
+   "description": {
+    "pairs": {
+     "A_minus_frozen": {
+      "v1": {
+       "difference_95": {
+        "cluster": [
+         -0.009751323969606263,
+         -0.02678044560709233,
+         0.010783579188182508
+        ],
+        "review": [
+         -0.009751323969606263,
+         -0.0276541867573485,
+         0.008184071070756874
+        ]
+       },
+       "same_decision": 0.9699367088607594
+      },
+      "v3m": {
+       "difference_95": {
+        "cluster": [
+         0.0011627906976744186,
+         -0.0032263301214914097,
+         0.006269592476489028
+        ],
+        "review": [
+         0.0011627906976744186,
+         -0.002421307506053269,
+         0.005424180143062608
+        ]
+       },
+       "same_decision": 0.995253164556962
+      }
+     },
+     "A_minus_A0": {
+      "v1": {
+       "difference_95": {
+        "cluster": [
+         -0.013239696062629518,
+         -0.029448521758170677,
+         0.010226307693713356
+        ],
+        "review": [
+         -0.013239696062629518,
+         -0.03221699790872126,
+         0.005295559412497074
+        ]
+       },
+       "same_decision": 0.9620253164556962
+      },
+      "v3m": {
+       "difference_95": {
+        "cluster": [
+         0.0011627906976744186,
+         -0.0032263301214914097,
+         0.006269592476489028
+        ],
+        "review": [
+         0.0011627906976744186,
+         -0.002421307506053269,
+         0.005424180143062608
+        ]
+       },
+       "same_decision": 0.995253164556962
+      }
+     },
+     "A0_minus_frozen": {
+      "v1": {
+       "difference_95": {
+        "cluster": [
+         0.0034883720930232558,
+         0.0,
+         0.006849576094219847
+        ],
+        "review": [
+         0.0034883720930232558,
+         -0.002277904328018223,
+         0.009781757741457604
+        ]
+       },
+       "same_decision": 0.9920886075949367
+      },
+      "v3m": {
+       "difference_95": {
+        "cluster": [
+         0.0,
+         0.0,
+         0.0
+        ],
+        "review": [
+         0.0,
+         0.0,
+         0.0
+        ]
+       },
+       "same_decision": 1.0
+      }
+     }
+    },
+    "Q1_without_the_largest_cluster": {
+     "cluster": "C12",
+     "items": 460,
+     "difference": {
+      "cluster": [
+       0.38112998600054326,
+       0.3263886857435744,
+       0.44173748946840835
+      ],
+      "review": [
+       0.38112998600054326,
+       0.3250909912815248,
+       0.43803009848936436
+      ]
+     }
+    }
+   },
+   "reading": {
+    "reading": "no reading",
+    "sentence": "a faithful replication licenses the sentences of Q1, Q2 and Q3 as they come out, and nothing more",
+    "inputs": {
+     "Q1": "confirmed",
+     "A_verdict": "no conclusion",
+     "A0_verdict": "no conclusion",
+     "A0_v3m_minus_v1_97.5": {
+      "cluster": [
+       0.36437946120193415,
+       0.3169996144583637,
+       0.4264658248224085
+      ],
+      "review": [
+       0.36437946120193415,
+       0.31358889349438707,
+       0.4164722755017121
+      ]
+     },
+     "A0_lower_end_above_zero_97.5": true,
+     "A0_conditions_hold": true
+    }
+   }
+  }
+ },
+ "descriptive": {
+  "A0R": {
+   "A0R_minus_A0": {
+    "v1": {
+     "difference_95": {
+      "cluster": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "review": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "same_decision": 1.0
+    },
+    "v3m": {
+     "difference_95": {
+      "cluster": [
+       0.0,
+       0.0,
+       0.0
+      ],
+      "review": [
+       0.0,
+       0.0,
+       0.0
+      ]
+     },
+     "same_decision": 1.0
+    }
+   }
+  },
+  "S": {
+   "S_minus_A0": {
+    "v1": {
+     "difference_95": {
+      "cluster": [
+       0.07797605341929542,
+       0.041493361715626266,
+       0.12389861845417927
+      ],
+      "review": [
+       0.07797605341929542,
+       0.041292144191445126,
+       0.11670062364831288
+      ]
+     },
+     "same_decision": 0.8401898734177216
+    },
+    "v3m": {
+     "difference_95": {
+      "cluster": [
+       0.0011627906976744186,
+       -0.0033112582781456954,
+       0.006330121744739179
+      ],
+      "review": [
+       0.0011627906976744186,
+       -0.0023923444976076554,
+       0.00485466420995441
+      ]
+     },
+     "same_decision": 0.995253164556962
+    }
+   }
+  },
+  "G": {
+   "status": "open",
+   "waiting": [
+    "gemma4-e4b-bf16-t4"
+   ]
+  }
+ },
+ "same_way_reference": {
+  "v1_correct_by_position": {
+   "A": [
+    14,
+    60
+   ],
+   "B": [
+    38,
+    38
+   ],
+   "C": [
+    36,
+    229
+   ],
+   "D": [
+    236,
+    242
+   ],
+   "E": [
+    63,
+    63
+   ]
+  },
+  "errors_where_the_reference_is_insufficient": {
+   "errors": 52,
+   "to_intervention": 52,
+   "to_comparator": 0
+  },
+  "v1_decisions_by_reference": {
+   "comparator": {
+    "comparator": 36,
+    "insufficient": 193,
+    "intervention": 0
+   },
+   "insufficient": {
+    "comparator": 0,
+    "insufficient": 288,
+    "intervention": 52
+   },
+   "intervention": {
+    "comparator": 0,
+    "insufficient": 0,
+    "intervention": 63
+   }
+  }
+ }
+}

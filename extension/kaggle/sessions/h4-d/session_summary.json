@@ -1,0 +1,176 @@
+{
+ "config": {
+  "name": "h4-d",
+  "models": [
+   "medgemma2-e4b-q4km-t4r",
+   "medgemma2-26b-q4km-t4",
+   "gemma4-e4b-bf16-t4"
+  ],
+  "split": "heldout",
+  "stages": [
+   "check"
+  ],
+  "stages_for": {
+   "medgemma2-e4b-q4km-t4r": [
+    "check",
+    "gen"
+   ],
+   "medgemma2-26b-q4km-t4": [
+    "check",
+    "gen",
+    "free"
+   ],
+   "gemma4-e4b-bf16-t4": [
+    "check",
+    "gen",
+    "free"
+   ]
+  },
+  "limit": null,
+  "budget_hours": 6.0,
+  "code": "3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3",
+  "note": "code 3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3 files=87 git_head=ef36fde78e56964d686af4db0129d484c2eb34f9 dirty=0"
+ },
+ "started": "2026-12-11 06:38:35 UTC",
+ "models": {
+  "medgemma2-e4b-q4km-t4r": {
+   "gpu": 0,
+   "started": "06:40:55",
+   "stages": [
+    "check",
+    "gen"
+   ],
+   "file_sha256": "dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f",
+   "fetch_minutes": 1.0,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='h4-d' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag medgemma2-e4b-q4km-t4r --model '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4r.gguf' --split heldout --stage check gen --port 8089",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4r.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_medgemma2-e4b-q4km-t4r.log",
+   "load_seconds": 3,
+   "gpu_memory": [
+    "0, 3639 MiB",
+    "1, 0 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 94.7,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "2425/2528 calls (2425 live, 2.2 s per live call, 87.8 min elapsed, about 4 min left)\n  2450/2528 calls (2450 live, 2.2 s per live call, 88.7 min elapsed, about 3 min left)\n  2475/2528 calls (2475 live, 2.2 s per live call, 89.6 min elapsed, about 2 min left)\n  2500/2528 calls (2500 live, 2.2 s per live call, 90.5 min elapsed, about 1 min left)\n  2525/2528 calls (2525 live, 2.2 s per live call, 91.4 min elapsed, about 0 min left)\n  2528/2528 calls (2528 live, 2.2 s per live call, 91.5 min elapsed, about 0 min left)\nstage gen: 2528 answers, 2528 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "runinfo_medgemma2-e4b-q4km-t4r.jsonl": 2,
+    "heldout_gen_medgemma2-e4b-q4km-t4r.jsonl": 2528
+   },
+   "ended": "08:16:46"
+  },
+  "medgemma2-26b-q4km-t4": {
+   "gpu": 0,
+   "started": "08:16:46",
+   "stages": [
+    "check",
+    "gen",
+    "free"
+   ],
+   "file_sha256": "b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9",
+   "fetch_minutes": 3.5,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='h4-d' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag medgemma2-26b-q4km-t4 --model '/tmp/work/models/medgemma-2-26B-A4B-it-Q4_K_M.gguf' --split heldout --stage check gen free --port 8089",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0,1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/medgemma-2-26B-A4B-it-Q4_K_M.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_medgemma2-26b-q4km-t4.log",
+   "load_seconds": 63,
+   "gpu_memory": [
+    "0, 8765 MiB",
+    "1, 8411 MiB"
+   ],
+   "run_exit_code": 0,
+   "run_minutes": 92.9,
+   "attempts": 1,
+   "outcome": "complete",
+   "log_tail": "2528/2528 calls (2528 live, 2.0 s per live call, 84.7 min elapsed, about 0 min left)\nstage gen: 2528 answers, 2528 valid, 0 cut at the token limit\n=== stage free\n  25/60 calls (25 live, 3.6 s per live call, 1.5 min elapsed, about 2 min left)\n  50/60 calls (50 live, 3.5 s per live call, 2.9 min elapsed, about 1 min left)\n  60/60 calls (60 live, 3.5 s per live call, 3.5 min elapsed, about 0 min left)\nstage free: 60 answers, 60 valid, 0 cut at the token limit\ndone",
+   "rows": {
+    "heldout_gen_medgemma2-26b-q4km-t4.jsonl": 2528,
+    "heldout_free_medgemma2-26b-q4km-t4.jsonl": 60,
+    "runinfo_medgemma2-26b-q4km-t4.jsonl": 2
+   },
+   "ended": "09:53:20"
+  },
+  "gemma4-e4b-bf16-t4": {
+   "gpu": 0,
+   "started": "09:53:20",
+   "stages": [
+    "check",
+    "gen",
+    "free"
+   ],
+   "file_sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+   "fetch_minutes": 2.6,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='h4-d' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag gemma4-e4b-bf16-t4 --model '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --split heldout --stage check gen free --port 8089",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0,1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_gemma4-e4b-bf16-t4.log",
+   "load_seconds": 9,
+   "gpu_memory": [
+    "0, 4637 MiB",
+    "1, 6879 MiB"
+   ],
+   "run_exit_code": 1,
+   "run_minutes": 162.7,
+   "attempts": 1,
+   "outcome": "stopped at the session's time budget; its rows are kept and a later session goes on from them",
+   "log_tail": "2350/2528 calls (2350 live, 3.8 s per live call, 148.9 min elapsed, about 11 min left)\n  2375/2528 calls (2375 live, 3.8 s per live call, 150.5 min elapsed, about 10 min left)\n  2400/2528 calls (2400 live, 3.8 s per live call, 152.1 min elapsed, about 8 min left)\n  2425/2528 calls (2425 live, 3.8 s per live call, 153.7 min elapsed, about 7 min left)\n  2450/2528 calls (2450 live, 3.8 s per live call, 155.3 min elapsed, about 5 min left)\n  2475/2528 calls (2475 live, 3.8 s per live call, 156.8 min elapsed, about 3 min left)\n  2500/2528 calls (2500 live, 3.8 s per live call, 158.4 min elapsed, about 2 min left)\nstopped by SIGTERM (the session's time budget); the rows written so far are kept",
+   "rows": {
+    "heldout_gen_gemma4-e4b-bf16-t4.jsonl": 2508,
+    "runinfo_gemma4-e4b-bf16-t4.jsonl": 2
+   },
+   "ended": "12:38:44"
+  }
+ },
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "disk": "/dev/loop2       20G  168K   20G   1% /kaggle/working\noverlay         8.0T  5.6T  2.5T  70% /",
+ "inputs": [
+  "/kaggle/input",
+  "/kaggle/input/notebooks",
+  "/kaggle/input/notebooks/arnesh6666",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__output__.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__results__.html",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__script__.ipynb",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/build.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/cmake.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/custom.css",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/k0_result.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0_1.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0_1.log",
+  "/kaggle/input/datasets",
+  "/kaggle/input/datasets/arnesh6666",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/CODE_SHA256",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/analysis",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/benchmark",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/docs",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/experiments",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/extension",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/mech",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/results",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/runs",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/scripts",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/sources",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/src",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/tools"
+ ],
+ "code_sha256": "3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3 files=87 git_head=ef36fde78e56964d686af4db0129d484c2eb34f9 dirty=0",
+ "script_is_the_archives": true,
+ "carried_from": [],
+ "carried_over": {},
+ "python": "3.12.3 2.5.5 3.1.2 1.18.1 2.34.2",
+ "plan": {
+  "exit_code": 0,
+  "tail": "frozen plan sha256 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803\nextension plan sha256 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c; the protocol names 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c\nthe lock lets the held-out stages run under this plan"
+ },
+ "server_from": "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+ "server_sha256": "dc85becc9cfdace8b18bfe2cf71d7deb52e6017cb276d73cd00ecbdff1c8d8ff",
+ "server_version": "version: 1.1.0-dev (build 12774, commit 171527522)\nbuilt with GNU 13.3.0 for Linux x86_64",
+ "server_reports_the_commit": true,
+ "ended": "2026-12-11 12:38:44 UTC",
+ "hours": 6.0
+}

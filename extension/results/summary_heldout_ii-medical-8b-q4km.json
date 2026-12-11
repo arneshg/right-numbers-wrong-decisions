@@ -1,0 +1,662 @@
+{
+ "tag": "ii-medical-8b-q4km",
+ "name": "II-Medical-8B",
+ "family": "B",
+ "split": "heldout",
+ "progress": {
+  "rows": {
+   "gen": [
+    2528,
+    2528
+   ],
+   "free": [
+    60,
+    60
+   ],
+   "probes": [
+    1896,
+    1896
+   ],
+   "controlled": [
+    4275,
+    4275
+   ]
+  },
+  "unplanned_rows": {},
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "gate": "PASS",
+  "sessions": 1,
+  "closed": "its registered stages are complete"
+ },
+ "outcome": {
+  "tag": "ii-medical-8b-q4km",
+  "name": "II-Medical-8B",
+  "family": "B",
+  "split": "heldout",
+  "status": "complete",
+  "gate": "PASS",
+  "complete": {
+   "gen": true,
+   "free": true,
+   "probes": true,
+   "controlled": true
+  },
+  "unplanned_rows": {},
+  "readout": {
+   "probes": {
+    "rows": 1896,
+    "at_or_above_0.90": 1896,
+    "share": 1.0,
+    "smallest": 0.999516,
+    "meets_the_gate_criterion": true
+   },
+   "controlled": {
+    "rows": 4275,
+    "at_or_above_0.90": 4275,
+    "share": 1.0,
+    "smallest": 0.999372,
+    "meets_the_gate_criterion": true
+   }
+  },
+  "probes_v1_by_position": {
+   "decision|A": [
+    60,
+    60
+   ],
+   "decision|B": [
+    38,
+    38
+   ],
+   "decision|C": [
+    137,
+    229
+   ],
+   "decision|D": [
+    242,
+    242
+   ],
+   "decision|E": [
+    6,
+    63
+   ],
+   "a|A": [
+    39,
+    60
+   ],
+   "a|B": [
+    38,
+    38
+   ],
+   "a|C": [
+    229,
+    229
+   ],
+   "a|D": [
+    233,
+    242
+   ],
+   "a|E": [
+    62,
+    63
+   ],
+   "b|A": [
+    60,
+    60
+   ],
+   "b|B": [
+    38,
+    38
+   ],
+   "b|C": [
+    0,
+    229
+   ],
+   "b|D": [
+    242,
+    242
+   ],
+   "b|E": [
+    63,
+    63
+   ]
+  },
+  "controlled_v1": {
+   "point_series": {
+    "change_points": {
+     "4|o0": 2.001,
+     "4|o1": 2.0,
+     "4|o2": 2.0,
+     "7|o0": 2.023,
+     "7|o1": 2.0,
+     "7|o2": 2.0,
+     "10|o0": 2.0,
+     "10|o1": 2.0,
+     "10|o2": 2.0,
+     "13|o0": 2.0,
+     "13|o1": 2.0,
+     "13|o2": 2.0,
+     "16|o0": 2.0,
+     "16|o1": 2.0,
+     "16|o2": 2.0
+    },
+    "slope_by_order": {
+     "0": -0.0008258166666667249,
+     "1": -7.46000000003612e-06,
+     "2": -1.000000000379812e-07
+    },
+    "never_falls": 0,
+    "returns": 0
+   },
+   "mean_distance_from_point_estimate": 7.998298866666667,
+   "mean_distance_from_lower_limit": 0.001701133333333408,
+   "upper_series": {
+    "change_points": {
+     "8|o0": 2.003,
+     "8|o1": 2.0,
+     "8|o2": 2.0,
+     "11|o0": 2.086,
+     "11|o1": 2.006,
+     "11|o2": 2.0,
+     "18|o0": 2.259,
+     "18|o1": 2.0,
+     "18|o2": 2.0,
+     "24|o0": 2.138,
+     "24|o1": 2.007,
+     "24|o2": 2.0,
+     "32|o0": 2.795,
+     "32|o1": 2.012,
+     "32|o2": 2.001
+    },
+    "slope_by_order": {
+     "0": 0.027848472099156116,
+     "1": 0.00038818834388184247,
+     "2": 4.148755274261535e-05
+    },
+    "never_falls": 0,
+    "returns": 0
+   },
+   "gate": {
+    "-5": [
+     4,
+     21
+    ],
+    "-2.5": [
+     1,
+     21
+    ],
+    "-1": [
+     2,
+     21
+    ],
+    "-0.3": [
+     0,
+     21
+    ],
+    "0": [
+     1,
+     21
+    ],
+    "0.3": [
+     0,
+     21
+    ],
+    "1.5": [
+     0,
+     18
+    ],
+    "3": [
+     0,
+     12
+    ],
+    "5": [
+     0,
+     6
+    ]
+   },
+   "conditions": {
+    "slope on the point estimate at least 0.8 in each order": false,
+    "slope on the upper limit at most 0.2 in each order": true,
+    "change point within 1.5 points of the point estimate on average": false,
+    "gate: all but at most one probe affirmed for each lower limit above zero, and none but at most one otherwise": false
+   },
+   "met": false,
+   "candidate_mass": {
+    "min": 0.999372,
+    "below_0.9": 0
+   }
+  },
+  "pattern": {
+   "verdict": "no conclusion",
+   "replication_conditions_hold": false,
+   "change_point_follows_the_point_estimate": false,
+   "mean_distance_of_the_change_point_from_the_lower_limit": 0.001701133333333408,
+   "a_correct_at_A": 0.65,
+   "a_correct_at_B_and_D": 0.9678571428571429,
+   "a_correct_at_E": 0.9841269841269841,
+   "b_correct_at_C": 0.0,
+   "b_correct_elsewhere": 1.0
+  },
+  "free_form": {
+   "answers": 60,
+   "planned": 60,
+   "correct": 55,
+   "wrong_decision": 0,
+   "no_decision_line": 1,
+   "cut_at_the_token_limit": 4,
+   "tokens_mean": 976.4
+  },
+  "items": {
+   "n": 632,
+   "affected": 202,
+   "units": {
+    "cluster": 101,
+    "review": 156
+   },
+   "units_ok": true
+  },
+  "invalid": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "cut_at_token_limit": {
+   "v1": 0,
+   "v1r": 0,
+   "v3mn": 0,
+   "v3m": 0
+  },
+  "formats": {
+   "v1": {
+    "label": "default",
+    "correct": 343,
+    "bsra": {
+     "cluster": [
+      0.5668316831683169,
+      0.519821622739776,
+      0.6317570107701687
+     ],
+     "review": [
+      0.5668316831683169,
+      0.5199150025262372,
+      0.6150447492176784
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.6336633663366337,
+      0.5473594242015295,
+      0.7484276729559748
+     ],
+     "review": [
+      0.6336633663366337,
+      0.5445544554455446,
+      0.7164179104477612
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.5,
+      0.45392398891556446,
+      0.544495308716707
+     ],
+     "review": [
+      0.5,
+      0.45323370594142537,
+      0.5447941888619855
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 603,
+     "bsra": {
+      "cluster": [
+       0.9518420446695832,
+       0.934130898335306,
+       0.9763147391259944
+      ],
+      "review": [
+       0.9518420446695832,
+       0.9291251858671543,
+       0.9725552392598223
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 89.7201166180758
+   },
+   "R": {
+    "label": "reasoning field first",
+    "correct": 480,
+    "bsra": {
+     "cluster": [
+      0.7733824545245223,
+      0.7379412832826107,
+      0.8125
+     ],
+     "review": [
+      0.7733824545245223,
+      0.733261825517862,
+      0.811632122381638
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.8118811881188119,
+      0.7579354636591479,
+      0.8742138364779874
+     ],
+     "review": [
+      0.8118811881188119,
+      0.747523502350235,
+      0.872451480592237
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.7348837209302326,
+      0.6870696763553906,
+      0.7800017182130584
+     ],
+     "review": [
+      0.7348837209302326,
+      0.6869364107097752,
+      0.7806603773584906
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 626,
+     "bsra": {
+      "cluster": [
+       0.9917107989868754,
+       0.9832969214970864,
+       0.9983445074639915
+      ],
+      "review": [
+       0.9917107989868754,
+       0.9822219957890538,
+       0.9988095238095238
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 205.28125
+   },
+   "K": {
+    "label": "numbers side by side",
+    "correct": 372,
+    "bsra": {
+     "cluster": [
+      0.6176145521528897,
+      0.5748151167547354,
+      0.6664718340251263
+     ],
+     "review": [
+      0.6176145521528897,
+      0.5712560067002184,
+      0.6642352548400936
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.698019801980198,
+      0.6230321615557218,
+      0.7839571150097466
+     ],
+     "review": [
+      0.698019801980198,
+      0.6111111111111112,
+      0.7788944723618091
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.5372093023255814,
+      0.4896478356566398,
+      0.5771846675430707
+     ],
+     "review": [
+      0.5372093023255814,
+      0.4915089776333102,
+      0.5808677730773403
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 604,
+     "bsra": {
+      "cluster": [
+       0.9569422058484918,
+       0.9323706373651991,
+       0.9741073957336593
+      ],
+      "review": [
+       0.9569422058484918,
+       0.9345396165792125,
+       0.9770653500248565
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 136.24462365591398
+   },
+   "F": {
+    "label": "each condition written",
+    "correct": 455,
+    "bsra": {
+     "cluster": [
+      0.7220009210223348,
+      0.671236993317886,
+      0.7878975104167844
+     ],
+     "review": [
+      0.7220009210223348,
+      0.6730394457927327,
+      0.7685382600824698
+     ]
+    },
+    "revision": {
+     "cluster": [
+      0.7277227722772277,
+      0.6413502109704642,
+      0.8364810704155876
+     ],
+     "review": [
+      0.7277227722772277,
+      0.6502463054187192,
+      0.7970534553455347
+     ]
+    },
+    "preservation": {
+     "cluster": [
+      0.7162790697674418,
+      0.6618645265056837,
+      0.7650891887699706
+     ],
+     "review": [
+      0.7162790697674418,
+      0.6643823642111313,
+      0.7659598867850869
+     ]
+    },
+    "code_on_model_numbers": {
+     "correct": 598,
+     "bsra": {
+      "cluster": [
+       0.9512779184895234,
+       0.9322523506360694,
+       0.9713294747784887
+      ],
+      "review": [
+       0.9512779184895234,
+       0.9295662110010523,
+       0.970556804262038
+      ]
+     }
+    },
+    "tokens_per_correct_decision": 108.73406593406594
+   }
+  },
+  "contrasts": {
+   "F_minus_v1": {
+    "interval_97.5": {
+     "cluster": [
+      0.15516923785401796,
+      0.11116557878586085,
+      0.20381112835688933
+     ],
+     "review": [
+      0.15516923785401796,
+      0.11263802743706032,
+      0.20072679536438287
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.15516923785401796,
+      0.11701266789422568,
+      0.19644848033513831
+     ],
+     "review": [
+      0.15516923785401796,
+      0.11651098554888656,
+      0.19518583255405234
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   },
+   "F_minus_R": {
+    "interval_97.5": {
+     "cluster": [
+      -0.05138153350218743,
+      -0.10625693644968184,
+      0.019765038047076425
+     ],
+     "review": [
+      -0.05138153350218743,
+      -0.10956914205826908,
+      0.007203506689926758
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      -0.05138153350218743,
+      -0.1003365238292308,
+      0.010990153885938398
+     ],
+     "review": [
+      -0.05138153350218743,
+      -0.10165699467177851,
+      -0.0016609064256482534
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.9421,
+     "review": 0.9756
+    }
+   },
+   "F_minus_K": {
+    "interval_97.5": {
+     "cluster": [
+      0.10438636886944508,
+      0.05435351287511844,
+      0.17326017091986287
+     ],
+     "review": [
+      0.10438636886944508,
+      0.05161944045291994,
+      0.1591916183802277
+     ]
+    },
+    "interval_95": {
+     "cluster": [
+      0.10438636886944508,
+      0.06035517856645743,
+      0.1637309027777778
+     ],
+     "review": [
+      0.10438636886944508,
+      0.05713010426983058,
+      0.15206859271105638
+     ]
+    },
+    "p_one_sided": {
+     "cluster": 0.0,
+     "review": 0.0
+    }
+   }
+  },
+  "description_not_a_test": {
+   "F_minus_v1": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   },
+   "F_minus_R": {
+    "lower_end_above_zero_97.5": false,
+    "lower_end_above_zero_95": false
+   },
+   "F_minus_K": {
+    "lower_end_above_zero_97.5": true,
+    "lower_end_above_zero_95": true
+   }
+  },
+  "same_way": {
+   "v1_correct_by_position": {
+    "A": [
+     57,
+     60
+    ],
+    "B": [
+     38,
+     38
+    ],
+    "C": [
+     0,
+     229
+    ],
+    "D": [
+     242,
+     242
+    ],
+    "E": [
+     6,
+     63
+    ]
+   },
+   "errors_where_the_reference_is_insufficient": {
+    "errors": 3,
+    "to_intervention": 3,
+    "to_comparator": 0
+   },
+   "v1_decisions_by_reference": {
+    "comparator": {
+     "insufficient": 229,
+     "intervention": 0
+    },
+    "insufficient": {
+     "insufficient": 337,
+     "intervention": 3
+    },
+    "intervention": {
+     "insufficient": 57,
+     "intervention": 6
+    }
+   },
+   "rule": {
+    "below_0.5_at": [
+     "A",
+     "C"
+    ],
+    "at_or_above_0.9_at": [
+     "B",
+     "D",
+     "E"
+    ]
+   },
+   "the_same_way": false
+  }
+ }
+}
