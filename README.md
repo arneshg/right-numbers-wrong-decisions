@@ -9,8 +9,7 @@ independently in R, a harness that runs open-weight models locally through llama
 their derivation, two pre-registered studies run on that benchmark, and the record of everything that was run.
 
 Author: Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi. This is independent research. It
-is not affiliated with, endorsed by or conducted with Google or Google DeepMind. The repository is private for now,
-and nothing from it has been published.
+is not affiliated with, endorsed by or conducted with Google or Google DeepMind. Public repository: https://github.com/arneshg/right-numbers-wrong-decisions.
 
 ## The task in one paragraph
 
