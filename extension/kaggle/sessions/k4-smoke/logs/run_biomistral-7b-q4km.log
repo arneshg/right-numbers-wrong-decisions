@@ -1,0 +1,26 @@
+model biomistral-7b-q4km: file BioMistral-7B.Q4_K_M.gguf (0fc1397c3eb2…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check biomistral-7b-q4km: system role as_is; beginning-of-sequence tokens 1 ('<s>'); the generation prompt ends on a token boundary: False; around it ['/', 'INST', ']{', '"', 'lower', '":']
+=== stage gen
+  3/3 calls (3 live, 3.1 s per live call, 0.2 min elapsed, about 0 min left)
+stage gen: 3 answers, 3 valid, 0 cut at the token limit
+=== stage free
+  3/3 calls (3 live, 2.8 s per live call, 0.1 min elapsed, about 0 min left)
+stage free: 3 answers, 0 valid, 0 cut at the token limit
+=== stage gate
+stage gate: candidate maps {'{"false": " false", "true": " true"}': 667, '{"comparator": "compar", "insufficient": "ins", "intervention": "inter"}': 96, '{"FAVOUR_COMPARATOR": "compar", "FAVOUR_INTERVENTION": "inter", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0, changed 334
+  100/1001 probes (0.22 s each, 0.4 min elapsed)
+  200/1001 probes (0.22 s each, 0.7 min elapsed)
+  300/1001 probes (0.22 s each, 1.1 min elapsed)
+  400/1001 probes (0.21 s each, 1.4 min elapsed)
+  500/1001 probes (0.21 s each, 1.8 min elapsed)
+  600/1001 probes (0.22 s each, 2.2 min elapsed)
+  700/1001 probes (0.22 s each, 2.5 min elapsed)
+  800/1001 probes (0.22 s each, 2.9 min elapsed)
+  900/1001 probes (0.22 s each, 3.3 min elapsed)
+  1000/1001 probes (0.22 s each, 3.6 min elapsed)
+  1001/1001 probes (0.22 s each, 3.6 min elapsed)
+gate biomistral-7b-q4km: FAIL (987 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+stage probes not run: the gate's verdict for biomistral-7b-q4km is FAIL
+done

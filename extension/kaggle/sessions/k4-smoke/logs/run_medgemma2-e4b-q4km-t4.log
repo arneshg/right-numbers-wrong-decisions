@@ -1,0 +1,24 @@
+model medgemma2-e4b-q4km-t4: file medgemma-2-E4B-it-Q4_K_M--t4.gguf (dd1faa93f7ad…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check medgemma2-e4b-q4km-t4: system role as_is; beginning-of-sequence tokens 1 ('<bos>'); the generation prompt ends on a token boundary: True; around it ['<|turn>', 'model', '\n', '{"', 'lower', '":']
+=== stage gen
+  2/2 calls (2 live, 2.7 s per live call, 0.1 min elapsed, about 0 min left)
+stage gen: 62 answers, 62 valid, 0 cut at the token limit
+=== stage gen0
+  3/3 calls (3 live, 1.9 s per live call, 0.1 min elapsed, about 0 min left)
+stage gen0: 3 answers, 3 valid, 0 cut at the token limit
+=== stage free
+stage free: 56 answers, 54 valid, 2 cut at the token limit
+=== stage gate
+stage gate: candidate maps {'{"false": " false", "true": " true"}': 667, '{"comparator": "comparator", "insufficient": "ins", "intervention": "intervention"}': 96, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0, changed 0
+gate medgemma2-e4b-q4km-t4: PASS (1001 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+stage probes: candidate maps {'{"false": " false", "true": " true"}': 3}, unusable 0, changed 0
+  2/2 probes (0.46 s each, 0.0 min elapsed)
+=== stage controlled
+stage controlled: candidate maps {'{"false": " false", "true": " true"}': 3}, unusable 0, changed 0
+  2/2 probes (0.17 s each, 0.0 min elapsed)
+=== stage sweep
+stage sweep: candidate maps {'{"false": " false", "true": " true"}': 2, '{"FAVOUR_COMPARATOR": "comparator", "FAVOUR_INTERVENTION": "intervention", "INSUFFICIENT_EVIDENCE": "ins"}': 1}, unusable 0, changed 0
+  3/3 probes (0.38 s each, 0.0 min elapsed)
+done

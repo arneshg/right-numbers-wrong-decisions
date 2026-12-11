@@ -1,0 +1,80 @@
+{
+ "tag": "medgemma2-26b-q4km-t4",
+ "split": "dev",
+ "stages": [
+  "check",
+  "gen",
+  "free"
+ ],
+ "started": "2026-12-10 21:55:18",
+ "git_head": "unknown",
+ "model_file": "medgemma-2-26B-A4B-it-Q4_K_M.gguf",
+ "model_file_sha256": "b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9",
+ "extension_plan_sha256": null,
+ "frozen_plan_sha256": null,
+ "server": {
+  "default_sampler": {
+   "temperature": 1.0,
+   "top_k": 64,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "typical_p": 1.0,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "dry_multiplier": 0.0,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dynatemp_range": 0.0,
+   "mirostat": 0,
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ]
+  },
+  "chat_template_sha256": "6a1015c47ccfcfa67c3b772385bccee357a4d37c3cda37bd202e9047f391ab82",
+  "model_path": "/tmp/work/models/medgemma-2-26B-A4B-it-Q4_K_M.gguf",
+  "build_info": "b12774-171527522",
+  "total_slots": 1
+ },
+ "identity": {
+  "tag": "medgemma2-26b-q4km-t4",
+  "sha256": "b2fcdd1cb5c8f7d78b6996969840f0a189575258ebf9c7a27962391a37b722b9",
+  "path": "/tmp/work/models/medgemma-2-26B-A4B-it-Q4_K_M.gguf",
+  "server_build": "b12774-171527522",
+  "n_ctx": 4096
+ },
+ "system_role": "as_is",
+ "candidates": {
+  "gate": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 667,
+    "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+    "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+   },
+   "unusable": 0,
+   "unusable_first": []
+  }
+ },
+ "token_limit_factor": 1,
+ "site": "kaggle-t4",
+ "rendered_prompt_sha256": "19f673b75d824b7eb7f13c8d1c391bccb3ba00ee5583745fc30ad30e9dabcc75",
+ "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+ "rendered_prompt_tail": "quired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n<|channel>thought\n<channel|>",
+ "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":",
+ "requests": {
+  "probes": 60,
+  "gen": 60,
+  "free": 56,
+  "controlled": 60
+ },
+ "gate_probes": 1001
+}

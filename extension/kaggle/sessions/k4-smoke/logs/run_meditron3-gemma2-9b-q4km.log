@@ -1,0 +1,10 @@
+model meditron3-gemma2-9b-q4km: file Meditron3-Gemma2-9B.Q4_K_M.gguf (2103feac20dd…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check meditron3-gemma2-9b-q4km: system role as_is; beginning-of-sequence tokens 1 ('<bos>'); the generation prompt ends on a token boundary: True; around it ['<start_of_turn>', 'model', '\n', '{"', 'lower', '":']
+=== stage gen
+  3/3 calls (3 live, 4.5 s per live call, 0.2 min elapsed, about 0 min left)
+stage gen: 3 answers, 3 valid, 0 cut at the token limit
+=== stage free
+  3/3 calls (3 live, 5.0 s per live call, 0.3 min elapsed, about 0 min left)
+stage free: 3 answers, 3 valid, 0 cut at the token limit
+done

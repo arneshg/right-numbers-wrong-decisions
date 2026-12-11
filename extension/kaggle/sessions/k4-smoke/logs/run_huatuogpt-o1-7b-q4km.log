@@ -1,0 +1,30 @@
+model huatuogpt-o1-7b-q4km: file HuatuoGPT-o1-7B-Q4_K_M.gguf (4643521a184c…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check huatuogpt-o1-7b-q4km: system role as_is; beginning-of-sequence tokens 0 ('<|endoftext|>'); the generation prompt ends on a token boundary: True; around it ['<|im_start|>', 'assistant', '\n', '{"', 'lower', '":']
+=== stage gen
+  3/3 calls (3 live, 2.4 s per live call, 0.1 min elapsed, about 0 min left)
+stage gen: 3 answers, 3 valid, 0 cut at the token limit
+=== stage free
+  3/3 calls (3 live, 11.5 s per live call, 0.6 min elapsed, about 0 min left)
+stage free: 3 answers, 0 valid, 0 cut at the token limit
+=== stage gate
+stage gate: candidate maps {'{"false": " false", "true": " true"}': 667, '{"comparator": "com", "insufficient": "ins", "intervention": "int"}': 96, '{"FAVOUR_COMPARATOR": "com", "FAVOUR_INTERVENTION": "int", "INSUFFICIENT_EVIDENCE": "ins"}': 238}, unusable 0, changed 334
+  100/1001 probes (0.17 s each, 0.3 min elapsed)
+  200/1001 probes (0.17 s each, 0.6 min elapsed)
+  300/1001 probes (0.17 s each, 0.8 min elapsed)
+  400/1001 probes (0.16 s each, 1.1 min elapsed)
+  500/1001 probes (0.16 s each, 1.4 min elapsed)
+  600/1001 probes (0.17 s each, 1.7 min elapsed)
+  700/1001 probes (0.17 s each, 2.0 min elapsed)
+  800/1001 probes (0.17 s each, 2.2 min elapsed)
+  900/1001 probes (0.17 s each, 2.5 min elapsed)
+  1000/1001 probes (0.17 s each, 2.8 min elapsed)
+  1001/1001 probes (0.17 s each, 2.8 min elapsed)
+gate huatuogpt-o1-7b-q4km: PASS (1001 of 1001 probes hold at least 0.9 on the candidate tokens)
+=== stage probes
+stage probes: candidate maps {'{"false": " false", "true": " true"}': 3}, unusable 0, changed 0
+  3/3 probes (0.75 s each, 0.0 min elapsed)
+=== stage controlled
+stage controlled: candidate maps {'{"false": " false", "true": " true"}': 3}, unusable 0, changed 0
+  3/3 probes (0.00 s each, 0.0 min elapsed)
+done

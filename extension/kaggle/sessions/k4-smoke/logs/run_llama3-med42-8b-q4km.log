@@ -1,0 +1,10 @@
+model llama3-med42-8b-q4km: file Llama3-Med42-8B.Q4_K_M.gguf (40c147c64e4f…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check llama3-med42-8b-q4km: system role as_is; beginning-of-sequence tokens 1 ('<|begin_of_text|>'); the generation prompt ends on a token boundary: True; around it ['assistant', '<|end_header_id|>', '\n\n', '{"', 'lower', '":']
+=== stage gen
+  3/3 calls (3 live, 2.6 s per live call, 0.1 min elapsed, about 0 min left)
+stage gen: 3 answers, 3 valid, 0 cut at the token limit
+=== stage free
+  3/3 calls (3 live, 3.6 s per live call, 0.2 min elapsed, about 0 min left)
+stage free: 3 answers, 0 valid, 0 cut at the token limit
+done

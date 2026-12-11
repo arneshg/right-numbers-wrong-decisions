@@ -1,0 +1,7 @@
+model medgemma2-e4b-q4km-t4r: file medgemma-2-E4B-it-Q4_K_M--t4r.gguf (dd1faa93f7ad…), build b12774-171527522, system role as_is (the system text and the user text are rendered once each)
+=== stage check
+check medgemma2-e4b-q4km-t4r: system role as_is; beginning-of-sequence tokens 1 ('<bos>'); the generation prompt ends on a token boundary: True; around it ['<|turn>', 'model', '\n', '{"', 'lower', '":']
+=== stage gen
+  3/3 calls (3 live, 2.3 s per live call, 0.1 min elapsed, about 0 min left)
+stage gen: 3 answers, 3 valid, 0 cut at the token limit
+done

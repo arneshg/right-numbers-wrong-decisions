@@ -1,9 +1,10 @@
 # Extension protocol
 
-Status: **DRAFT of 2026-12-11. Not frozen, not binding.** No request of this extension has been made to any model on
-reserved material (the held-out items, the sweep, the second set of controlled intervals). The document becomes
-binding only from a commit that replaces this paragraph by a status line with the extension's plan hash, as
-`docs/PROTOCOL.md` did for the frozen study.
+Status: **FROZEN** on 2026-12-11 at 06:00 IST; extension plan sha256
+`79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c`. Binding from the commit that wrote this line.
+Before that commit no request of this extension was made to any model on reserved material (the held-out items, the
+sweep, the second set of controlled intervals); the registered files had been run on development material only, and
+the plan hash above was computed from the same code on the laptop and on the notebook machine.
 
 This is a second study. The frozen confirmatory study (`docs/PROTOCOL.md`, plan `473ab47de7cb92ea…`) is complete in
 itself, is reported as Part I of the manuscript, and is changed by nothing here.

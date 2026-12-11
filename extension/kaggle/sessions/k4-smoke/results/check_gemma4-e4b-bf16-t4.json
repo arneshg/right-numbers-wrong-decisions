@@ -1,0 +1,80 @@
+{
+ "tag": "gemma4-e4b-bf16-t4",
+ "split": "dev",
+ "stages": [
+  "check",
+  "gen",
+  "free"
+ ],
+ "started": "2026-12-10 22:06:55",
+ "git_head": "unknown",
+ "model_file": "gemma-4-E4B-it-BF16.gguf",
+ "model_file_sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+ "extension_plan_sha256": null,
+ "frozen_plan_sha256": null,
+ "server": {
+  "default_sampler": {
+   "temperature": 1.0,
+   "top_k": 64,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "typical_p": 1.0,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "dry_multiplier": 0.0,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dynatemp_range": 0.0,
+   "mirostat": 0,
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ]
+  },
+  "chat_template_sha256": "603a42db292c25278e9b23d94c7abbe77453f13e26a053c43c5c2f900b4136f7",
+  "model_path": "/tmp/work/models/gemma-4-E4B-it-BF16.gguf",
+  "build_info": "b12774-171527522",
+  "total_slots": 1
+ },
+ "identity": {
+  "tag": "gemma4-e4b-bf16-t4",
+  "sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+  "path": "/tmp/work/models/gemma-4-E4B-it-BF16.gguf",
+  "server_build": "b12774-171527522",
+  "n_ctx": 4096
+ },
+ "system_role": "as_is",
+ "candidates": {
+  "gate": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 667,
+    "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+    "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+   },
+   "unusable": 0,
+   "unusable_first": []
+  }
+ },
+ "token_limit_factor": 1,
+ "site": "kaggle-t4",
+ "rendered_prompt_sha256": "41d3031da161f381c5e433110f963b342da8a0681f05bb12bd2267e18b978f0a",
+ "rendered_prompt_head": "<|turn>system\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.<turn|>\n<|turn>user\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, ",
+ "rendered_prompt_tail": "pper limit of that 95% CI\nrequired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<turn|>\n<|turn>model\n",
+ "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":",
+ "requests": {
+  "probes": 60,
+  "gen": 60,
+  "free": 56,
+  "controlled": 60
+ },
+ "gate_probes": 1001
+}
