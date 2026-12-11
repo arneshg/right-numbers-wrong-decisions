@@ -420,9 +420,9 @@ def test_insert_is_idempotent_with_either_kind_of_marker(base, tmp_path):
     text = base.text
     # the paper as it stood when the generator was committed (ae6a9f4), with its one comment line: the paper of today
     # carries hand-written Part II results and keeps the generated text in the supplement (Appendix G)
-    # ae6a9f4 in the original history, 2b79b9d in the public one (docs/COMMIT_MAP.md); "./" resolves the path from ROOT
+    # ae6a9f4 of the original history; the public repository has no manuscript, so there the test is skipped
     shows = [subprocess.run(["git", "-C", str(ROOT), "show", f"{c}:./paper/paper.md"], capture_output=True, text=True)
-             for c in ("ae6a9f4", "2b79b9d")]
+             for c in ("ae6a9f4",)]
     found = [s.stdout for s in shows if s.returncode == 0]
     if not found:
         pytest.skip("the manuscript is not in this copy of the repository (it is published on arXiv)")
