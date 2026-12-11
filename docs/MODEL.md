@@ -30,10 +30,10 @@ change (model card, version 2.0.0).
 | `google/medgemma-2-E4B-it` (revision `394ee9f08c07a240872abc64a7b63e0bb8cbc13b`)     | 16.0 GB bf16 safetensors, gated | Not at full precision: twice the machine's memory       |
 | `google/medgemma-2-26B-A4B-it` (revision `7b3cfd24a9016d61812993108993b225c840f38e`) | 51.6 GB bf16, gated             | No. The smallest quantisation found (Q4_K_M) is 16.4 GB |
 
-**The 26B mixture-of-experts checkpoint could not be run and no result in this project comes from it.** About
-3.8 billion parameters are active per token, but all 25.2 billion must be addressable, and the experts used change
-from token to token; on 8 GB the weights would be paged from disk continuously. This is a hardware limit of the
-study, not a property of the model.
+**The 26B mixture-of-experts checkpoint could not be run on the laptop of Part I, so no Part I result comes from
+it.** About 3.8 billion parameters are active per token, but all 25.2 billion must be addressable, and the experts
+used change from token to token; on 8 GB the weights would be paged from disk continuously. Part II ran its 4-bit
+conversion on two notebook GPUs as a descriptive arm (arm S; `extension/MODELS.md`).
 
 ### The checkpoint used
 
@@ -78,7 +78,7 @@ matter here, from the text of the terms:
 - "Clinical Use" means any use in the diagnosis or treatment of patients, including in a research study. This
   project uses hypothetical patient profiles only; no real patient is involved and no output informs care.
 - The model card states that outputs "are not intended to directly inform clinical diagnosis, patient management
-  decisions, treatment recommendations". The decision policy in this benchmark is a simplified rule for a
+  decisions, treatment recommendations, clinical calculations or any other direct clinical practice applications". The decision policy in this benchmark is a simplified rule for a
   controlled experiment, not a guideline.
 
 The official repositories are gated behind acceptance of these terms. The owner should accept them on the official
