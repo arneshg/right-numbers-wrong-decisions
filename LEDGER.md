@@ -1598,3 +1598,25 @@ broken, are being fixed. The protocol text was brought into line with the code w
 
 **Causal experiments started** at 03:54 in session `m1-causal` (controlled prompts only, the frozen study's 4-bit
 file).
+
+## The extension is frozen (2026-12-11, 05:53)
+
+**The smoke session on the final code** (`k4-smoke`, 0.8 hours, archive `4e883d0c…` of commit `c028411`): every one
+of the ten registered files ran its check, free generation and, for three files, the gate and the probe stages, on
+three development requests a stage. On the notebook machine the frozen plan hash was `473ab47de7cb92ea…` and the
+extension plan hash `79fcb584…`, the same as on the laptop. Every file: one beginning-of-sequence token (none for the
+two Qwen-based models, which add none), the system text and the user text rendered once each, neutral sampler values,
+the registered template hash, no stop. Rows of the earlier rehearsal were carried into the session and reused after
+the frozen loops checked their keys (the control: 60 rows carried, 2 new requests of 3). BioMistral-7B's gate failed
+again and its probe stage was skipped with the reason recorded. Read for technical facts only.
+
+**Frozen.** Commit `ef36fde` replaced the draft status of `docs/EXTENSION_PROTOCOL.md` by the line "FROZEN on
+2026-12-11 at 06:00 IST; extension plan sha256 `79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c`";
+`extension/plan.json` holds the plan. `extension/run.py --stage plan --split heldout` now reports "the lock lets the
+held-out stages run under this plan". The code was uploaded to the private dataset (`3e952ba5…`, commit `ef36fde`,
+clean tree). Before this commit no request of the extension was made to any model on reserved material. The Part II
+results generator (`paper/part2.py`, commit `ae6a9f4`) was committed before the freeze and before any held-out row
+existed. The causal experiments' outputs (commit `8258971`) are still unread.
+
+**Next, by the session plan of protocol section 6:** session 1, arm A alone; session 2, Meditron3-Gemma2-9B,
+HuatuoGPT-o1-7B and BioMistral-7B; both now.
