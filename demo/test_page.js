@@ -127,7 +127,8 @@ for (let i = 0; i < DATA.scenarios.length; i++) {
         "topic",
         "update",
         "provenance",
-        "forest", "pooled",
+        "forest",
+        "pooled",
         "rule",
         "patients",
         "wrote",
@@ -175,6 +176,14 @@ if (DATA.controlled) {
 }
 ids.next.fire("click");
 for (const id of ["chips", "stats", "by-pos", "cost", "cost-note", "totals-lede", "files"]) nonEmpty(id);
+// the one-line note on Part II: shown only when the build gave one, and it points to the paper, not to data
+if (DATA.meta.part2) {
+  nonEmpty("part-note");
+  const note = ids["part-note"].textContent;
+  if (ids["part-note"].hidden || !note.includes("Part I") || !note.includes("section 8"))
+    throw new Error("the note on Part II is hidden or does not say where Part II is");
+} else if (ids["part-note"].textContent.trim()) throw new Error("a note on Part II without Part II");
+if (!/id="part-note"[^>]*hidden/.test(html)) throw new Error("the note on Part II must start hidden in the page");
 console.log(
   `ok: ${DATA.scenarios.length} scenarios, ${checks} panel checks, controlled ${DATA.controlled ? "present" : "absent"}, summary ${DATA.summary ? "present" : "absent"}`,
 );

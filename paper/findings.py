@@ -559,3 +559,158 @@ class Findings:
         if readings:
             return text + " Permitted reading: " + " and ".join(readings) + "; nothing here excludes 4-bit conversion in general as a cause."
         return text + " No conclusion is drawn from the other models."
+
+
+# ---------------------------------------------------------------------- Part II: the registered extension
+# Part II's results, read from the pooled output of the registered analysis (extension/analyse.py) and from nothing
+# else but the models' display names. A step's claim is written only when the analysis stored its status as
+# "confirmed" and its stored sentence is the protocol's (docs/EXTENSION_PROTOCOL.md section 5); every other step is
+# given its stored status and its numbers. Without the file every piece is written for Part I alone, as before.
+PART2_DIR = ROOT / "extension" / "results"
+PART2_WORDS = {"Q1": "at full precision format v3m is more accurate than the default by ", "X1": "across the 4-bit conversions of ",
+               "Q3": "the 4-bit conversion and the official weights agree within 5 points of BSRA in format ",
+               "G": "the default format's failure and its repair are also present in the base model; nothing found here is specific to medical tuning"}  # fmt: skip
+
+
+def load_part2(split: str, path: Path | None = None) -> dict | None:
+    """The pooled output of Part II's analysis for the held-out pieces; None for the rehearsal or when it is absent."""
+    path = path or PART2_DIR / "pooled_heldout.json"
+    return json.loads(path.read_text(encoding="utf-8")) if split == "heldout" and path.exists() else None
+
+
+def ci(r: dict, level: str) -> str:
+    """An estimate in points with its interval under both units, compact, for a table cell."""
+    (e, lo, hi), (_, lo2, hi2) = r["cluster"], r["review"]
+    return f"{p(e)} points ({level}: {p(lo)} to {p(hi)} by cluster, {p(lo2)} to {p(hi2)} by review)"
+
+
+class Part2:
+    """What Part II's analysis licenses and what it does not, in plain words, each with its numbers."""
+
+    def __init__(self, P: dict, names_dir: Path = PART2_DIR):
+        self.P, self.A, self.B, self.D, self.names_dir = P, P["families"]["A"], P["families"]["B"], P.get("descriptive", {}), names_dir
+
+    @staticmethod
+    def open_(x) -> bool:
+        return isinstance(x, dict) and x.get("status") == "open"
+
+    def name(self, tag: str) -> str:
+        try:
+            return json.loads((self.names_dir / f"summary_{self.P.get('split', 'heldout')}_{tag}.json").read_text(encoding="utf-8"))["name"]
+        except (OSError, KeyError, ValueError):
+            return tag
+
+    def ok(self, fam: dict, key: str) -> bool:
+        """Confirmed by the stored status, with the stored sentence checked against the protocol's words."""
+        step = fam.get(key, {})
+        if self.open_(fam) or step.get("status") != "confirmed":
+            return False
+        words = PART2_WORDS.get(key.split("_")[0])
+        if words and not step.get("sentence", "").startswith(words):
+            raise SystemExit(f"Part II: the stored sentence of {key} is not the protocol's: {step.get('sentence')!r}")
+        return True
+
+    def state(self, fam: dict, key: str) -> str:
+        s = fam.get(key, {})
+        st = "open" if self.open_(fam) else s.get("status", "no result")
+        return f"{st} (not reached)" if st == "not tested" and s.get("reached") is False else st
+
+    def n_models(self) -> int:
+        return len(self.B.get("X1", {}).get("models", []))
+
+    def note(self) -> str:
+        """A banner when the pooled output is not the registered analysis as frozen."""
+        a = self.P.get("analysis", {})
+        bits = ([f"an amended analysis ({a['amended']})"] if a.get("amended") else []) + (
+            ["the plan's hash is not the registered one"] if a.get("extension_plan_sha256") != a.get("registered_extension_plan_sha256") else [])
+        return ("Part II: " + "; ".join(bits) + ".") if bits else ""
+
+    def g_applies(self) -> bool:
+        """Arm G's sentence, fixed in advance, applies: the lower end of v3m minus v1 above zero under both units."""
+        g = self.D.get("G", {})
+        return bool(g) and not self.open_(g) and g.get("lower_end_above_zero_95") is True and g.get("sentence") == PART2_WORDS["G"]
+
+    def q3(self) -> str:
+        keys = [k for k in ("Q3_v1", "Q3_v3m") if k in self.A]
+        yes = [k for k in keys if self.ok(self.A, k)]
+        out = [f"Q3 was confirmed for {' and '.join(k.split('_')[1] for k in yes)} (agreement with the 4-bit file within 5 points of BSRA)"] if yes else []
+        out += [f"Q3 for {k.split('_')[1]} was " + ("not shown to agree" if self.A[k].get("status") == "not confirmed" else self.state(self.A, k)) for k in keys if k not in yes]
+        return "; ".join(out)
+
+    def base_model(self) -> str:
+        g = self.D.get("G", {})
+        if not g or self.open_(g) or "v3m_minus_v1_95" not in g:
+            return "The base model (Gemma 4 E4B): no result."
+        d = iv(g["v3m_minus_v1_95"], "95%", " points", paren=False)
+        if self.g_applies():
+            return (f"In the base model, Gemma 4 E4B, the failure and its repair are also present (v3m minus v1 {d}; a description), so by the sentence "
+                    "fixed in advance nothing found here is specific to medical tuning.")  # fmt: skip
+        return f"In the base model, Gemma 4 E4B, v3m minus v1 was {d} (a description); no claim is made about tuning."
+
+    def arms(self) -> str:
+        """The two other descriptive arms: the control asked again, and the larger checkpoint."""
+        D, out = self.D, []
+        a0r = D.get("A0R", {}).get("A0R_minus_A0", {})
+        if a0r and not self.open_(D["A0R"]) and "not_computed" not in a0r:
+            out.append("The control asked again gave the same decision on " + " and ".join(f"{p(v['same_decision'])}% of items in format {f}" for f, v in a0r.items()) + ".")
+        s = D.get("S", {}).get("S_minus_A0", {})
+        if s and not self.open_(D["S"]) and "not_computed" not in s:
+            out.append("The larger MedGemma 2 checkpoint (26B, 4-bit) minus the 4-bit E4B file: "
+                       + "; ".join(f"format {f}, {iv(v['difference_95'], '95%', ' points')}" for f, v in s.items()) + ".")  # fmt: skip
+        return " ".join(out)
+
+    def not_held(self) -> list[str]:
+        """Every registered step that was not confirmed, with its stored status."""
+        return [f"{k.replace('_', ' for ')} {self.state(fam, k)}" for fam in (self.A, self.B) for k in fam.get("sequence", []) if not self.ok(fam, k)]
+
+    def paragraph(self, head: bool = True) -> str:
+        """Part II in one short paragraph, for the summary, the email and the talk's notes: each step with its status, a
+        claim only for a confirmed one. Without ``head`` the sentence on how Part II was registered is left to the caller."""
+        A, B, n = self.A, self.B, self.n_models()
+
+        def num(r: dict, level: str, tail: str = "") -> str:
+            first, rest = iv(r, level, " points", paren=False).split(";", 1)
+            return first + tail + ";" + rest
+
+        if self.open_(A):
+            a = "Family A (the official weights at full precision) is still open: no outcome is reported."
+        else:
+            q1, q3 = A["Q1"], [k for k in ("Q3_v1", "Q3_v3m") if k in A]
+            a = ("With the official weights at full precision, "
+                 + (f"Q1 was confirmed (format v3m more accurate than the default by {num(q1['difference'], '97.5%')})" if self.ok(A, "Q1") else
+                    f"Q1 was {self.state(A, 'Q1')}" + (f" (v3m minus v1 {num(q1['difference'], '97.5%')})" if q1.get("difference") else ""))
+                 + (", and Q2 and Q3 were confirmed (the frozen study's H2 and H3 hold; the 4-bit file agrees within 5 points of BSRA in both formats)."
+                    if self.ok(A, "Q2") and q3 and all(self.ok(A, k) for k in q3) else
+                    (", Q2 was confirmed (the frozen study's H2 and H3 hold)" if self.ok(A, "Q2") else f", Q2 was {self.state(A, 'Q2')}") + f"; {self.q3()}."))  # fmt: skip
+        if self.open_(B):
+            b = "Family B (other medical models) is still open: no outcome is reported."
+        else:
+            x1, x2 = B["X1"], B["X2"]
+            rejects = x2.get("holm_rejects", {})
+            never = [t for t, v in x2.get("p_by_unit", {}).items() if not rejects.get(t) and v and all(u >= 1.0 for u in v.values())]
+            x3 = [k for k in ("X3a", "X3b") if k in B and not self.ok(B, k)]
+            b = (f"In the 4-bit files of {n} other medical models, "
+                 + (f"X1 was confirmed (format v3m more accurate than the default by {num(x1['difference'], '97.5%', f' on average over these {n} files')})" if self.ok(B, "X1") else
+                    f"X1 was {self.state(B, 'X1')}" + (f" (v3m minus v1 on average {num(x1['difference'], '97.5%')})" if x1.get("difference") else ""))
+                 + (", X2 was confirmed (in every model)" if self.ok(B, "X2") else
+                    (", but" if self.ok(B, "X1") else ";") + f" X2 was {self.state(B, 'X2')}" + (f": Holm's procedure rejected in {sum(map(bool, rejects.values()))} of the {n} models" if rejects else "")
+                    + (f", and in {', '.join(map(self.name, never))} no resample favoured the written-condition format" if never else ""))
+                 + ("; X3 was not tested (not reached)" if x3 and all(B[k].get("reached") is False for k in x3) else "".join(f"; {k} was {self.state(B, k)}" for k in x3))
+                 + ".")  # fmt: skip
+        first = "Part II, a registered extension designed after those results were known, was frozen by hash before its own held-out run on the same decisions."
+        return " ".join(x for x in (first if head else "", self.note(), a, b, self.base_model()) if x)
+
+    def rows(self) -> list[list[str]]:
+        """The compact table of the talk's Part II slide: arm, then status and numbers."""
+        A, B, g = self.A, self.B, self.D.get("G", {})
+        a = (f"Q1 {self.state(A, 'Q1')}: v3m minus v1 {ci(A['Q1']['difference'], '97.5%')}; Q2 {self.state(A, 'Q2')}; "
+             + "; ".join(f"Q3 for {k.split('_')[1]} {self.state(A, k)}" for k in ("Q3_v1", "Q3_v3m") if k in A)) if not self.open_(A) and A["Q1"].get("difference") else self.state(A, "Q1")  # fmt: skip
+        rejects = B.get("X2", {}).get("holm_rejects", {})
+        b = (f"X1 {self.state(B, 'X1')}: v3m minus v1 {ci(B['X1']['difference'], '97.5%')} on average; X2 {self.state(B, 'X2')}"
+             + (f" (Holm's procedure rejects in {sum(map(bool, rejects.values()))} of {self.n_models()})" if rejects else "") + "; "
+             + "; ".join(f"{k} {self.state(B, k)}" for k in ("X3a", "X3b") if k in B)) if not self.open_(B) and B["X1"].get("difference") else self.state(B, "X1")  # fmt: skip
+        c = ("no result" if not g or self.open_(g) or "v3m_minus_v1_95" not in g else
+             f"v3m minus v1 {ci(g['v3m_minus_v1_95'], '95%')}; " + ("the sentence fixed in advance applies: nothing found is specific to medical tuning" if self.g_applies()
+                                                                   else "no claim about tuning"))  # fmt: skip
+        return [["Official weights, full precision (family A)", a], [f"{self.n_models()} other medical models, 4-bit files (family B)", b],
+                ["Base model Gemma 4 E4B, full precision (description)", c]]  # fmt: skip

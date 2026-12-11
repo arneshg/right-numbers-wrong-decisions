@@ -60,13 +60,28 @@
 
 > Notes (about 30 seconds): With the earlier evidence, its own earlier answer and the update notice in context, the written-condition format lost no more than 5 points of BSRA (difference 0.2 points; 98.75% interval 0.0 to 0.9 by evidence cluster, 0.0 to 0.7 by source review) and did better than an answer built only from the kind of update and the earlier decision (100.0 against 60.6). By the verdicts fixed in advance for the default format's probes: this model, no conclusion; a second 4-bit conversion of MedGemma 2 E4B, no conclusion; the Gemma 4 E4B base model, no conclusion. No conclusion is drawn from the other models.
 
-## Slide 8. Limits, and what I would ask
+## Slide 8. Part II: a registered extension
 
-- One small model in one 4-bit conversion, one rule, hypothetical patients; mostly controlled perturbations of real evidence
+- Registered after Part I's results were known; frozen by hash before its own held-out run on the same decisions
+
+| Part II | Status and numbers |
+| --- | --- |
+| Official weights, full precision (family A) | Q1 confirmed: v3m minus v1 37.9 points (97.5%: 33.4 to 43.1 by cluster, 33.0 to 42.9 by review); Q2 confirmed; Q3 for v1 confirmed; Q3 for v3m confirmed |
+| 5 other medical models, 4-bit files (family B) | X1 confirmed: v3m minus v1 6.3 points (97.5%: 3.7 to 9.0 by cluster, 3.5 to 9.1 by review) on average; X2 not confirmed (Holm's procedure rejects in 3 of 5); X3a not tested (not reached); X3b not tested (not reached) |
+| Base model Gemma 4 E4B, full precision (description) | v3m minus v1 38.1 points (95%: 34.4 to 43.3 by cluster, 33.6 to 42.6 by review); the sentence fixed in advance applies: nothing found is specific to medical tuning |
+
+- Not confirmed, or not tested: X2 not confirmed; X3a not tested (not reached); X3b not tested (not reached)
+
+> Notes (about 45 seconds): With the official weights at full precision, Q1 was confirmed (format v3m more accurate than the default by 37.9 points; 97.5% interval 33.4 to 43.1 by evidence cluster, 33.0 to 42.9 by source review), and Q2 and Q3 were confirmed (the frozen study's H2 and H3 hold; the 4-bit file agrees within 5 points of BSRA in both formats). In the 4-bit files of 5 other medical models, X1 was confirmed (format v3m more accurate than the default by 6.3 points on average over these 5 files; 97.5% interval 3.7 to 9.0 by evidence cluster, 3.5 to 9.1 by source review), but X2 was not confirmed: Holm's procedure rejected in 3 of the 5 models, and in Llama3-Med42-8B no resample favoured the written-condition format; X3 was not tested (not reached). In the base model, Gemma 4 E4B, the failure and its repair are also present (v3m minus v1 38.1 points; 95% interval 34.4 to 43.3 by evidence cluster, 33.6 to 42.6 by source review; a description), so by the sentence fixed in advance nothing found here is specific to medical tuning. The control asked again gave the same decision on 100.0% of items in format v1 and 100.0% of items in format v3m. The larger MedGemma 2 checkpoint (26B, 4-bit) minus the 4-bit E4B file: format v1, 7.8 points (95% interval 4.1 to 12.4 by evidence cluster, 4.1 to 11.7 by source review); format v3m, 0.1 points (95% interval -0.3 to 0.6 by evidence cluster, -0.2 to 0.5 by source review).
+
+## Slide 9. Limits, and what I would ask
+
+- Part I: one small model in one 4-bit conversion; Part II's other medical models: these 4-bit files as fixed, not medical models in general
+- One rule, hypothetical patients; mostly controlled perturbations of real evidence
 - No clinician or statistician has reviewed it; the reviews so far were by language-model agents
-- Next: the same probes at full precision and on the 26B checkpoint (script written, never run), other rules
+- Next: other rules and other prompts
 
-> Notes (about 25 seconds): This measures one small model under one rule, and one change of format that helped it; it is not a clinical evaluation. What I would do next needs more memory than a laptop has: the same probes on the full-precision weights and the larger checkpoint. Everything, including every model output, is in the repository.
+> Notes (about 25 seconds): Part I measures one small model under one rule, and one change of format that helped it; it is not a clinical evaluation. Part II has since run the official weights at full precision, the 4-bit files of 5 other medical models, the larger checkpoint and the base model (previous slide). Everything, including every model output, is in the repository.
 
 ## Slide B (backup). Inside the model (development material, descriptive)
 

@@ -25,7 +25,10 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-WORD = {"FAVOUR_INTERVENTION": "intervention", "FAVOUR_COMPARATOR": "comparator", "INSUFFICIENT_EVIDENCE": "insufficient"}
+PART2 = ROOT / "extension" / "results" / "pooled_heldout.json"
+PART2_NOTE = ("The case shown is from Part I, the frozen study of MedGemma 2 E4B in one 4-bit file. Part II, the registered extension (full precision, "
+              "other medical models, the base model), is not shown here; its results are in section 8 of the paper.")  # fmt: skip
+WORD ={"FAVOUR_INTERVENTION": "intervention", "FAVOUR_COMPARATOR": "comparator", "INSUFFICIENT_EVIDENCE": "insufficient"}
 SPELLING = {"pateints": "patients", "glucorticoid": "glucocorticoid", "UCDA": "UDCA"}  # misspellings in the source dataset's topic labels
 KIND = {
     "withdraw_hi": "One study withdrawn (the most influential one)",
@@ -223,7 +226,9 @@ def main() -> None:
     data = {
         "meta": {"model": "MedGemma 2 E4B, 4-bit conversion (Q4_K_M), run locally with llama.cpp", "split": args.split, "fmt": args.fmt, "built": time.strftime("%Y-%m-%d"),
                  "files": [str(p.relative_to(ROOT)) if p.is_absolute() else str(p) for p in [*items, *( [sweep] if sweep.exists() else []), *([ctl] if ctl.exists() else [])]],
-                 "confirmed": bool(args.split == "heldout")},
+                 "confirmed": bool(args.split == "heldout"),
+                 # one line, and no Part II data: the page shows Part I's recorded answers only
+                 **({"part2": PART2_NOTE} if args.split == "heldout" and PART2.exists() else {})},
         "totals": totals, "summary": summary, "scenarios": scenarios, "controlled": build_controlled(ctl),
     }  # fmt: skip
     template = (ROOT / "demo" / "template.html").read_text(encoding="utf-8")

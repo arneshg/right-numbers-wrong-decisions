@@ -4,7 +4,7 @@
     python paper/slides.py --split dev                      # a trial; every slide carries the trial's label
 
 Reads paper/TALK_<split>.md, which paper/outreach.py wrote from the stored analysis, and lays out each slide of it:
-the title, every bullet, the figure and the speaker's notes. It writes no statement of its own: a bullet or a note
+the title, every bullet, the figure, a table (Part II's slide has one) and the speaker's notes. It writes no statement of its own: a bullet or a note
 that is not in the outline is not in the deck, and none is dropped. Two slides also get the figure that the figure
 scripts drew from the same analysis (the results by format, the sweep of the requirement) when that file exists.
 Figures are embedded, so the file can be opened offline, sent as one attachment or printed to PDF, one slide to a
@@ -29,6 +29,8 @@ TAG = "medgemma2-e4b-q4km"
 AUTHOR_MARK = "[Name], [affiliation]"
 HEAD = re.compile(r"^## Slide (\S+?)(?: \(([^)]*)\))?\. (.+)$")
 FIGURE = re.compile(r"^Figure: `([^`]+)`$")
+TABLE_ROW = re.compile(r"^\|.*\|$")
+RULE_ROW = re.compile(r"^\|(\s*:?-{3,}:?\s*\|)+$")
 # a slide whose title starts with the key also shows this figure, if the file exists ({tag} is the model's tag)
 EXTRA = {
     "heldout": {
@@ -50,6 +52,7 @@ class Slide:
     bullets: list[str] = field(default_factory=list)
     figures: list[str] = field(default_factory=list)
     notes: list[str] = field(default_factory=list)
+    table: list[list[str]] = field(default_factory=list)  # a markdown table in the outline: the head row, then the rows
 
 
 def parse(md: str) -> tuple[str, list[str], list[Slide]]:
@@ -76,6 +79,9 @@ def parse(md: str) -> tuple[str, list[str], list[Slide]]:
             )
         elif line.startswith("> "):
             slides[-1].notes.append(line[2:])
+        elif TABLE_ROW.match(line):
+            if not RULE_ROW.match(line):  # the line under the head row carries no text
+                slides[-1].table.append([cell.strip() for cell in line.strip()[1:-1].split("|")])
         else:  # nothing in the outline is dropped: an unexpected line is shown as a bullet
             slides[-1].bullets.append(line)
     if not slides:
@@ -112,6 +118,15 @@ def figures_of(slide: Slide, split: str, tag: str, extra: bool) -> list[Path]:
     return found
 
 
+def table_html(rows: list[list[str]]) -> str:
+    """The outline's table, its first row as the head; nothing if there is none."""
+    if not rows:
+        return ""
+    head = "".join(f"<th>{inline(c)}</th>" for c in rows[0])
+    body = "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
+    return f"<table><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
+
+
 def render(
     title: str, labels: list[str], slides: list[Slide], split: str, tag: str, author: str | None, extra: bool
 ) -> str:
@@ -138,7 +153,8 @@ def render(
         else:
             items = "".join(f"<li>{inline(b)}</li>" for b in bullets)
             wide = " wide" if figs and len(bullets) <= 3 else ""
-            body = f'<h2>{inline(s.title)}</h2><div class="body{wide}"><div class="text"><ul>{items}</ul></div>{figs}</div>'
+            table = table_html(s.table)
+            body = f'<h2>{inline(s.title)}</h2><div class="body{wide}"><div class="text"><ul>{items}</ul>{table}</div>{figs}</div>'
             parts.append(f'<section class="slide" id="s{i + 1}">{body}{foot}<aside>{notes}</aside></section>')
     return PAGE.replace("{{TITLE}}", html.escape(title)).replace("{{SLIDES}}", "\n".join(parts))
 
@@ -175,6 +191,10 @@ li { margin: 0 0 0.62em; padding-left: 1.05em; position: relative; text-wrap: pr
 li::before { content: ""; position: absolute; left: 0; top: 0.52em; width: 0.36em; height: 0.36em;
   border-radius: 50%; background: var(--accent); }
 code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.86em; }
+table { border-collapse: collapse; width: 100%; margin: 0.2em 0 0.6em; font-size: 0.7em; line-height: 1.32; }
+th, td { text-align: left; vertical-align: top; padding: 0.42em 0.6em; border-top: 1px solid var(--line); }
+th { color: var(--muted); font-weight: 650; border-top: 0; border-bottom: 2px solid var(--line); }
+td:first-child { font-weight: 650; width: 28%; }
 figure { flex: 1.1; min-width: 0; margin: 0; display: flex; align-items: center; justify-content: center; }
 figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .title { justify-content: center; }

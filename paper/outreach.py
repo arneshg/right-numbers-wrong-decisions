@@ -12,6 +12,11 @@ verdicts support them.
 Writes paper/ABSTRACT_<split>.md, paper/TALK_<split>.md and paper/EMAIL_<split>.md. The email is a draft for the
 author to edit and send himself or herself: it holds placeholders in square brackets, says that the work is
 independent and not affiliated with Google or Google DeepMind, and promises nothing. Nothing is sent from here.
+
+For the held-out split the talk and the email also state Part II, the registered extension, from the pooled output of
+its analysis (extension/results/pooled_heldout.json, through findings.Part2): one slide with a compact table and one
+paragraph, each step with its stored status and a claim only for a confirmed one. Without that file, or for the
+rehearsal, both are written for Part I alone, as before. The abstract is Part I's.
 """
 
 from __future__ import annotations
@@ -78,7 +83,7 @@ def case_notes(rows: list[dict]) -> tuple[str, str]:
     return count, " ".join(notes)
 
 
-def talk(fd: fx.Findings, case: str | None) -> str:
+def talk(fd: fx.Findings, case: str | None, part2: fx.Part2 | None = None) -> str:
     S = fd.S
     pos = S.get("by_position", {})
 
@@ -141,13 +146,20 @@ def talk(fd: fx.Findings, case: str | None) -> str:
               [held_word("H5") + " (earlier evidence, own earlier answer and the notice in context)", f"Pattern in this model: {fd.main_verdict()}; {other_bits}" if fd.others else "",
                fd.recognition() or "Recognition of the change: no result in the summary"],
               fd.h5(short=True) + " " + fd.others_text()),
-        slide(8, "Limits, and what I would ask", 25,
+        *([part2_slide(part2)] if part2 else []),
+        slide(9 if part2 else 8, "Limits, and what I would ask", 25,
               ["One small model in one 4-bit conversion, one rule, hypothetical patients; mostly controlled perturbations of real evidence",
                "No clinician or statistician has reviewed it; the reviews so far were by language-model agents",
-               "Next: the same probes at full precision and on the 26B checkpoint (script written, never run), other rules"],
-              "This measures one small model under one rule" + (", and one change of format that helped it" if lic[0] else "") + "; it is not a clinical evaluation. What I would do "
-              "next needs more memory than a laptop has: the same probes on the full-precision weights and the larger checkpoint. Everything, including every model output, is "
-              "in the repository."),
+               "Next: the same probes at full precision and on the 26B checkpoint (script written, never run), other rules"] if not part2 else
+              ["Part I: one small model in one 4-bit conversion; Part II's other medical models: these 4-bit files as fixed, not medical models in general",
+               "One rule, hypothetical patients; mostly controlled perturbations of real evidence",
+               "No clinician or statistician has reviewed it; the reviews so far were by language-model agents",
+               "Next: other rules and other prompts"],
+              ("Part I measures" if part2 else "This measures") + " one small model under one rule" + (", and one change of format that helped it" if lic[0] else "") + "; it is not a clinical evaluation. "
+              + ("What I would do next needs more memory than a laptop has: the same probes on the full-precision weights and the larger checkpoint. " if not part2 else
+                 f"Part II has since run the official weights at full precision, the 4-bit files of {part2.n_models()} other medical models, the larger checkpoint and "
+                 "the base model (previous slide). ")
+              + "Everything, including every model output, is in the repository."),
         slide("B (backup)", "Inside the model (development material, descriptive)", 35,
               ["A linear read-out at the answer position separates “true by the rule” from “true otherwise” from the middle layers on; it may be reading the strength of the answer",
                "Patching: what decides the answer reaches that position between layers 18 and 30",
@@ -159,7 +171,19 @@ def talk(fd: fx.Findings, case: str | None) -> str:
     return f"# Five-minute talk: {fd.title()}\n\n{head}" + "\n".join(slides)
 
 
-def email(fd: fx.Findings) -> str:
+def part2_slide(t: fx.Part2) -> str:
+    """Part II on one slide: how it was registered, a compact table (full precision; the other medical models; the base
+    model), what did not hold, and the paragraph and the other descriptive arms as notes."""
+    nh = t.not_held()
+    bullets = ["Registered after Part I's results were known; frozen by hash before its own held-out run on the same decisions", t.note(),
+               "Not confirmed, or not tested: " + "; ".join(nh) if nh else "Every registered step was confirmed"]  # fmt: skip
+    notes = t.paragraph(head=False) + " " + t.arms()
+    return ("## Slide 8. Part II: a registered extension\n\n" + "\n".join(f"- {b}" for b in bullets[:2] if b)
+            + "\n\n| Part II | Status and numbers |\n| --- | --- |\n" + "\n".join(f"| {a} | {b} |" for a, b in t.rows())
+            + f"\n\n- {bullets[2]}\n\n> Notes (about 45 seconds): {notes.strip()}\n")  # fmt: skip
+
+
+def email(fd: fx.Findings, part2: fx.Part2 | None = None) -> str:
     S = fd.S
     head = "".join(x + "\n" for x in banner(fd, "do not send. The results paragraph below is not a confirmatory result."))
     if fd.heldout:
@@ -177,11 +201,12 @@ def email(fd: fx.Findings) -> str:
         f"whether MedGemma 2 E4B (4-bit, run locally), answering in JSON under a grammar, applies a stated rule to updated evidence: {fx.RULE_SHORT}. {run} "
         f"{fx.BSRA_SHORT}.",
         results,
+        *([part2.paragraph()] if part2 else []),
         "The evidence changes are mostly controlled perturbations of real meta-analyses and the patients are hypothetical; this is not a clinical evaluation. Summary, "
         "frozen protocol, every model output and the code: [link]. One line from you on [a question only this person can answer] would help me most.",
         f"{signature}\n{fx.NOT_AFFILIATED}",
     ]
-    n = len(" ".join(body[1:4]).split())
+    n = len(" ".join(body[1:-1]).split())
     return ("# Draft email (edit and send yourself; nothing is sent from here)\n\n"
             f"{head}_Each paragraph is one line, so that it pastes into a mail client without ragged breaks. Body: {n} words._\n\n"
             "**Subject:** MedGemma 2 E4B applying a stated rule to updated evidence: " + ("frozen-protocol results" if fd.as_frozen() else "results (amended analysis)")
@@ -198,16 +223,19 @@ def main() -> None:
     ap.add_argument("--out-dir", type=Path, default=ROOT / "paper")
     ap.add_argument("--case", help="scenario of the worked example on slide 2 (default: the one fixed for the split)")
     ap.add_argument("--amended", action="store_true", help="write the pieces from the amended analysis stored beside the frozen one")
+    ap.add_argument("--part2", type=Path, help="Part II's pooled output (default: extension/results/pooled_heldout.json; held-out split only)")
     args = ap.parse_args()
     S, others = fx.load(args.results_dir, args.split, args.tag, args.other_models, amended=args.amended)
     if args.split == "heldout" and not S.get("complete", False):
         raise SystemExit("the confirmatory run is not complete: there is nothing to write")
+    P = fx.load_part2(args.split, args.part2)
+    t = fx.Part2(P) if P else None
     fx.check(S, args.fmt)
     fd = fx.Findings(S, others, args.fmt)
     # the worked example is read from the repository's figure table: a trial on other summaries gets it only if asked for
     default_results = args.results_dir.resolve() == (ROOT / "results").resolve()
     case = args.case or (CASES[args.split] if default_results else None)
-    for name, text in (("ABSTRACT", abstract(fd)), ("TALK", talk(fd, case)), ("EMAIL", email(fd))):
+    for name, text in (("ABSTRACT", abstract(fd)), ("TALK", talk(fd, case, t)), ("EMAIL", email(fd, t))):
         dest = args.out_dir / f"{name}_{args.split}.md"
         dest.write_text(text, encoding="utf-8")
         print(f"written {dest} ({len(text.split())} words)")

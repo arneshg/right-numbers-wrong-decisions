@@ -1,100 +1,65 @@
 # Revising the right decisions when the evidence changes: a frozen-protocol test of a medical foundation model
 
-**What a medical foundation model with unchanged weights does with a patient-level decision when the evidence behind
-it changes.** Summary. Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi, India. Independent
-research on one laptop; not affiliated with, endorsed by or conducted with Google or Google DeepMind.
+Summary. Arnesh Gade, All India Institute of Medical Sciences (AIIMS), New Delhi, India. Independent research on one
+laptop; not affiliated with, endorsed by or conducted with Google or Google DeepMind.
 
-Confirmatory result on held-out topics (632 patient decisions; 101 evidence clusters), protocol frozen before the run.
-
-**In one line.** Default format: BSRA 63.0 (the best answer that needs no model, always insufficient, scores 56.3); written-condition format: 99.8. H1 confirmed.
-
-## The question
-
-A clinical decision rests on a chain: studies, a pooled estimate with its uncertainty, an absolute effect at this
-patient's risk, a rule, a decision. When a study is added, withdrawn or corrected, the decisions that depend on it
-should change and the others should not. Does a medical foundation model, given the revised evidence and the rule,
-reach the right decision for each patient, and if not, at which link does it go wrong?
+**Part I.** Confirmatory result on held-out topics (632 patient decisions; 101 evidence clusters), protocol frozen before the run. **Part II**, a registered extension, follows.
 
 ## What was built
 
 - **Benchmark.** 195 clinical questions with published meta-analytic data (IMPACT-HTA, Zenodo 12795970); 2,082
-  scenarios of evidence change (a study added, withdrawn or corrected, a duplicate, changed inclusion criteria,
-  notices that change nothing), four hypothetical patients each. Reference answers are computed, not judged, and
-  were recomputed independently in R.
-- **Rule.** Intervention if the lower limit of the 95% interval of the absolute risk reduction is at or above the
-  patient's required benefit, comparator if the upper limit is below it, otherwise insufficient.
-- **Measurement.** MedGemma 2 E4B (4-bit, weights unchanged, run locally) answers in JSON under a grammar: the
-  numbers it read, the rule's two checks as booleans, the decision. The format under test first writes each
-  condition with its numbers (for example "8.0 >= 9.5"). The endpoint, BSRA, is the mean of two shares of
-  correct decisions at the revised version: among the decisions that should change, and among those that should
-  stay; never changing scores 50.
-- **Frozen run.** Developed on 36 topics; protocol, code and every request were then bound by one hash (commit
-  `55fe44d`, pushed at 21:45 IST on 9 December 2026; first held-out request at 21:48) after three reviews by
-  language-model agents briefed by the author, and the other 159 topics (101 evidence clusters) were used once.
-  For a reader without access to the repository's activity log, that timing rests on the author's word.
+  scenarios of evidence change, four hypothetical patients each; reference answers computed, and recomputed in R.
+- **Rule.** Intervention if the lower 95% limit of the absolute risk reduction is at or above the patient's required
+  benefit, comparator if the upper limit is below it, otherwise insufficient.
+- **Measurement.** MedGemma 2 E4B (4-bit, run locally) answers in JSON under a grammar: the numbers read, the rule's
+  two checks, the decision (format v1, the default). Format v3m first writes each condition with its numbers ("8.0 >= 9.5").
+  BSRA averages correct changes and correct non-changes; never changing scores 50.
+- **Frozen run.** Developed on 36 topics; protocol, code and every request then bound by one hash (commit `55fe44d`,
+  9 December 2026, a timing that rests on the author's word); the other 159 topics (101 evidence clusters) run once.
+  Reviewed beforehand only by language-model agents.
 
-## One scenario
-
-![One evidence base, one change, four patients](../figures/out/fig_case_T138-withdraw_hi.png)
-
-Scenario `T138-withdraw_hi`, chosen by a rule on reference values before any held-out output was opened (`figures/pick_case.py`; ledger, 2026-12-10).
-Patient P2 (baseline risk 50%, requires 16.3 points): the rule gives insufficient before the change and comparator after it. After the change the default format wrote `upper 15.6, required 16.3, "upper_below_required": false` and decided insufficient (wrong); the written-condition format wrote `"15.6 < 16.3", "upper_below_required": true` and decided comparator (correct).
+**Worked example** ([figure](../figures/out/fig_case_T138-withdraw_hi.png); scenario `T138-withdraw_hi`, fixed in advance): after the change the default format decided 1 of 4 patients correctly, the written-condition format 4 of 4.
 
 
 ## What was found
 
-| Response format | Decisions correct | Revision | Preservation | BSRA | New tokens per correct decision |
-| --- | --- | --- | --- | --- | --- |
-| Default format (answer fields first) | 387 of 632 | 67.8 (59.9 to 76.5) | 58.1 (51.7 to 61.8) | 63.0 (58.0 to 67.1) | 85 |
-| Generic reasoning field before the answer | 402 of 632 | 68.3 (60.4 to 75.5) | 61.4 (56.2 to 67.4) | 64.9 (60.4 to 69.7) | 195 |
-| The same numbers side by side, no condition | 493 of 632 | 84.7 (79.2 to 91.4) | 74.9 (69.5 to 78.8) | 79.8 (76.2 to 83.8) | 113 |
-| Each condition of the rule written out | 630 of 632 | 100.0 | 99.5 (98.6 to 100.0) | 99.8 (99.3 to 100.0) | 84 |
+| Response format | Correct | BSRA | Tokens per correct decision |
+| --- | --- | --- | --- |
+| Default (answer fields first) | 387 of 632 | 63.0 (58.0 to 67.1) | 85 |
+| Reasoning field before the answer | 402 of 632 | 64.9 (60.4 to 69.7) | 195 |
+| Same numbers side by side, no condition | 493 of 632 | 79.8 (76.2 to 83.8) | 113 |
+| Each condition written out | 630 of 632 | 99.8 (99.3 to 100.0) | 84 |
 
-Revision and preservation: share correct among decisions that should change and among those that should stay. Intervals are 95%, by evidence cluster (topics that share studies); every criterion also had to hold by source review.
+95% intervals by evidence cluster; every criterion also had to hold by source review. The best answer that needs no model (always insufficient) scores 56.3.
 
 **Primary hypothesis (H1).** BSRA, written-condition format minus default: 36.8 points (95% interval 32.6 to 41.6 by evidence cluster, 32.2 to 41.4 by source review). Confirmed.
+Further sentences, in fixed order: “format v3m is more accurate than a generic reasoning field”, licensed; “writing the condition is what helps”, licensed; “under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not”, licensed.
 
-Three further conclusions were pre-specified, each drawn only if every one before it held:
+**Secondary hypotheses** (one-sided 0.625% each; H5: revision with the history in context): H2, H3, H4, H5 confirmed.
 
-- “format v3m is more accurate than a generic reasoning field”: licensed.
-- “writing the condition is what helps”: licensed.
-- “under format v3m more than 90% of the decisions follow the stated rule, among those that should change and among those that should not”: licensed.
-
-**Secondary hypotheses** (each at a one-sided 0.625%, that is, 2.5% shared over four; what H2 to H4 claim is in the next section):
-
-- **H2**, the lower-limit check on real evidence: confirmed.
-- **H3**, the upper-limit check affirmed for fewer than half of the requirements above the upper limit: confirmed.
-- **H4**, errors on items with insufficient evidence leaning to the intervention: confirmed.
-- **H5**, revision with the history in context: confirmed.
-
-With the earlier evidence, its own earlier answer and the update notice in context, the written-condition format scored a BSRA of 100.0; the difference from a prompt without that history was 0.2 points (98.75% interval 0.0 to 0.9 by evidence cluster, 0.0 to 0.7 by source review). It did better than an answer built only from the kind of update and the earlier decision, which scores 60.6, and lost no more than 5 points of BSRA against a prompt without that history.
-
-**Replication on a second set of controlled intervals** (the author's numbers, fixed before any probe of it; no error rate): NOT replicated.
-
-**Other models, probes only.** By the verdicts fixed in advance for the default format's probes: this model, no conclusion; a second 4-bit conversion of MedGemma 2 E4B, no conclusion; the Gemma 4 E4B base model, no conclusion. No conclusion is drawn from the other models.
+**Other models, probes only, by verdicts fixed in advance:** this model, no conclusion; second 4-bit conversion, no conclusion; Gemma 4 E4B base model, no conclusion.
 
 
 ## How the default format fails
 
-**On held-out topics and the second controlled set.** In the default format, on the real evidence of held-out topics, the lower-limit check (“lower limit ≥ requirement”) was wrongly affirmed for most requirements between the lower limit and the point estimate when the interval excluded zero (75.5%), for fewer than half of those above the point estimate (30.4%), and less often when the interval included zero (0.2%). In the default format the upper-limit check (“upper limit < requirement”) was affirmed for fewer than half of the requirements above the upper limit, where it is true (11.7%). Where the default format erred on an item whose evidence is insufficient, it erred towards the intervention (52 of 52).
-In the default format the numbers were read correctly in 99.5% of the answers and the decision followed from the model's own two checks in 99.8% (reported, not tested).
+In the default format, on the real evidence of held-out topics, the lower-limit check (“lower limit ≥ requirement”) was wrongly affirmed for most requirements between the lower limit and the point estimate when the interval excluded zero (75.5%), for fewer than half of those above the point estimate (30.4%), and less often when the interval included zero (0.2%). In the default format the upper-limit check (“upper limit < requirement”) was affirmed for fewer than half of the requirements above the upper limit, where it is true (11.7%). Where the default format erred on an item whose evidence is insufficient, it erred towards the intervention (52 of 52).
 
 **Not confirmed, or not tested:** the replication on new controlled numbers: not replicated.
 
-**The description from development, which these hypotheses test.** On development material, with the right numbers in front of it, the model answered the lower-limit check as “the interval excludes zero and the requirement is below the point estimate” and almost never affirmed the upper-limit check. It read the numbers correctly and its decision followed from its own two checks; the checks were where it failed.
 
+## Part II: a registered extension, designed after Part I and frozen before its own held-out run
+
+With the official weights at full precision, Q1 was confirmed (format v3m more accurate than the default by 37.9 points; 97.5% interval 33.4 to 43.1 by evidence cluster, 33.0 to 42.9 by source review), and Q2 and Q3 were confirmed (the frozen study's H2 and H3 hold; the 4-bit file agrees within 5 points of BSRA in both formats). In the 4-bit files of 5 other medical models, X1 was confirmed (format v3m more accurate than the default by 6.3 points on average over these 5 files; 97.5% interval 3.7 to 9.0 by evidence cluster, 3.5 to 9.1 by source review), but X2 was not confirmed: Holm's procedure rejected in 3 of the 5 models, and in Llama3-Med42-8B no resample favoured the written-condition format; X3 was not tested (not reached). In the base model, Gemma 4 E4B, the failure and its repair are also present (v3m minus v1 38.1 points; 95% interval 34.4 to 43.3 by evidence cluster, 33.6 to 42.6 by source review; a description), so by the sentence fixed in advance nothing found here is specific to medical tuning.
+
+**Not confirmed, or not tested, in Part II:** X2 not confirmed; X3a and X3b not tested (not reached). Details: section 8 of `paper/paper.md`.
 
 ## What this does not show
 
-One small model in one 4-bit conversion, one rule, one family of prompts, hypothetical patients, and evidence
-changes that are mostly controlled perturbations of real evidence, not historical events. The default format is an
-answer-first object decoded greedily under a grammar, a configuration known to be weak for reasoning. Nor does this
-show that the model applies the rule's comparison unaided: in the written-condition format the boolean follows an
-inequality the model has just written, and may be no more than its evaluation. No clinician and no statistician
-has reviewed the benchmark or the claims. Nothing here concerns clinical use.
+Small models run locally, one rule, one family of prompts, hypothetical patients, mostly controlled perturbations of
+real evidence. In the written-condition format the boolean may only evaluate an inequality the model has just written.
+No clinician or statistician has reviewed the work; nothing here concerns clinical use.
 
 ## Where everything is
 
-`docs/PROTOCOL.md` (frozen protocol), `LEDGER.md` (every run), `results/` (analysis reports), `paper/manuscript.md`,
-`demo/index.html` (every recorded answer; download and open locally), `scripts/replicate_full_precision.py` (the
-controlled probes for the official weights; written, never run).
+`docs/PROTOCOL.md`, `docs/EXTENSION_PROTOCOL.md`, `LEDGER.md`, `results/`, `extension/results/`, `paper/paper.md`,
+`demo/index.html` (every recorded answer of Part I).

@@ -357,3 +357,142 @@ def test_the_real_held_out_analysis_is_written_with_everything_that_did_not_hold
     assert "632 patients in 101 evidence clusters and 156 source reviews (the split from which they were sampled has 101 and 157)" in section
     assert "Here they fail under every wording, the benchmark's included, so the functional form is stated for none." in section
     assert fd.pattern_line() and fd.pattern_line() in fd.scoreboard()
+
+
+# ---------------------------------------------------------------------------------------------- Part II
+# Every Part II statement is checked against the registered analysis's pooled output; a claim appears only for a
+# step whose stored status is "confirmed" (a modified copy of the file in a temporary folder tests the other branch).
+
+POOLED = ROOT / "extension" / "results" / "pooled_heldout.json"
+needs_pooled = pytest.mark.skipif(not POOLED.exists(), reason="Part II's pooled output is not there")
+# the claim each confirmed step licenses, in the words the pieces use
+CLAIM = {"Q1": "Q1 was confirmed (format v3m more accurate than the default by", "Q2": "Q2 and Q3 were confirmed (the frozen study's H2 and H3 hold",
+         "X1": "X1 was confirmed (format v3m more accurate than the default by", "X2": "X2 was confirmed", "G": "nothing found here is specific to medical tuning"}  # fmt: skip
+
+
+def part1() -> fx.Findings:
+    S = json.loads((ROOT / "results" / "confirm_heldout_summary_medgemma2-e4b-q4km.json").read_text())
+    others = {t: json.loads((ROOT / "results" / f"confirm_heldout_summary_{t}.json").read_text()) for t in (CONV, BASE)}
+    return fx.Findings(S, others, "v3m")
+
+
+def part2_pieces(P: dict) -> dict[str, str]:
+    t, fd = fx.Part2(P), part1()
+    talk, email = outreach.talk(fd, None, t), outreach.email(fd, t)
+    part = next(line for line in email.split("\n") if line.startswith("Part II,"))  # the email's Part II paragraph; the rest is Part I's
+    return {"talk": talk[talk.index("## Slide 8. Part II"):talk.index("## Slide 9.")], "email": part, "summary": summary.part2_block(t)}
+
+
+def numbers(r: dict, level: str) -> list[str]:
+    """The estimate and the four interval ends, as the pieces print them."""
+    (e, lo, hi), (_, lo2, hi2) = r["cluster"], r["review"]
+    return [f"{fx.p(e)} points", f"{level} interval {fx.p(lo)} to {fx.p(hi)} by evidence cluster, {fx.p(lo2)} to {fx.p(hi2)} by source review"]
+
+
+@needs_pooled
+def test_part2_is_read_from_the_pooled_analysis_and_states_what_did_not_hold():
+    P = json.loads(POOLED.read_text())
+    A, B, G = P["families"]["A"], P["families"]["B"], P["descriptive"]["G"]
+    out = part2_pieces(P)
+    for name in ("email", "summary"):
+        text = out[name]
+        for r, level in ((A["Q1"]["difference"], "97.5%"), (B["X1"]["difference"], "97.5%"), (G["v3m_minus_v1_95"], "95%")):
+            for x in numbers(r, level):
+                assert x in text, (name, x)
+        rejected = sum(map(bool, B["X2"]["holm_rejects"].values()))
+        assert f"Holm's procedure rejected in {rejected} of the {len(B['X1']['models'])} models" in text, name
+        assert f"X2 was {B['X2']['status']}" in text, name
+        assert ("X3 was not tested (not reached)" in text) == all(B[k]["status"] == "not tested" and B[k]["reached"] is False for k in ("X3a", "X3b")), name
+        # a claim only for a confirmed step, and every step that was not confirmed named as such
+        assert (CLAIM["Q1"] in text) == (A["Q1"]["status"] == "confirmed"), name
+        assert (CLAIM["Q2"] in text) == all(A[k]["status"] == "confirmed" for k in ("Q2", "Q3_v1", "Q3_v3m")), name
+        assert (CLAIM["X1"] in text) == (B["X1"]["status"] == "confirmed"), name
+        assert (CLAIM["X2"] in text) == (B["X2"]["status"] == "confirmed"), name
+        assert (CLAIM["G"] in text) == (G["lower_end_above_zero_95"] is True), name
+        assert "writing the condition is what helps" not in text and "generic reasoning field" not in text, name
+        assert "medical models in general" not in text.replace("not medical models in general", ""), name
+    for k in A["sequence"] + B["sequence"]:
+        fam = A if k in A else B
+        word = fam[k]["status"] + (" (not reached)" if fam[k]["status"] == "not tested" and fam[k].get("reached") is False else "")
+        assert f"{k.replace('_', ' for ')} {word}" in out["talk"], k  # the table of the talk's Part II slide
+        if fam[k]["status"] != "confirmed":
+            label = k.replace("_", " for ")
+            assert "Not confirmed, or not tested: " in out["talk"] and f"{label} {word}" in out["talk"].split("Not confirmed, or not tested: ")[1], k
+            assert f"{label} {word}" in out["summary"] or (k in ("X3a", "X3b") and f"X3a and X3b {word}" in out["summary"]), k
+    assert f"rejects in {sum(map(bool, B['X2']['holm_rejects'].values()))} of {len(B['X1']['models'])}" in out["talk"]
+    for r, level in ((A["Q1"]["difference"], "97.5%"), (B["X1"]["difference"], "97.5%"), (G["v3m_minus_v1_95"], "95%")):
+        (e, lo, hi), (_, lo2, hi2) = r["cluster"], r["review"]
+        assert f"{fx.p(e)} points ({level}: {fx.p(lo)} to {fx.p(hi)} by cluster, {fx.p(lo2)} to {fx.p(hi2)} by review)" in out["talk"]
+    # the two other descriptive arms are in the talk's notes, as descriptions
+    S0 = P["descriptive"]["S"]["S_minus_A0"]["v1"]["difference_95"]
+    assert " ".join(numbers(S0, "95%")).replace(" points 95%", " points (95%") in out["talk"]
+    assert f"{fx.p(P['descriptive']['A0R']['A0R_minus_A0']['v1']['same_decision'])}% of items in format v1" in out["talk"]
+    # Part I and Part II stay apart; the email asks for nothing beyond a line of feedback and claims no affiliation
+    email = outreach.email(part1(), fx.Part2(P))
+    assert out["summary"].startswith("## Part II") and "Part II" not in outreach.email(part1())
+    assert email.index("Part II,") > email.index("In prompts showing one version")  # after Part I's results, in its own paragraph
+    assert fx.NOT_AFFILIATED in email and "would help me most" in email
+    for word in ("in collaboration with google", "we are affiliated", "funding", "position", "internship"):
+        assert word not in email.lower(), word
+
+
+@needs_pooled
+def test_part2_not_confirmed_licenses_no_claim(tmp_path):
+    P = json.loads(POOLED.read_text())
+    A, B = P["families"]["A"], P["families"]["B"]
+    A["Q1"].update(status="not confirmed", licensed=False, criterion_met=False)
+    for k in ("Q2", "Q3_v1", "Q3_v3m"):
+        A[k].update(status="not tested", reached=False, licensed=False)
+    B["X1"].update(status="not confirmed", licensed=False, criterion_met=False)
+    B["X2"] = {"sentence": B["X2"]["sentence"], "status": "not tested", "reached": False, "licensed": False}
+    P["descriptive"]["G"]["lower_end_above_zero_95"] = False
+    path = tmp_path / "pooled_heldout.json"
+    path.write_text(json.dumps(P))
+    loaded = fx.load_part2("heldout", path)
+    out = part2_pieces(loaded)
+    for name, text in out.items():
+        for claim in CLAIM.values():
+            assert claim not in text, (name, claim)
+        assert "Q1 not confirmed" in text or "Q1 was not confirmed" in text, name
+        assert "X1 not confirmed" in text or "X1 was not confirmed" in text, name
+        assert "no claim" in text and "about tuning" in text, name
+    assert "Q1 was not confirmed (v3m minus v1 " + numbers(A["Q1"]["difference"], "97.5%")[0] in out["email"]
+    assert "Q2 was not tested (not reached)" in out["email"] and "Q3 for v1 was not tested (not reached)" in out["email"]
+    assert "X2 was not tested (not reached)" in out["email"]
+    # a stored sentence that is not the protocol's is never turned into a claim
+    P2 = json.loads(POOLED.read_text())
+    P2["families"]["A"]["Q1"]["sentence"] = "at full precision format v3m is better"
+    with pytest.raises(SystemExit, match="not the protocol's"):
+        fx.Part2(P2).paragraph()
+    # a family left open gets no outcome
+    P3 = json.loads(POOLED.read_text())
+    P3["families"]["A"] = {"status": "open", "waiting": ["arm A"]}
+    text = fx.Part2(P3).paragraph()
+    assert "Family A (the official weights at full precision) is still open" in text and CLAIM["Q1"] not in text
+
+
+def test_without_the_pooled_output_every_piece_is_part_one_only(tmp_path):
+    assert fx.load_part2("heldout", tmp_path / "absent.json") is None
+    assert fx.load_part2("dev") is None
+    assert summary.part2_block(None) == ""
+    for fd in (part1(), fx.Findings(*all_met(), "v3m")):
+        assert outreach.talk(fd, None) == outreach.talk(fd, None, None)
+        assert outreach.email(fd) == outreach.email(fd, None)
+        assert "Part II" not in outreach.talk(fd, None) + outreach.email(fd)
+        assert "## Slide 8. Limits, and what I would ask" in outreach.talk(fd, None)
+
+
+@needs_pooled
+def test_the_summary_holds_both_parts_within_about_900_words(tmp_path):
+    import subprocess
+    import sys
+
+    run = lambda *a: subprocess.run([sys.executable, str(ROOT / "paper" / "summary.py"), "--split", "heldout", "--fmt", "v3m", "--case", "T138-withdraw_hi", *a],  # noqa: E731
+                                    check=True, capture_output=True, text=True)  # fmt: skip
+    run("--out", str(tmp_path / "with.md"))
+    run("--out", str(tmp_path / "without.md"), "--part2", str(tmp_path / "absent.json"))
+    with_, without = (tmp_path / "with.md").read_text(), (tmp_path / "without.md").read_text()
+    assert len(with_.split()) <= 920
+    assert "## Part II" in with_ and "**Part I.**" in with_
+    assert "Part II" not in without and "<!--" not in without and "<!--" not in with_
+    assert with_.index("## How the default format fails") < with_.index("## Part II") < with_.index("## What this does not show")

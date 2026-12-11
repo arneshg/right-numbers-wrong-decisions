@@ -573,6 +573,7 @@
       to decide. This page shows what it answered, step by step, before and after one change to the evidence. Every
       answer shown is a recorded output; nothing is generated here.
     </p>
+    <p class="small" id="part-note" hidden></p>
     <ol class="guide small">
       <li>Read the evidence on the left, then switch between <b>before</b> and <b>after</b> the change.</li>
       <li>
@@ -1359,7 +1360,12 @@
 
     // ------------------------------------------------------------------ totals
     function wayName(way) {
-      const base = { v1: "default format", [F]: "each condition written", v3mn: "numbers side by side", v1r: "reasoning field first" };
+      const base = {
+        v1: "default format",
+        [F]: "each condition written",
+        v3mn: "numbers side by side",
+        v1r: "reasoning field first",
+      };
       const [fmt, cond] = way.split(", ");
       const name = base[fmt] || fmt;
       return cond === "sequential" ? `${name}, earlier answer in context` : cond ? `${name}, ${cond}` : name;
@@ -1692,6 +1698,10 @@
         }),
         h("span", { class: "chip", text: `Built ${m.built}` }),
       );
+      if (m.part2) {
+        $("part-note").textContent = m.part2;
+        $("part-note").hidden = false;
+      }
       const sel = $("scenario");
       fill(
         sel,
