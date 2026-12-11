@@ -418,6 +418,9 @@ def test_the_other_branches_on_outputs_edited_by_hand(base):
 def test_insert_is_idempotent_with_either_kind_of_marker(base, tmp_path):
     text = base.text
     original = (ROOT / "paper" / "paper.md").read_text(encoding="utf-8")
+    if part2.BEGIN in original:  # the paper after the real section was put in: restore its comment line for the test
+        a, b = original.index(part2.BEGIN), original.index(part2.END) + len(part2.END)
+        original = original[:a] + "<!-- PART II RESULTS: generated from extension/results; not yet run -->" + original[b:]
     comment = [x for x in original.splitlines() if x.startswith(part2.COMMENT)]
     assert len(comment) == 1 and part2.BEGIN not in original and part2.END not in original
     # the paper as it stands: its one comment line becomes the two markers around the section, and nothing else changes
