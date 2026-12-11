@@ -1644,3 +1644,10 @@ rule are also affirmed more confidently, so the direction may be one of confiden
 on reading:** in `reverse_point` 37 recipients serve in 82 pairs and the registered analysis joins rows to pairs by
 recipient (198 rows a layer); `mech/ext_causal_by_position.py` matches rows to pairs by position, reproduces the
 other three sets exactly, and corrects that one; both outputs are reported (paper 8.6, appendix E).
+
+## Held-out session 3 fetched (2026-12-11, 17:35)
+
+`h3-b` ended at 17:34 after 5.4 hours: Llama3-Med42-8B, II-Medical-8B and the control A0 complete in every registered
+stage. Rows merged by id, none replaced. Every model of families A and B now has its registered stages complete
+(rows per stage only were looked at). No outcome is computed until session `h4-d` (the descriptive arms), which is
+logged, has been fetched.

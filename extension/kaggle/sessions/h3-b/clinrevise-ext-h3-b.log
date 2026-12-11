@@ -1,0 +1,239 @@
+[{"stream_name":"stdout","time":2.615676399,"data":"$ cp -r '/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/.' /tmp/work/ \u0026\u0026 chmod -R u+w /tmp/work\n"}
+,{"stream_name":"stdout","time":5.547681313,"data":"$ rm -rf /tmp/work/clinrevise/extension/runs \u0026\u0026 ln -s /kaggle/working/runs /tmp/work/clinrevise/extension/runs\n"}
+,{"stream_name":"stdout","time":5.554448364,"data":"$ rm -rf /tmp/work/clinrevise/extension/results \u0026\u0026 ln -s /kaggle/working/results /tmp/work/clinrevise/extension/results\n"}
+,{"stream_name":"stdout","time":6.227508841,"data":"$ pip install -q uv \u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv venv -q /tmp/venv --python 3.12 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv pip install -q --python /tmp/venv/bin/python numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 requests==2.34.2 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":15.278198355,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 /tmp/venv/bin/python -B extension/run.py --stage plan --split heldout\n"}
+,{"stream_name":"stdout","time":141.839663968,"data":"$ mkdir -p /tmp/llama \u0026\u0026 tar -xzf '/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz' -C /tmp/llama\n"}
+,{"stream_name":"stdout","time":145.910659662,"data":"$ curl -L --fail --retry 10 --retry-all-errors -sS -o '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf' 'https://huggingface.co/QuantFactory/Llama3-Med42-8B-GGUF/resolve/4a0a9531f9fd542101cc2fe8c43199a1303738dc/Llama3-Med42-8B.Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":145.912278745,"data":"$ curl -L --fail --retry 10 --retry-all-errors -sS -o '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf' 'https://huggingface.co/mradermacher/II-Medical-8B-GGUF/resolve/9314dafac920562cf389d2eb818cfb4f2f84f491/II-Medical-8B.Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":9830.591597333,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":9833.626970846,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":9836.631315959,"data":"$ rm -f '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":9837.268094005,"data":"$ curl -L --fail --retry 10 --retry-all-errors -sS -o '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4.gguf' 'https://huggingface.co/ggml-org/medgemma-2-E4B-it-GGUF/resolve/4f44cb925ca052cb7152d759c0edfcfea68a6116/medgemma-2-E4B-it-Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":13077.892381802,"data":"$ pkill -f -- '--port 8090 ' ; true\n"}
+,{"stream_name":"stdout","time":13080.901375028,"data":"$ pkill -f -- '--port 8090 ' ; true\n"}
+,{"stream_name":"stdout","time":13083.90607663,"data":"$ rm -f '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf'\n"}
+,{"stream_name":"stdout","time":19489.697434545,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":19492.70547799,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":19495.709941048,"data":"$ rm -f '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4.gguf'\n"}
+,{"stream_name":"stdout","time":19496.444140542,"data":"$ gzip -f /kaggle/working/runs/cache/*.jsonl 2\u003e/dev/null; true\n"}
+,{"stream_name":"stdout","time":19499.717199406,"data":"{\n"}
+,{"stream_name":"stdout","time":19499.71723026,"data":" \"config\": {\n"}
+,{"stream_name":"stdout","time":19499.717235869,"data":"  \"name\": \"h3-b\",\n"}
+,{"stream_name":"stdout","time":19499.717240578,"data":"  \"models\": [\n"}
+,{"stream_name":"stdout","time":19499.717251336,"data":"   \"llama3-med42-8b-q4km\",\n"}
+,{"stream_name":"stdout","time":19499.717254935,"data":"   \"ii-medical-8b-q4km\",\n"}
+,{"stream_name":"stdout","time":19499.717257944,"data":"   \"medgemma2-e4b-q4km-t4\"\n"}
+,{"stream_name":"stdout","time":19499.717260982,"data":"  ],\n"}
+,{"stream_name":"stdout","time":19499.717272374,"data":"  \"split\": \"heldout\",\n"}
+,{"stream_name":"stdout","time":19499.717275038,"data":"  \"stages\": [\n"}
+,{"stream_name":"stdout","time":19499.717277451,"data":"   \"check\"\n"}
+,{"stream_name":"stdout","time":19499.717279788,"data":"  ],\n"}
+,{"stream_name":"stdout","time":19499.717281967,"data":"  \"stages_for\": {\n"}
+,{"stream_name":"stdout","time":19499.717284361,"data":"   \"llama3-med42-8b-q4km\": [\n"}
+,{"stream_name":"stdout","time":19499.717286668,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.717288946,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717291321,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.717293881,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.71729623,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.717298491,"data":"    \"controlled\"\n"}
+,{"stream_name":"stdout","time":19499.717300868,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717303144,"data":"   \"ii-medical-8b-q4km\": [\n"}
+,{"stream_name":"stdout","time":19499.717305461,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.7173077,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717309922,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.717312166,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.717314417,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.717316673,"data":"    \"controlled\"\n"}
+,{"stream_name":"stdout","time":19499.717318958,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717321182,"data":"   \"medgemma2-e4b-q4km-t4\": [\n"}
+,{"stream_name":"stdout","time":19499.717323492,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.717325866,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717328111,"data":"    \"gen0\",\n"}
+,{"stream_name":"stdout","time":19499.717330341,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.71733257,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.717334805,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.717337066,"data":"    \"controlled\",\n"}
+,{"stream_name":"stdout","time":19499.717339362,"data":"    \"sweep\"\n"}
+,{"stream_name":"stdout","time":19499.71734161,"data":"   ]\n"}
+,{"stream_name":"stdout","time":19499.717343816,"data":"  },\n"}
+,{"stream_name":"stdout","time":19499.71734603,"data":"  \"limit\": null,\n"}
+,{"stream_name":"stdout","time":19499.717348363,"data":"  \"budget_hours\": 7.0,\n"}
+,{"stream_name":"stdout","time":19499.717350746,"data":"  \"code\": \"3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3\",\n"}
+,{"stream_name":"stdout","time":19499.717353293,"data":"  \"note\": \"code 3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3 files=87 git_head=ef36fde78e56964d686af4db0129d484c2eb34f9 dirty=0\"\n"}
+,{"stream_name":"stdout","time":19499.717355885,"data":" },\n"}
+,{"stream_name":"stdout","time":19499.717358122,"data":" \"started\": \"2026-12-11 06:38:33 UTC\",\n"}
+,{"stream_name":"stdout","time":19499.7173605,"data":" \"models\": {\n"}
+,{"stream_name":"stdout","time":19499.717362744,"data":"  \"llama3-med42-8b-q4km\": {\n"}
+,{"stream_name":"stdout","time":19499.717365046,"data":"   \"gpu\": 0,\n"}
+,{"stream_name":"stdout","time":19499.717367374,"data":"   \"started\": \"06:40:58\",\n"}
+,{"stream_name":"stdout","time":19499.717369787,"data":"   \"stages\": [\n"}
+,{"stream_name":"stdout","time":19499.717372056,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.717374322,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717379074,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.717381459,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.717383698,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.71738593,"data":"    \"controlled\"\n"}
+,{"stream_name":"stdout","time":19499.717388194,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717390462,"data":"   \"file_sha256\": \"40c147c64e4f6bc31a67b247df26e26b9cb311158dae7755e355495c27a6dec0\",\n"}
+,{"stream_name":"stdout","time":19499.717392964,"data":"   \"fetch_minutes\": 1.7,\n"}
+,{"stream_name":"stdout","time":19499.717396843,"data":"   \"run_command\": \"cd /tmp/work/clinrevise \u0026\u0026 exec env CLINREVISE_SESSION='h3-b' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag llama3-med42-8b-q4km --model '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf' --split heldout --stage check gen free gate probes controlled --port 8089\",\n"}
+,{"stream_name":"stdout","time":19499.717405204,"data":"   \"server_command\": \"exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/Llama3-Med42-8B.Q4_K_M.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_llama3-med42-8b-q4km.log\",\n"}
+,{"stream_name":"stdout","time":19499.71740932,"data":"   \"load_seconds\": 3,\n"}
+,{"stream_name":"stdout","time":19499.717411601,"data":"   \"gpu_memory\": [\n"}
+,{"stream_name":"stdout","time":19499.717413888,"data":"    \"0, 5163 MiB\",\n"}
+,{"stream_name":"stdout","time":19499.717416144,"data":"    \"1, 5267 MiB\"\n"}
+,{"stream_name":"stdout","time":19499.717418415,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717420598,"data":"   \"run_exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":19499.717422946,"data":"   \"run_minutes\": 159.7,\n"}
+,{"stream_name":"stdout","time":19499.717425328,"data":"   \"attempts\": 1,\n"}
+,{"stream_name":"stdout","time":19499.717427588,"data":"   \"outcome\": \"complete\",\n"}
+,{"stream_name":"stdout","time":19499.717429992,"data":"   \"log_tail\": \"3700/4275 probes (0.12 s each, 7.3 min elapsed)\\n  3800/4275 probes (0.12 s each, 7.5 min elapsed)\\n  3900/4275 probes (0.12 s each, 7.7 min elapsed)\\n  4000/4275 probes (0.12 s each, 7.9 min elapsed)\\n  4100/4275 probes (0.12 s each, 8.1 min elapsed)\\n  4200/4275 probes (0.12 s each, 8.3 min elapsed)\\n  4275/4275 probes (0.12 s each, 8.4 min elapsed)\\ndone\",\n"}
+,{"stream_name":"stdout","time":19499.717433126,"data":"   \"rows\": {\n"}
+,{"stream_name":"stdout","time":19499.717435437,"data":"    \"heldout_controlled_llama3-med42-8b-q4km.jsonl\": 4275,\n"}
+,{"stream_name":"stdout","time":19499.717437858,"data":"    \"heldout_free_llama3-med42-8b-q4km.jsonl\": 60,\n"}
+,{"stream_name":"stdout","time":19499.717440226,"data":"    \"heldout_gen_llama3-med42-8b-q4km.jsonl\": 2528,\n"}
+,{"stream_name":"stdout","time":19499.717442598,"data":"    \"heldout_probes_llama3-med42-8b-q4km.jsonl\": 1896,\n"}
+,{"stream_name":"stdout","time":19499.71744493,"data":"    \"gate_llama3-med42-8b-q4km.jsonl\": 1001,\n"}
+,{"stream_name":"stdout","time":19499.717447378,"data":"    \"runinfo_llama3-med42-8b-q4km.jsonl\": 2\n"}
+,{"stream_name":"stdout","time":19499.717449829,"data":"   },\n"}
+,{"stream_name":"stdout","time":19499.717452036,"data":"   \"ended\": \"09:22:29\"\n"}
+,{"stream_name":"stdout","time":19499.717456847,"data":"  },\n"}
+,{"stream_name":"stdout","time":19499.717459196,"data":"  \"ii-medical-8b-q4km\": {\n"}
+,{"stream_name":"stdout","time":19499.717461496,"data":"   \"gpu\": 1,\n"}
+,{"stream_name":"stdout","time":19499.717463735,"data":"   \"started\": \"06:40:58\",\n"}
+,{"stream_name":"stdout","time":19499.717466121,"data":"   \"stages\": [\n"}
+,{"stream_name":"stdout","time":19499.717468365,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.717470602,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717472826,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.717475118,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.717477348,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.717479571,"data":"    \"controlled\"\n"}
+,{"stream_name":"stdout","time":19499.717481788,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.71748403,"data":"   \"file_sha256\": \"60165ce88768ffb9e050f65c3c31156fcf8f4d8b0008b41c66873419c0e38346\",\n"}
+,{"stream_name":"stdout","time":19499.717486453,"data":"   \"fetch_minutes\": 1.2,\n"}
+,{"stream_name":"stdout","time":19499.717488896,"data":"   \"run_command\": \"cd /tmp/work/clinrevise \u0026\u0026 exec env CLINREVISE_SESSION='h3-b' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag ii-medical-8b-q4km --model '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf' --split heldout --stage check gen free gate probes controlled --port 8090\",\n"}
+,{"stream_name":"stdout","time":19499.717492288,"data":"   \"server_command\": \"exec env CUDA_VISIBLE_DEVICES=1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/II-Medical-8B.Q4_K_M.gguf' --host 127.0.0.1 --port 8090 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_ii-medical-8b-q4km.log\",\n"}
+,{"stream_name":"stdout","time":19499.71749558,"data":"   \"load_seconds\": 9,\n"}
+,{"stream_name":"stdout","time":19499.717497854,"data":"   \"gpu_memory\": [\n"}
+,{"stream_name":"stdout","time":19499.717500101,"data":"    \"0, 0 MiB\",\n"}
+,{"stream_name":"stdout","time":19499.717502343,"data":"    \"1, 5267 MiB\"\n"}
+,{"stream_name":"stdout","time":19499.717504618,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717506792,"data":"   \"run_exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":19499.717509052,"data":"   \"run_minutes\": 214.3,\n"}
+,{"stream_name":"stdout","time":19499.717511346,"data":"   \"attempts\": 1,\n"}
+,{"stream_name":"stdout","time":19499.717513632,"data":"   \"outcome\": \"complete\",\n"}
+,{"stream_name":"stdout","time":19499.717515975,"data":"   \"log_tail\": \"3700/4275 probes (0.12 s each, 7.3 min elapsed)\\n  3800/4275 probes (0.12 s each, 7.5 min elapsed)\\n  3900/4275 probes (0.12 s each, 7.7 min elapsed)\\n  4000/4275 probes (0.12 s each, 7.9 min elapsed)\\n  4100/4275 probes (0.12 s each, 8.1 min elapsed)\\n  4200/4275 probes (0.12 s each, 8.3 min elapsed)\\n  4275/4275 probes (0.12 s each, 8.5 min elapsed)\\ndone\",\n"}
+,{"stream_name":"stdout","time":19499.717519013,"data":"   \"rows\": {\n"}
+,{"stream_name":"stdout","time":19499.717521276,"data":"    \"heldout_free_ii-medical-8b-q4km.jsonl\": 60,\n"}
+,{"stream_name":"stdout","time":19499.717523666,"data":"    \"heldout_controlled_ii-medical-8b-q4km.jsonl\": 4275,\n"}
+,{"stream_name":"stdout","time":19499.71752602,"data":"    \"heldout_probes_ii-medical-8b-q4km.jsonl\": 1896,\n"}
+,{"stream_name":"stdout","time":19499.717530386,"data":"    \"runinfo_ii-medical-8b-q4km.jsonl\": 2,\n"}
+,{"stream_name":"stdout","time":19499.717532808,"data":"    \"gate_ii-medical-8b-q4km.jsonl\": 1001,\n"}
+,{"stream_name":"stdout","time":19499.717535134,"data":"    \"heldout_gen_ii-medical-8b-q4km.jsonl\": 2528\n"}
+,{"stream_name":"stdout","time":19499.7175375,"data":"   },\n"}
+,{"stream_name":"stdout","time":19499.71753968,"data":"   \"ended\": \"10:16:37\"\n"}
+,{"stream_name":"stdout","time":19499.71754195,"data":"  },\n"}
+,{"stream_name":"stdout","time":19499.717544149,"data":"  \"medgemma2-e4b-q4km-t4\": {\n"}
+,{"stream_name":"stdout","time":19499.717546456,"data":"   \"gpu\": 0,\n"}
+,{"stream_name":"stdout","time":19499.717548701,"data":"   \"started\": \"09:22:29\",\n"}
+,{"stream_name":"stdout","time":19499.717550986,"data":"   \"stages\": [\n"}
+,{"stream_name":"stdout","time":19499.717553243,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":19499.717555489,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":19499.717557693,"data":"    \"gen0\",\n"}
+,{"stream_name":"stdout","time":19499.717559915,"data":"    \"free\",\n"}
+,{"stream_name":"stdout","time":19499.71756211,"data":"    \"gate\",\n"}
+,{"stream_name":"stdout","time":19499.717564341,"data":"    \"probes\",\n"}
+,{"stream_name":"stdout","time":19499.717566557,"data":"    \"controlled\",\n"}
+,{"stream_name":"stdout","time":19499.717568793,"data":"    \"sweep\"\n"}
+,{"stream_name":"stdout","time":19499.717571028,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717573243,"data":"   \"file_sha256\": \"dd1faa93f7ad4c163101340870d38a33d16d1006701290d96fc515fe5341da6f\",\n"}
+,{"stream_name":"stdout","time":19499.717575632,"data":"   \"fetch_minutes\": 1.0,\n"}
+,{"stream_name":"stdout","time":19499.717577943,"data":"   \"run_command\": \"cd /tmp/work/clinrevise \u0026\u0026 exec env CLINREVISE_SESSION='h3-b' CLINREVISE_CODE='3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3' /tmp/venv/bin/python -B extension/run.py --tag medgemma2-e4b-q4km-t4 --model '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4.gguf' --split heldout --stage check gen gen0 free gate probes controlled sweep --port 8089\",\n"}
+,{"stream_name":"stdout","time":19499.717581314,"data":"   \"server_command\": \"exec env CUDA_VISIBLE_DEVICES=0 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/medgemma-2-E4B-it-Q4_K_M--t4.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_medgemma2-e4b-q4km-t4.log\",\n"}
+,{"stream_name":"stdout","time":19499.717584644,"data":"   \"load_seconds\": 3,\n"}
+,{"stream_name":"stdout","time":19499.717586916,"data":"   \"gpu_memory\": [\n"}
+,{"stream_name":"stdout","time":19499.717589198,"data":"    \"0, 3639 MiB\",\n"}
+,{"stream_name":"stdout","time":19499.717591449,"data":"    \"1, 5277 MiB\"\n"}
+,{"stream_name":"stdout","time":19499.717593684,"data":"   ],\n"}
+,{"stream_name":"stdout","time":19499.717595849,"data":"   \"run_exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":19499.7175981,"data":"   \"run_minutes\": 159.9,\n"}
+,{"stream_name":"stdout","time":19499.717600376,"data":"   \"attempts\": 1,\n"}
+,{"stream_name":"stdout","time":19499.717602721,"data":"   \"outcome\": \"complete\",\n"}
+,{"stream_name":"stdout","time":19499.717605087,"data":"   \"log_tail\": \"9300/9834 probes (0.07 s each, 11.2 min elapsed)\\n  9400/9834 probes (0.07 s each, 11.3 min elapsed)\\n  9500/9834 probes (0.07 s each, 11.4 min elapsed)\\n  9600/9834 probes (0.07 s each, 11.6 min elapsed)\\n  9700/9834 probes (0.07 s each, 11.7 min elapsed)\\n  9800/9834 probes (0.07 s each, 11.8 min elapsed)\\n  9834/9834 probes (0.07 s each, 11.8 min elapsed)\\ndone\",\n"}
+,{"stream_name":"stdout","time":19499.717610078,"data":"   \"rows\": {\n"}
+,{"stream_name":"stdout","time":19499.71761244,"data":"    \"runinfo_medgemma2-e4b-q4km-t4.jsonl\": 2,\n"}
+,{"stream_name":"stdout","time":19499.71761477,"data":"    \"heldout_controlled_medgemma2-e4b-q4km-t4.jsonl\": 4275,\n"}
+,{"stream_name":"stdout","time":19499.717617142,"data":"    \"heldout_gen_medgemma2-e4b-q4km-t4.jsonl\": 2528,\n"}
+,{"stream_name":"stdout","time":19499.717619461,"data":"    \"heldout_free_medgemma2-e4b-q4km-t4.jsonl\": 60,\n"}
+,{"stream_name":"stdout","time":19499.717621799,"data":"    \"heldout_sweep_medgemma2-e4b-q4km-t4.jsonl\": 9834,\n"}
+,{"stream_name":"stdout","time":19499.717624113,"data":"    \"heldout_probes_medgemma2-e4b-q4km-t4.jsonl\": 1896,\n"}
+,{"stream_name":"stdout","time":19499.71762643,"data":"    \"heldout_gen0_medgemma2-e4b-q4km-t4.jsonl\": 1264,\n"}
+,{"stream_name":"stdout","time":19499.717628826,"data":"    \"gate_medgemma2-e4b-q4km-t4.jsonl\": 1001\n"}
+,{"stream_name":"stdout","time":19499.717631221,"data":"   },\n"}
+,{"stream_name":"stdout","time":19499.717633415,"data":"   \"ended\": \"12:03:29\"\n"}
+,{"stream_name":"stdout","time":19499.71763572,"data":"  }\n"}
+,{"stream_name":"stdout","time":19499.71763794,"data":" },\n"}
+,{"stream_name":"stdout","time":19499.717640116,"data":" \"gpus\": [\n"}
+,{"stream_name":"stdout","time":19499.717642366,"data":"  \"0, Tesla T4, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":19499.71764469,"data":"  \"1, Tesla T4, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":19499.717646932,"data":" ],\n"}
+,{"stream_name":"stdout","time":19499.717649145,"data":" \"disk\": \"/dev/loop2       20G  168K   20G   1% /kaggle/working\\noverlay         8.0T  5.6T  2.5T  70% /\",\n"}
+,{"stream_name":"stdout","time":19499.717651664,"data":" \"inputs\": [\n"}
+,{"stream_name":"stdout","time":19499.717653882,"data":"  \"/kaggle/input\",\n"}
+,{"stream_name":"stdout","time":19499.717656148,"data":"  \"/kaggle/input/datasets\",\n"}
+,{"stream_name":"stdout","time":19499.71765846,"data":"  \"/kaggle/input/datasets/arnesh6666\",\n"}
+,{"stream_name":"stdout","time":19499.717660772,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code\",\n"}
+,{"stream_name":"stdout","time":19499.717663126,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/CODE_SHA256\",\n"}
+,{"stream_name":"stdout","time":19499.717665558,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise\",\n"}
+,{"stream_name":"stdout","time":19499.717667929,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/analysis\",\n"}
+,{"stream_name":"stdout","time":19499.71767032,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/benchmark\",\n"}
+,{"stream_name":"stdout","time":19499.717672713,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/docs\",\n"}
+,{"stream_name":"stdout","time":19499.717675058,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/experiments\",\n"}
+,{"stream_name":"stdout","time":19499.717677698,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/extension\",\n"}
+,{"stream_name":"stdout","time":19499.717680076,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/mech\",\n"}
+,{"stream_name":"stdout","time":19499.717682434,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/results\",\n"}
+,{"stream_name":"stdout","time":19499.717684768,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/runs\",\n"}
+,{"stream_name":"stdout","time":19499.717689039,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/scripts\",\n"}
+,{"stream_name":"stdout","time":19499.717691475,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/sources\",\n"}
+,{"stream_name":"stdout","time":19499.71769381,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/src\",\n"}
+,{"stream_name":"stdout","time":19499.717696142,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/tools\",\n"}
+,{"stream_name":"stdout","time":19499.717698496,"data":"  \"/kaggle/input/notebooks\",\n"}
+,{"stream_name":"stdout","time":19499.717700803,"data":"  \"/kaggle/input/notebooks/arnesh6666\",\n"}
+,{"stream_name":"stdout","time":19499.717703113,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility\",\n"}
+,{"stream_name":"stdout","time":19499.717705449,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__output__.json\",\n"}
+,{"stream_name":"stdout","time":19499.717707812,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__results__.html\",\n"}
+,{"stream_name":"stdout","time":19499.717710163,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__script__.ipynb\",\n"}
+,{"stream_name":"stdout","time":19499.717712517,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/build.log\",\n"}
+,{"stream_name":"stdout","time":19499.717714865,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/cmake.log\",\n"}
+,{"stream_name":"stdout","time":19499.717717198,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/custom.css\",\n"}
+,{"stream_name":"stdout","time":19499.717719546,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/k0_result.json\",\n"}
+,{"stream_name":"stdout","time":19499.7177219,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz\",\n"}
+,{"stream_name":"stdout","time":19499.717724246,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0.out\",\n"}
+,{"stream_name":"stdout","time":19499.717726624,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0_1.out\",\n"}
+,{"stream_name":"stdout","time":19499.717729184,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0.log\",\n"}
+,{"stream_name":"stdout","time":19499.717731524,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0_1.log\"\n"}
+,{"stream_name":"stdout","time":19499.717733902,"data":" ],\n"}
+,{"stream_name":"stdout","time":19499.717738328,"data":" \"code_sha256\": \"3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3 files=87 git_head=ef36fde78e56964d686af4db0129d484c2eb34f9 dirty=0\",\n"}
+,{"stream_name":"stdout","time":19499.71774098,"data":" \"script_is_the_archives\": true,\n"}
+,{"stream_name":"stdout","time":19499.717743407,"data":" \"carried_from\": [],\n"}
+,{"stream_name":"stdout","time":19499.717745696,"data":" \"carried_over\": {},\n"}
+,{"stream_name":"stdout","time":19499.717748002,"data":" \"python\": \"3.12.3 2.5.5 3.1.2 1.18.1 2.34.2\",\n"}
+,{"stream_name":"stdout","time":19499.7177504,"data":" \"plan\": {\n"}
+,{"stream_name":"stdout","time":19499.71775294,"data":"  \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":19499.717755425,"data":"  \"tail\": \"frozen plan sha256 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803\\nextension plan sha256 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c; the protocol names 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c\\nthe lock lets the held-out stages run under this plan\"\n"}
+,{"stream_name":"stdout","time":19499.717760288,"data":" },\n"}
+,{"stream_name":"stdout","time":19499.717762656,"data":" \"server_from\": \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz\",\n"}
+,{"stream_name":"stdout","time":19499.717765143,"data":" \"server_sha256\": \"dc85becc9cfdace8b18bfe2cf71d7deb52e6017cb276d73cd00ecbdff1c8d8ff\",\n"}
+,{"stream_name":"stdout","time":19499.717767578,"data":" \"server_version\": \"version: 1.1.0-dev (build 12774, commit 171527522)\\nbuilt with GNU 13.3.0 for Linux x86_64\",\n"}
+,{"stream_name":"stdout","time":19499.717770118,"data":" \"server_reports_the_commit\": true,\n"}
+,{"stream_name":"stdout","time":19499.717772416,"data":" \"ended\": \"2026-12-11 12:03:32 UTC\",\n"}
+,{"stream_name":"stdout","time":19499.717774806,"data":" \"hours\": 5.42\n"}
+,{"stream_name":"stdout","time":19499.717777119,"data":"}\n"}
+,{"stream_name":"stderr","time":19502.337106569,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":19502.337134977,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":19502.687996401,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":19502.688024072,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":19503.823131117,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":19504.91247568,"data":"[NbConvertApp] Writing 371240 bytes to __results__.html\n"}
+]
