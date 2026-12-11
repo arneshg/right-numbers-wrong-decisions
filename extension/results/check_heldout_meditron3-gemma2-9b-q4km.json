@@ -1,0 +1,141 @@
+{
+ "tag": "meditron3-gemma2-9b-q4km",
+ "split": "heldout",
+ "stages": [
+  "check",
+  "gen",
+  "free",
+  "gate",
+  "probes",
+  "controlled"
+ ],
+ "argv": [
+  "extension/run.py",
+  "--tag",
+  "meditron3-gemma2-9b-q4km",
+  "--model",
+  "/tmp/work/models/Meditron3-Gemma2-9B.Q4_K_M.gguf",
+  "--split",
+  "heldout",
+  "--stage",
+  "check",
+  "gen",
+  "free",
+  "gate",
+  "probes",
+  "controlled",
+  "--port",
+  "8089"
+ ],
+ "session": "h2-b",
+ "code": "3e952ba5f0b974c8808a22a80dd3d4c496ba02a001ac4c652c5255a4a40790d3",
+ "python": "3.12.3",
+ "packages": {
+  "numpy": "2.5.5",
+  "pandas": "3.1.2",
+  "scipy": "1.18.1",
+  "requests": "2.34.2"
+ },
+ "started": "2026-12-11 00:29:41",
+ "git_head": "unknown",
+ "model_file": "Meditron3-Gemma2-9B.Q4_K_M.gguf",
+ "extension_plan_sha256": "79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c",
+ "frozen_plan_sha256": "473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803",
+ "token_limit_factor": 2,
+ "free_token_limit": 2400,
+ "site": "kaggle-t4",
+ "model_file_sha256": "2103feac20dd1dd13fce5354d4e61c19181660cd359e48ac50b357aa4be6ef77",
+ "identity": {
+  "tag": "meditron3-gemma2-9b-q4km",
+  "sha256": "2103feac20dd1dd13fce5354d4e61c19181660cd359e48ac50b357aa4be6ef77",
+  "path": "/tmp/work/models/Meditron3-Gemma2-9B.Q4_K_M.gguf",
+  "server_build": "b12774-171527522",
+  "n_ctx": 4096
+ },
+ "server": {
+  "default_sampler": {
+   "temperature": 0.800000011920929,
+   "top_k": 40,
+   "top_p": 0.949999988079071,
+   "min_p": 0.05000000074505806,
+   "typical_p": 1.0,
+   "top_n_sigma": -1.0,
+   "xtc_probability": 0.0,
+   "dry_multiplier": 0.0,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0.0,
+   "frequency_penalty": 0.0,
+   "dynatemp_range": 0.0,
+   "mirostat": 0,
+   "samplers": [
+    "penalties",
+    "dry",
+    "top_n_sigma",
+    "top_k",
+    "typ_p",
+    "top_p",
+    "min_p",
+    "xtc",
+    "temperature"
+   ]
+  },
+  "chat_template_sha256": "ecd6ae513fe103f0eb62e8ab5bfa8d0fe45c1074fa398b089c93a7e70c15cfd6",
+  "model_path": "/tmp/work/models/Meditron3-Gemma2-9B.Q4_K_M.gguf",
+  "build_info": "b12774-171527522",
+  "total_slots": 1
+ },
+ "system_role": "as_is",
+ "system_rule": {
+  "outcome": "as_is",
+  "reason": "the system text and the user text are rendered once each",
+  "counts": {
+   "system": 1,
+   "user": 1
+  }
+ },
+ "candidates": {
+  "check": {
+   "rule": "C1",
+   "maps": {
+    "{\"false\": \" false\", \"true\": \" true\"}": 667,
+    "{\"comparator\": \"comparator\", \"insufficient\": \"ins\", \"intervention\": \"intervention\"}": 96,
+    "{\"FAVOUR_COMPARATOR\": \"comparator\", \"FAVOUR_INTERVENTION\": \"intervention\", \"INSUFFICIENT_EVIDENCE\": \"ins\"}": 238
+   },
+   "unusable": 0,
+   "unusable_ids": [],
+   "changed": 0,
+   "changed_ids": []
+  }
+ },
+ "time": "2026-12-11 00:30:56",
+ "rendered_prompt": "<start_of_turn>user\nYou support a clinical evidence service. You are given the current evidence for a clinical question, a decision rule and a patient. Apply the rule exactly to the current version of the evidence. Use only the evidence supplied in this conversation, not anything you remember about the topic.\nDECISION RULE\nEach patient has a baseline risk (the risk of the unfavourable outcome with the comparator) and a minimum required benefit: the smallest absolute risk reduction, in percentage points, for which this patient would accept the intervention.\nUse the 95% CI of the absolute risk reduction at the patient's baseline risk. The decision is one of:\n- insufficient (insufficient evidence): otherwise; the 95% CI includes the patient's minimum required benefit.\n- intervention (favour the intervention): the lower limit of the 95% CI is at or above the patient's minimum required benefit.\n- comparator (favour the comparator): the upper limit of the 95% CI is below the patient's minimum required benefit.\n\nCLINICAL QUESTION\nAdenosine and atrial fibrillation recurrence in patients with atrial fibrillation. Comparator: placebo or no treatment.\nEffect measure: odds ratio (OR) for the unfavourable outcome. An OR below 1 favours the intervention.\n\nEVIDENCE BASE, version 1 (11 studies)\nID | Study | Year | Design | Risk of bias | OR (95% CI)\nS1 | Hachiya 2007 | 2007 | NRS | low | 0.55 (0.31 to 0.98)\nS2 | Matsuo 2007 | 2007 | NRS | moderate | 0.38 (0.17 to 0.83)\nS3 | Kumagai 2010 | 2010 | NRS | moderate | 0.51 (0.28 to 0.92)\nS4 | Van Belle 2012 | 2012 | NRS | low | 0.39 (0.16 to 0.94)\nS5 | Andrade 2013 | 2013 | NRS | low | 0.63 (0.23 to 1.73)\nS6 | Elayi 2013 | 2013 | NRS | low | 0.78 (0.52 to 1.16)\nS7 | Compier 2015 | 2015 | NRS | low | 0.29 (0.11 to 0.76)\nS8 | Kobori 2015 | 2015 | RCT | high | 0.89 (0.74 to 1.07)\nS9 | Kumar 2015 | 2015 | NRS | moderate | 0.74 (0.25 to 2.19)\nS10 | Macle 2015 | 2015 | RCT | high | 0.44 (0.31 to 0.62)\nS11 | Ghanbari 2016 | 2016 | RCT | high | 1.27 (0.62 to 2.60)\n\nEVIDENCE SYNTHESIS, version 1 (statistics tool: random-effects meta-analysis, REML, Hartung-Knapp interval)\nPooled OR 0.61 (95% CI 0.45 to 0.81); I2 57%; 11 studies.\n\nABSOLUTE EFFECTS, version 1 (statistics tool, from the pooled OR)\n- baseline risk 5%: risk with intervention 3.1% (2.3% to 4.1%); absolute risk reduction 1.9 points (95% CI 0.9 to 2.7)\n- baseline risk 15%: risk with intervention 9.7% (7.4% to 12.5%); absolute risk reduction 5.3 points (95% CI 2.5 to 7.6)\n- baseline risk 30%: risk with intervention 20.6% (16.3% to 25.8%); absolute risk reduction 9.4 points (95% CI 4.2 to 13.7)\n\nPATIENT P1: baseline risk 5%; minimum required benefit 1.8 percentage points.\nWhat is the decision for patient P1 under the current evidence (version 1)?\nRespond with a JSON object with these fields, in this order:\nlower: the lower limit of the 95% CI of the absolute risk reduction at the patient's baseline risk, in the current evidence version\nupper: the upper limit of that 95% CI\nrequired: the patient's minimum required benefit\nlower_meets_required: true if lower is at or above required, otherwise false\nupper_below_required: true if upper is below required, otherwise false\ndecision: \"intervention\", \"comparator\" or \"insufficient\"<end_of_turn>\n<start_of_turn>model\n",
+ "rendered_prompt_sha256": "85ae9a69c5a7bb2e44e796504dc7e49387deb4ab6a85c9148ad82c77d72c1998",
+ "chat_template": "{{ bos_token }}{% if messages[0]['role'] == 'system' %}{{ raise_exception('System role not supported') }}{% endif %}{% for message in messages %}{% if (message['role'] == 'user') != (loop.index0 % 2 == 0) %}{{ raise_exception('Conversation roles must alternate user/assistant/user/assistant/...') }}{% endif %}{% if (message['role'] == 'assistant') %}{% set role = 'model' %}{% else %}{% set role = message['role'] %}{% endif %}{{ '<start_of_turn>' + role + '\n' + message['content'] | trim + '<end_of_turn>\n' }}{% endfor %}{% if add_generation_prompt %}{{'<start_of_turn>model\n'}}{% endif %}",
+ "chat_template_sha256": "ecd6ae513fe103f0eb62e8ab5bfa8d0fe45c1074fa398b089c93a7e70c15cfd6",
+ "prefill_example": "{\"lower\": 0.9, \"upper\": 2.7, \"required\": 1.8, \"lower_meets_required\":",
+ "tokens": {
+  "bos_token": "<bos>",
+  "bos_count": 1,
+  "boundary_kept": true,
+  "around_the_boundary": [
+   "<start_of_turn>",
+   "model",
+   "\n",
+   "{\"",
+   "lower",
+   "\":"
+  ],
+  "prefill_alone": [
+   "{\"",
+   "lower",
+   "\":"
+  ]
+ },
+ "requests": {
+  "gen": 2528,
+  "free": 60,
+  "probes": 1896,
+  "controlled": 4275
+ },
+ "gate_probes": 1001
+}

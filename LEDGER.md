@@ -1620,3 +1620,14 @@ existed. The causal experiments' outputs (commit `8258971`) are still unread.
 
 **Next, by the session plan of protocol section 6:** session 1, arm A alone; session 2, Meditron3-Gemma2-9B,
 HuatuoGPT-o1-7B and BioMistral-7B; both now.
+
+## Held-out sessions 1 and 2 fetched; sessions 3 and 4 started (2026-12-11, 12:08)
+
+`h1-a` (arm A, full precision) ended at 11:21 after 5.4 hours with every registered stage complete: 2,528 answers at
+the revised version, 1,264 at the earlier version, 60 free-form answers, the gate, 1,896 probes, 4,275 controlled
+probes and 9,834 sweep probes. `h2-b` (Meditron3-Gemma2-9B, HuatuoGPT-o1-7B, BioMistral-7B) ended at 11:06 after 5.2
+hours, every registered stage complete (BioMistral-7B's probe stages skipped after its gate verdict, as registered).
+Rows merged by id into `extension/runs/`, none replaced. Only rows per stage were looked at
+(`extension/analyse.py --status`); both families are open, so no outcome was computed. `h3-b` (Llama3-Med42-8B,
+II-Medical-8B, the control A0; budget 7 hours) and `h4-d` (A0R, S, G; budget 6 hours, to stay inside the weekly GPU
+quota) started at 12:08.
