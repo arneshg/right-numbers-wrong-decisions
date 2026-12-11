@@ -8,7 +8,7 @@ file, which is the order of the pairs; this script pairs rows with pairs by that
 quantities. For the three sets in which every recipient is unique it must reproduce the registered output exactly,
 which is checked. The registered output is kept as it is (`mech_ext_causal.txt`); this one is written beside it.
 
-    python mech/ext_causal_by_position.py <folder holding ext_*.tsv and ext_*.pairs.csv>
+    python post_freeze/ext_causal_by_position.py <folder holding ext_*.tsv and ext_*.pairs.csv>
 """
 
 from __future__ import annotations
@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "mech"))
 import patch_controlled as pc  # noqa: E402
 
 

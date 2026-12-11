@@ -1,0 +1,140 @@
+{
+ "config": {
+  "name": "h5-g",
+  "models": [
+   "gemma4-e4b-bf16-t4"
+  ],
+  "split": "heldout",
+  "stages": [
+   "check"
+  ],
+  "stages_for": {
+   "gemma4-e4b-bf16-t4": [
+    "check",
+    "gen",
+    "free"
+   ]
+  },
+  "limit": null,
+  "budget_hours": 1.0,
+  "code": "3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed",
+  "note": "code 3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed files=89 git_head=ae9399f80fa38dc25e934f8522988b84a40a2951 dirty=0"
+ },
+ "started": "2026-12-11 12:43:08 UTC",
+ "models": {
+  "gemma4-e4b-bf16-t4": {
+   "gpu": 0,
+   "started": "12:45:28",
+   "stages": [
+    "check",
+    "gen",
+    "free"
+   ],
+   "file_sha256": "490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089",
+   "fetch_minutes": 2.9,
+   "run_command": "cd /tmp/work/clinrevise && exec env CLINREVISE_SESSION='h5-g' CLINREVISE_CODE='3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed' /tmp/venv/bin/python -B extension/run.py --tag gemma4-e4b-bf16-t4 --model '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --split heldout --stage check gen free --port 8089",
+   "server_command": "exec env CUDA_VISIBLE_DEVICES=0,1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_gemma4-e4b-bf16-t4.log",
+   "load_seconds": 12,
+   "gpu_memory": [
+    "0, 4637 MiB",
+    "1, 6879 MiB"
+   ],
+   "run_exit_code": 1,
+   "run_minutes": 54.9,
+   "attempts": 1,
+   "outcome": "stopped at the session's time budget; its rows are kept and a later session goes on from them",
+   "log_tail": "650/2528 calls (650 live, 3.8 s per live call, 41.2 min elapsed, about 119 min left)\n  675/2528 calls (675 live, 3.8 s per live call, 42.8 min elapsed, about 118 min left)\n  700/2528 calls (700 live, 3.8 s per live call, 44.4 min elapsed, about 116 min left)\n  725/2528 calls (725 live, 3.8 s per live call, 46.0 min elapsed, about 114 min left)\n  750/2528 calls (750 live, 3.8 s per live call, 47.5 min elapsed, about 113 min left)\n  775/2528 calls (775 live, 3.8 s per live call, 49.1 min elapsed, about 111 min left)\n  800/2528 calls (800 live, 3.8 s per live call, 50.7 min elapsed, about 109 min left)\nstopped by SIGTERM (the session's time budget); the rows written so far are kept",
+   "rows": {
+    "runinfo_gemma4-e4b-bf16-t4.jsonl": 2,
+    "heldout_gen_gemma4-e4b-bf16-t4.jsonl": 806
+   },
+   "ended": "13:43:25"
+  }
+ },
+ "gpus": [
+  "0, Tesla T4, 15360 MiB",
+  "1, Tesla T4, 15360 MiB"
+ ],
+ "disk": "/dev/loop2       20G  172K   20G   1% /kaggle/working\noverlay         8.0T  5.6T  2.5T  70% /",
+ "inputs": [
+  "/kaggle/input",
+  "/kaggle/input/notebooks",
+  "/kaggle/input/notebooks/arnesh6666",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__output__.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__results__.html",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__script__.ipynb",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/custom.css",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/plan.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_gemma4-e4b-bf16-t4.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_medgemma2-26b-q4km-t4.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_medgemma2-e4b-q4km-t4r.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_gemma4-e4b-bf16-t4.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_medgemma2-26b-q4km-t4.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_medgemma2-e4b-q4km-t4r.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_gemma4-e4b-bf16-t4.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_medgemma2-26b-q4km-t4.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_medgemma2-e4b-q4km-t4r.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/uv.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_gemma4-e4b-bf16-t4.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_medgemma2-26b-q4km-t4.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_medgemma2-e4b-q4km-t4r.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/cache",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_free_medgemma2-26b-q4km-t4.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_gemma4-e4b-bf16-t4.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_medgemma2-26b-q4km-t4.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_medgemma2-e4b-q4km-t4r.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_gemma4-e4b-bf16-t4.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_medgemma2-26b-q4km-t4.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_medgemma2-e4b-q4km-t4r.jsonl",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/session_summary.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__output__.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__results__.html",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__script__.ipynb",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/build.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/cmake.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/custom.css",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/k0_result.json",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0_1.out",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0.log",
+  "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0_1.log",
+  "/kaggle/input/datasets",
+  "/kaggle/input/datasets/arnesh6666",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/CODE_SHA256",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/analysis",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/benchmark",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/docs",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/experiments",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/extension",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/mech",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/results",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/runs",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/scripts",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/sources",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/src",
+  "/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/tools"
+ ],
+ "code_sha256": "3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed files=89 git_head=ae9399f80fa38dc25e934f8522988b84a40a2951 dirty=0",
+ "script_is_the_archives": true,
+ "carried_from": [],
+ "carried_over": {},
+ "python": "3.12.3 2.5.5 3.1.2 1.18.1 2.34.2",
+ "plan": {
+  "exit_code": 0,
+  "tail": "frozen plan sha256 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803\nextension plan sha256 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c; the protocol names 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c\nthe lock lets the held-out stages run under this plan"
+ },
+ "server_from": "/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz",
+ "server_sha256": "dc85becc9cfdace8b18bfe2cf71d7deb52e6017cb276d73cd00ecbdff1c8d8ff",
+ "server_version": "version: 1.1.0-dev (build 12774, commit 171527522)\nbuilt with GNU 13.3.0 for Linux x86_64",
+ "server_reports_the_commit": true,
+ "ended": "2026-12-11 13:43:26 UTC",
+ "hours": 1.0
+}

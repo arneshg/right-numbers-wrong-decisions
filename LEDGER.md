@@ -1642,7 +1642,7 @@ between prompts true by the rule and wrongly affirmed prompts, at layer 30, left
 dose −4; ten random directions of equal norm left at least 96.7% "true" at every dose and layer. Prompts true by the
 rule are also affirmed more confidently, so the direction may be one of confidence, not of the rule. **A fault found
 on reading:** in `reverse_point` 37 recipients serve in 82 pairs and the registered analysis joins rows to pairs by
-recipient (198 rows a layer); `mech/ext_causal_by_position.py` matches rows to pairs by position, reproduces the
+recipient (198 rows a layer); `post_freeze/ext_causal_by_position.py` matches rows to pairs by position, reproduces the
 other three sets exactly, and corrects that one; both outputs are reported (paper 8.6, appendix E).
 
 ## Held-out session 3 fetched (2026-12-11, 17:35)

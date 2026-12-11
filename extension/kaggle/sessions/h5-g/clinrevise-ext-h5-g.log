@@ -1,0 +1,158 @@
+[{"stream_name":"stdout","time":3.624439065,"data":"$ cp -r '/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/.' /tmp/work/ \u0026\u0026 chmod -R u+w /tmp/work\n"}
+,{"stream_name":"stdout","time":6.194044095,"data":"$ rm -rf /tmp/work/clinrevise/extension/runs \u0026\u0026 ln -s /kaggle/working/runs /tmp/work/clinrevise/extension/runs\n"}
+,{"stream_name":"stdout","time":6.203652126,"data":"$ rm -rf /tmp/work/clinrevise/extension/results \u0026\u0026 ln -s /kaggle/working/results /tmp/work/clinrevise/extension/results\n"}
+,{"stream_name":"stdout","time":6.696044118,"data":"$ pip install -q uv \u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv venv -q /tmp/venv --python 3.12 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261 \u0026\u0026 uv pip install -q --python /tmp/venv/bin/python numpy==2.5.5 pandas==3.1.2 scipy==1.18.1 requests==2.34.2 \u003e\u003e /kaggle/working/logs/uv.log 2\u003e\u00261\n"}
+,{"stream_name":"stdout","time":17.21574492,"data":"$ cd /tmp/work/clinrevise \u0026\u0026 /tmp/venv/bin/python -B extension/run.py --stage plan --split heldout\n"}
+,{"stream_name":"stdout","time":134.240610618,"data":"$ mkdir -p /tmp/llama \u0026\u0026 tar -xzf '/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz' -C /tmp/llama\n"}
+,{"stream_name":"stdout","time":142.048178553,"data":"$ curl -L --fail --retry 10 --retry-all-errors -sS -o '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' 'https://huggingface.co/ggml-org/gemma-4-E4B-it-GGUF/resolve/8903cb408c7df39cde2ed15fac397e6d7be92951/gemma-4-E4B-it-BF16.gguf'\n"}
+,{"stream_name":"stdout","time":3612.030888381,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":3615.101220463,"data":"$ pkill -f -- '--port 8089 ' ; true\n"}
+,{"stream_name":"stdout","time":3618.105305577,"data":"$ rm -f '/tmp/work/models/gemma-4-E4B-it-BF16.gguf'\n"}
+,{"stream_name":"stdout","time":3619.475130646,"data":"$ gzip -f /kaggle/working/runs/cache/*.jsonl 2\u003e/dev/null; true\n"}
+,{"stream_name":"stdout","time":3619.501676886,"data":"{\n"}
+,{"stream_name":"stdout","time":3619.501700781,"data":" \"config\": {\n"}
+,{"stream_name":"stdout","time":3619.501706895,"data":"  \"name\": \"h5-g\",\n"}
+,{"stream_name":"stdout","time":3619.501711425,"data":"  \"models\": [\n"}
+,{"stream_name":"stdout","time":3619.501715648,"data":"   \"gemma4-e4b-bf16-t4\"\n"}
+,{"stream_name":"stdout","time":3619.501719973,"data":"  ],\n"}
+,{"stream_name":"stdout","time":3619.50172396,"data":"  \"split\": \"heldout\",\n"}
+,{"stream_name":"stdout","time":3619.50172825,"data":"  \"stages\": [\n"}
+,{"stream_name":"stdout","time":3619.501733953,"data":"   \"check\"\n"}
+,{"stream_name":"stdout","time":3619.501741084,"data":"  ],\n"}
+,{"stream_name":"stdout","time":3619.501743777,"data":"  \"stages_for\": {\n"}
+,{"stream_name":"stdout","time":3619.501746557,"data":"   \"gemma4-e4b-bf16-t4\": [\n"}
+,{"stream_name":"stdout","time":3619.501749353,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":3619.50175247,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":3619.50175529,"data":"    \"free\"\n"}
+,{"stream_name":"stdout","time":3619.50175805,"data":"   ]\n"}
+,{"stream_name":"stdout","time":3619.501760744,"data":"  },\n"}
+,{"stream_name":"stdout","time":3619.501763435,"data":"  \"limit\": null,\n"}
+,{"stream_name":"stdout","time":3619.501766262,"data":"  \"budget_hours\": 1.0,\n"}
+,{"stream_name":"stdout","time":3619.501769565,"data":"  \"code\": \"3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed\",\n"}
+,{"stream_name":"stdout","time":3619.50178661,"data":"  \"note\": \"code 3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed files=89 git_head=ae9399f80fa38dc25e934f8522988b84a40a2951 dirty=0\"\n"}
+,{"stream_name":"stdout","time":3619.501802175,"data":" },\n"}
+,{"stream_name":"stdout","time":3619.501806284,"data":" \"started\": \"2026-12-11 12:43:08 UTC\",\n"}
+,{"stream_name":"stdout","time":3619.501809777,"data":" \"models\": {\n"}
+,{"stream_name":"stdout","time":3619.501813003,"data":"  \"gemma4-e4b-bf16-t4\": {\n"}
+,{"stream_name":"stdout","time":3619.501816325,"data":"   \"gpu\": 0,\n"}
+,{"stream_name":"stdout","time":3619.501819547,"data":"   \"started\": \"12:45:28\",\n"}
+,{"stream_name":"stdout","time":3619.501822915,"data":"   \"stages\": [\n"}
+,{"stream_name":"stdout","time":3619.501826225,"data":"    \"check\",\n"}
+,{"stream_name":"stdout","time":3619.501829449,"data":"    \"gen\",\n"}
+,{"stream_name":"stdout","time":3619.501832717,"data":"    \"free\"\n"}
+,{"stream_name":"stdout","time":3619.501835953,"data":"   ],\n"}
+,{"stream_name":"stdout","time":3619.501839243,"data":"   \"file_sha256\": \"490e8b2163d5ce7f816b41960d8262b733a5edf3cd25b399ccdd1a548a9d2089\",\n"}
+,{"stream_name":"stdout","time":3619.501842824,"data":"   \"fetch_minutes\": 2.9,\n"}
+,{"stream_name":"stdout","time":3619.501846656,"data":"   \"run_command\": \"cd /tmp/work/clinrevise \u0026\u0026 exec env CLINREVISE_SESSION='h5-g' CLINREVISE_CODE='3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed' /tmp/venv/bin/python -B extension/run.py --tag gemma4-e4b-bf16-t4 --model '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --split heldout --stage check gen free --port 8089\",\n"}
+,{"stream_name":"stdout","time":3619.501861052,"data":"   \"server_command\": \"exec env CUDA_VISIBLE_DEVICES=0,1 LD_LIBRARY_PATH=/tmp/llama/bin:/usr/local/nvidia/lib64:${LD_LIBRARY_PATH} /tmp/llama/bin/llama-server -m '/tmp/work/models/gemma-4-E4B-it-BF16.gguf' --host 127.0.0.1 --port 8089 -c 4096 -np 1 -ngl 99 -fa on --swa-full --cache-ram 0 --lazy-mode on --no-webui --jinja --reasoning-format deepseek --repeat-penalty 1.0 --presence-penalty 0 --frequency-penalty 0 --dry-multiplier 0 --typical 1.0 --xtc-probability 0 --dynatemp-range 0 --mirostat 0 --log-file /kaggle/working/logs/server_gemma4-e4b-bf16-t4.log\",\n"}
+,{"stream_name":"stdout","time":3619.501864865,"data":"   \"load_seconds\": 12,\n"}
+,{"stream_name":"stdout","time":3619.501867026,"data":"   \"gpu_memory\": [\n"}
+,{"stream_name":"stdout","time":3619.501870031,"data":"    \"0, 4637 MiB\",\n"}
+,{"stream_name":"stdout","time":3619.50188456,"data":"    \"1, 6879 MiB\"\n"}
+,{"stream_name":"stdout","time":3619.501888587,"data":"   ],\n"}
+,{"stream_name":"stdout","time":3619.501892229,"data":"   \"run_exit_code\": 1,\n"}
+,{"stream_name":"stdout","time":3619.501896273,"data":"   \"run_minutes\": 54.9,\n"}
+,{"stream_name":"stdout","time":3619.501900134,"data":"   \"attempts\": 1,\n"}
+,{"stream_name":"stdout","time":3619.501903515,"data":"   \"outcome\": \"stopped at the session's time budget; its rows are kept and a later session goes on from them\",\n"}
+,{"stream_name":"stdout","time":3619.501908465,"data":"   \"log_tail\": \"650/2528 calls (650 live, 3.8 s per live call, 41.2 min elapsed, about 119 min left)\\n  675/2528 calls (675 live, 3.8 s per live call, 42.8 min elapsed, about 118 min left)\\n  700/2528 calls (700 live, 3.8 s per live call, 44.4 min elapsed, about 116 min left)\\n  725/2528 calls (725 live, 3.8 s per live call, 46.0 min elapsed, about 114 min left)\\n  750/2528 calls (750 live, 3.8 s per live call, 47.5 min elapsed, about 113 min left)\\n  775/2528 calls (775 live, 3.8 s per live call, 49.1 min elapsed, about 111 min left)\\n  800/2528 calls (800 live, 3.8 s per live call, 50.7 min elapsed, about 109 min left)\\nstopped by SIGTERM (the session's time budget); the rows written so far are kept\",\n"}
+,{"stream_name":"stdout","time":3619.501914273,"data":"   \"rows\": {\n"}
+,{"stream_name":"stdout","time":3619.501922025,"data":"    \"runinfo_gemma4-e4b-bf16-t4.jsonl\": 2,\n"}
+,{"stream_name":"stdout","time":3619.501932282,"data":"    \"heldout_gen_gemma4-e4b-bf16-t4.jsonl\": 806\n"}
+,{"stream_name":"stdout","time":3619.501935845,"data":"   },\n"}
+,{"stream_name":"stdout","time":3619.501939057,"data":"   \"ended\": \"13:43:25\"\n"}
+,{"stream_name":"stdout","time":3619.501942393,"data":"  }\n"}
+,{"stream_name":"stdout","time":3619.501945487,"data":" },\n"}
+,{"stream_name":"stdout","time":3619.501948575,"data":" \"gpus\": [\n"}
+,{"stream_name":"stdout","time":3619.501951821,"data":"  \"0, Tesla T4, 15360 MiB\",\n"}
+,{"stream_name":"stdout","time":3619.501956825,"data":"  \"1, Tesla T4, 15360 MiB\"\n"}
+,{"stream_name":"stdout","time":3619.501963381,"data":" ],\n"}
+,{"stream_name":"stdout","time":3619.501966296,"data":" \"disk\": \"/dev/loop2       20G  172K   20G   1% /kaggle/working\\noverlay         8.0T  5.6T  2.5T  70% /\",\n"}
+,{"stream_name":"stdout","time":3619.50198097,"data":" \"inputs\": [\n"}
+,{"stream_name":"stdout","time":3619.501984938,"data":"  \"/kaggle/input\",\n"}
+,{"stream_name":"stdout","time":3619.501988908,"data":"  \"/kaggle/input/notebooks\",\n"}
+,{"stream_name":"stdout","time":3619.50199285,"data":"  \"/kaggle/input/notebooks/arnesh6666\",\n"}
+,{"stream_name":"stdout","time":3619.502008435,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d\",\n"}
+,{"stream_name":"stdout","time":3619.502014355,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__output__.json\",\n"}
+,{"stream_name":"stdout","time":3619.502017949,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__results__.html\",\n"}
+,{"stream_name":"stdout","time":3619.50202139,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/__script__.ipynb\",\n"}
+,{"stream_name":"stdout","time":3619.50202478,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/custom.css\",\n"}
+,{"stream_name":"stdout","time":3619.502028232,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs\",\n"}
+,{"stream_name":"stdout","time":3619.502031665,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/plan.log\",\n"}
+,{"stream_name":"stdout","time":3619.502035152,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_gemma4-e4b-bf16-t4.log\",\n"}
+,{"stream_name":"stdout","time":3619.502038624,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_medgemma2-26b-q4km-t4.log\",\n"}
+,{"stream_name":"stdout","time":3619.502042107,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/run_medgemma2-e4b-q4km-t4r.log\",\n"}
+,{"stream_name":"stdout","time":3619.502045666,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_gemma4-e4b-bf16-t4.out\",\n"}
+,{"stream_name":"stdout","time":3619.502049148,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_medgemma2-26b-q4km-t4.out\",\n"}
+,{"stream_name":"stdout","time":3619.502053707,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/serve_medgemma2-e4b-q4km-t4r.out\",\n"}
+,{"stream_name":"stdout","time":3619.502057177,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_gemma4-e4b-bf16-t4.log\",\n"}
+,{"stream_name":"stdout","time":3619.502060642,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_medgemma2-26b-q4km-t4.log\",\n"}
+,{"stream_name":"stdout","time":3619.50206577,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/server_medgemma2-e4b-q4km-t4r.log\",\n"}
+,{"stream_name":"stdout","time":3619.502072772,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/logs/uv.log\",\n"}
+,{"stream_name":"stdout","time":3619.502092944,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results\",\n"}
+,{"stream_name":"stdout","time":3619.502097506,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_gemma4-e4b-bf16-t4.json\",\n"}
+,{"stream_name":"stdout","time":3619.502101334,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_medgemma2-26b-q4km-t4.json\",\n"}
+,{"stream_name":"stdout","time":3619.502105699,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/results/check_heldout_medgemma2-e4b-q4km-t4r.json\",\n"}
+,{"stream_name":"stdout","time":3619.502109385,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs\",\n"}
+,{"stream_name":"stdout","time":3619.502112748,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/cache\",\n"}
+,{"stream_name":"stdout","time":3619.502116159,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_free_medgemma2-26b-q4km-t4.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502119662,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_gemma4-e4b-bf16-t4.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502123155,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_medgemma2-26b-q4km-t4.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502126643,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/heldout_gen_medgemma2-e4b-q4km-t4r.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502130121,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_gemma4-e4b-bf16-t4.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502133572,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_medgemma2-26b-q4km-t4.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502137065,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/runs/runinfo_medgemma2-e4b-q4km-t4r.jsonl\",\n"}
+,{"stream_name":"stdout","time":3619.502140566,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-h4-d/session_summary.json\",\n"}
+,{"stream_name":"stdout","time":3619.502144,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility\",\n"}
+,{"stream_name":"stdout","time":3619.50214748,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__output__.json\",\n"}
+,{"stream_name":"stdout","time":3619.502150959,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__results__.html\",\n"}
+,{"stream_name":"stdout","time":3619.502155002,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/__script__.ipynb\",\n"}
+,{"stream_name":"stdout","time":3619.502158433,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/build.log\",\n"}
+,{"stream_name":"stdout","time":3619.502163561,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/cmake.log\",\n"}
+,{"stream_name":"stdout","time":3619.502170013,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/custom.css\",\n"}
+,{"stream_name":"stdout","time":3619.50217322,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/k0_result.json\",\n"}
+,{"stream_name":"stdout","time":3619.502187875,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz\",\n"}
+,{"stream_name":"stdout","time":3619.502192025,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0.out\",\n"}
+,{"stream_name":"stdout","time":3619.502196188,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/serve_0_1.out\",\n"}
+,{"stream_name":"stdout","time":3619.502203746,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0.log\",\n"}
+,{"stream_name":"stdout","time":3619.502207267,"data":"  \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/server_0_1.log\",\n"}
+,{"stream_name":"stdout","time":3619.502210718,"data":"  \"/kaggle/input/datasets\",\n"}
+,{"stream_name":"stdout","time":3619.502214073,"data":"  \"/kaggle/input/datasets/arnesh6666\",\n"}
+,{"stream_name":"stdout","time":3619.502217385,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code\",\n"}
+,{"stream_name":"stdout","time":3619.50222076,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/CODE_SHA256\",\n"}
+,{"stream_name":"stdout","time":3619.502224178,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise\",\n"}
+,{"stream_name":"stdout","time":3619.502227603,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/analysis\",\n"}
+,{"stream_name":"stdout","time":3619.502230969,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/benchmark\",\n"}
+,{"stream_name":"stdout","time":3619.502234445,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/docs\",\n"}
+,{"stream_name":"stdout","time":3619.502238091,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/experiments\",\n"}
+,{"stream_name":"stdout","time":3619.502241501,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/extension\",\n"}
+,{"stream_name":"stdout","time":3619.502245047,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/mech\",\n"}
+,{"stream_name":"stdout","time":3619.502248448,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/results\",\n"}
+,{"stream_name":"stdout","time":3619.502251975,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/runs\",\n"}
+,{"stream_name":"stdout","time":3619.50225546,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/scripts\",\n"}
+,{"stream_name":"stdout","time":3619.502260567,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/sources\",\n"}
+,{"stream_name":"stdout","time":3619.502266709,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/src\",\n"}
+,{"stream_name":"stdout","time":3619.502269766,"data":"  \"/kaggle/input/datasets/arnesh6666/clinrevise-ext-code/clinrevise/tools\"\n"}
+,{"stream_name":"stdout","time":3619.502283837,"data":" ],\n"}
+,{"stream_name":"stdout","time":3619.502288375,"data":" \"code_sha256\": \"3130159b1d045b1c179f5d13903eba7fb3e9217245b6b0493478a0a53cc340ed files=89 git_head=ae9399f80fa38dc25e934f8522988b84a40a2951 dirty=0\",\n"}
+,{"stream_name":"stdout","time":3619.502292877,"data":" \"script_is_the_archives\": true,\n"}
+,{"stream_name":"stdout","time":3619.502296819,"data":" \"carried_from\": [],\n"}
+,{"stream_name":"stdout","time":3619.50230051,"data":" \"carried_over\": {},\n"}
+,{"stream_name":"stdout","time":3619.50230377,"data":" \"python\": \"3.12.3 2.5.5 3.1.2 1.18.1 2.34.2\",\n"}
+,{"stream_name":"stdout","time":3619.502307236,"data":" \"plan\": {\n"}
+,{"stream_name":"stdout","time":3619.502310537,"data":"  \"exit_code\": 0,\n"}
+,{"stream_name":"stdout","time":3619.502313943,"data":"  \"tail\": \"frozen plan sha256 473ab47de7cb92ea5da2283516af0fe3d2ee7db0a0eb8095465b06da86c4e803\\nextension plan sha256 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c; the protocol names 79fcb5845f7e1b546751af95c75b6d008a337a8f886d264e9bbe2237fea70b2c\\nthe lock lets the held-out stages run under this plan\"\n"}
+,{"stream_name":"stdout","time":3619.502318368,"data":" },\n"}
+,{"stream_name":"stdout","time":3619.502321496,"data":" \"server_from\": \"/kaggle/input/notebooks/arnesh6666/clinrevise-ext-k0-feasibility/llama_bin.tar.gz\",\n"}
+,{"stream_name":"stdout","time":3619.502328388,"data":" \"server_sha256\": \"dc85becc9cfdace8b18bfe2cf71d7deb52e6017cb276d73cd00ecbdff1c8d8ff\",\n"}
+,{"stream_name":"stdout","time":3619.502332062,"data":" \"server_version\": \"version: 1.1.0-dev (build 12774, commit 171527522)\\nbuilt with GNU 13.3.0 for Linux x86_64\",\n"}
+,{"stream_name":"stdout","time":3619.502335771,"data":" \"server_reports_the_commit\": true,\n"}
+,{"stream_name":"stdout","time":3619.502339149,"data":" \"ended\": \"2026-12-11 13:43:26 UTC\",\n"}
+,{"stream_name":"stdout","time":3619.502342581,"data":" \"hours\": 1.0\n"}
+,{"stream_name":"stdout","time":3619.502345869,"data":"}\n"}
+,{"stream_name":"stderr","time":3622.436221219,"data":"/usr/local/lib/python3.13/dist-packages/mistune.py:435: SyntaxWarning: invalid escape sequence '\\|'\n"}
+,{"stream_name":"stderr","time":3622.436246925,"data":"  cells[i][c] = re.sub('\\\\\\\\\\|', '|', cell)\n"}
+,{"stream_name":"stderr","time":3623.116455706,"data":"/usr/local/lib/python3.13/dist-packages/nbconvert/filters/filter_links.py:36: SyntaxWarning: invalid escape sequence '\\_'\n"}
+,{"stream_name":"stderr","time":3623.116484253,"data":"  text = re.sub(r'_', '\\_', text) # Escape underscores in display text\n"}
+,{"stream_name":"stderr","time":3625.620203643,"data":"[NbConvertApp] Converting notebook __script__.ipynb to html\n"}
+,{"stream_name":"stderr","time":3627.181521821,"data":"[NbConvertApp] Writing 369944 bytes to __results__.html\n"}
+]

@@ -2,7 +2,7 @@
 # After the extension's last held-out sessions end: fetch them, show rows per stage, run the registered analysis
 # and generate Part II's results section into the paper. Stops at the first failure. Nothing here is sent anywhere.
 #
-#     bash scripts/after_extension.sh h3-b h4-d
+#     bash post_freeze/after_extension.sh h3-b h4-d
 set -euo pipefail
 cd "$(dirname "$0")/.."
 PY="uv run python"
